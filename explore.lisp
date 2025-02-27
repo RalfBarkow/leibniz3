@@ -2,11 +2,11 @@
 ;;
 ;;;; This file is in the public domain.
 
-(defpackage #:hyperdoc-template/explore
+(defpackage #:hyperdoc-template/explorer
   (:use #:cl #:hyperdoc-template)
   (:export #:explore))
 
-(in-package #:hyperdoc-template/explore)
+(in-package #:hyperdoc-template/explorer)
 
 ;;
 ;; Show the HyperDoc in the inspector

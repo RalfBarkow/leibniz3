@@ -9,7 +9,7 @@
   :version "0.0.1"
   :serial t
   :depends-on (:html-inspector-views  ;; HTML views
-               :hyperdoc/core         ;; HyperDoc core
+               :hyperdoc              ;; HyperDoc core
                ;; more dependencies
                )
   :components ((:module "hyperdoc"
@@ -18,13 +18,13 @@
                              ;; other code files go here
                              (:file "hyperdoc")))))
 
-(defsystem :hyperdoc-template/explore
+(defsystem :hyperdoc-template/explorer
   :description "Exploration environment for the hyperdoc-template"
   :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
   :license  "GPL"
   :version "0.0.1"
   :serial t
   :depends-on (:hyperdoc-template
-               :hyperdoc
+               :hyperdoc/explorer
                :clog-moldable-inspector)
   :components ((:file "explore")))

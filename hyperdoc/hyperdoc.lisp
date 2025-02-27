@@ -5,7 +5,7 @@
 (in-package #:hyperdoc-template)
 
 (defvar *hyperdoc*
-  (hyperdoc/core:make-hyperdoc
+  (hyperdoc:make-hyperdoc
    ;; The title of the hyperdoc. You use this title to refer to it from
    ;; other Hyperdocs.
    :title "A HyperDoc template"
@@ -18,4 +18,4 @@
    ;; displayed when you open a Hyperdoc.
    :entry "A HyperDoc template"))
 
-(hyperdoc/core:register *hyperdoc*)
+(hyperdoc:register *hyperdoc*)
