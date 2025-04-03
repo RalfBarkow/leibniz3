@@ -7,6 +7,7 @@
   :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
   :license  "GPL"
   :version "0.0.1"
+  :source-control (:git "https://codeberg.org/khinsen/hyperdoc-template.git")
   :serial t
   :depends-on (:html-inspector-views  ;; HTML views
                :hyperdoc              ;; HyperDoc core
@@ -23,6 +24,7 @@
   :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
   :license  "GPL"
   :version "0.0.1"
+  :source-control (:git "https://codeberg.org/khinsen/hyperdoc-template.git")
   :serial t
   :depends-on (:hyperdoc-template
                :hyperdoc/explorer
