@@ -1,7 +1,7 @@
-;;;; Package definition
+;;;; Package definitions
 ;;
-;;;; This file is in the public domain.
+;;;; Copyright (c) 2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(defpackage #:hyperdoc-template
+(defpackage #:leibniz
   (:use #:cl)
   (:export #:*hyperdoc*))

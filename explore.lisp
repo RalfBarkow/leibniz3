@@ -1,12 +1,12 @@
 ;;;; Convenient entry point for exploring the Hyperdoc
 ;;
-;;;; This file is in the public domain.
+;;;; Copyright (c) 2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(defpackage #:hyperdoc-template/explorer
-  (:use #:cl #:hyperdoc-template)
+(defpackage #:leibniz/explorer
+  (:use #:cl #:leibniz)
   (:export #:explore))
 
-(in-package #:hyperdoc-template/explorer)
+(in-package #:leibniz/explorer)
 
 ;;
 ;; Show the HyperDoc in the inspector
