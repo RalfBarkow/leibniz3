@@ -11,12 +11,12 @@
   :serial t
   :depends-on (:html-inspector-views  ;; HTML views
                :hyperdoc              ;; HyperDoc core
-               ;; more dependencies
-               )
+               :cl-unicode
+               :esrap)
   :components ((:module "hyperdoc"
                 :serial t
-                :components ((:file "package")
-                             ;; other code files go here
+                :components ((:file "packages")
+                             (:file "parser")
                              (:file "hyperdoc")))))
 
 (defsystem :leibniz/explorer

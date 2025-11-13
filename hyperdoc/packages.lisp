@@ -1,0 +1,15 @@
+;;;; Package definitions
+;;
+;;;; Copyright (c) 2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
+
+(defpackage #:leibniz
+  (:use #:cl)
+  (:export #:*hyperdoc*))
+
+(defpackage #:leibniz.parser
+  (:use #:cl #:esrap #:cl-unicode))
+
+;; The package in which Leibniz identifiers are
+;; interned. Not used in any other way.
+
+(defpackage #:leibniz.identifiers)
