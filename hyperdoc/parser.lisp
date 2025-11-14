@@ -68,6 +68,26 @@
       (parse-float:parse-float (str:concat integer fraction exponent)))))
 
 ;;
+;; Strings
+;;
+
+(defun not-end-of-string? (c)
+  (not (eql #\" c)))
+
+(defrule escaped-quote (and #\\ #\")
+  (:destructure (backslash quote)
+    (declare (ignore backslash))
+    quote))
+
+(defrule string-item (or escaped-quote
+                         (not-end-of-string? character)))
+
+(defrule string (and #\" (* string-item) #\")
+  (:destructure (left-quote string right-quote)
+    (declare (ignore left-quote right-quote))
+    (text string)))
+
+;;
 ;; Whitespace
 ;;
 

@@ -99,3 +99,12 @@
   (signals esrap-parse-error
     ;; Has d as an exponent marker
     (parse 'fp-number "1d0")))
+
+;;
+;; Strings
+;;
+
+(test parse-strings
+  (is (equal "abc" (parse 'string (prin1-to-string "abc"))))
+  (is (equal "" (parse 'string (prin1-to-string ""))))
+  (is (equal "x\"y" (parse 'string (prin1-to-string "x\"y")))))
