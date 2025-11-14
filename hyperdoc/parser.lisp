@@ -16,7 +16,9 @@
        (not (eq c #\^)) ;; is in category Sk
        t))
 
-(defrule decimal-digit (or "0" "1" "2" "3" "4" "5" "6" "7" "8" "9"))
+(defrule positive-decimal-digit (or "1" "2" "3" "4" "5" "6" "7" "8" "9"))
+
+(defrule decimal-digit (or "0" positive-decimal-digit))
 
 (defrule identifier (and (identifier-character? character)
                          (* (or "."
@@ -38,6 +40,16 @@
 (defrule integer-number (and (? "-") (+ decimal-digit))
   (:lambda (list)
     (parse-integer (text list) :radix 10)))
+
+(defrule rational-number (and integer-number
+                              "/"
+                              positive-decimal-digit (* decimal-digit))
+  (:destructure (numerator slash first-denominator-digit denominator-digits)
+    (declare (ignore slash))
+    (let ((denominator (parse-integer
+                        (text (cons first-denominator-digit denominator-digits))
+                        :radix 10)))
+      (/ numerator denominator))))
 
 ;;
 ;; Whitespace

@@ -69,3 +69,17 @@
     (parse 'integer-number "1.2"))
   (signals esrap-parse-error
     (parse 'integer-number "1e-2")))
+
+(test parse-rationals
+  (is (= 1/3 (parse 'rational-number "1/3")))
+  (is (= -1/3 (parse 'rational-number "-1/3")))
+  (is (= 0 (parse 'rational-number "0/2")))
+  (is (= 21/17 (parse 'rational-number "21/17"))))
+
+(test parse-invalid-rationals
+  (signals esrap-parse-error
+    ;; leading zero in denominator is not allowed
+    (parse 'rational-number "1/02"))
+  (signals esrap-parse-error
+    ;; negative denominator is not allowed
+    (parse 'rational-number "1/-2")))

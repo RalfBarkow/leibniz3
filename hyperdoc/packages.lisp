@@ -10,7 +10,8 @@
   (:use #:cl #:esrap #:cl-unicode)
   (:export #:op-identifier
            #:var-identifier
-           #:integer-number))
+           #:integer-number
+           #:rational-number))
 
 ;; The package in which Leibniz identifiers are
 ;; interned. Not used in any other way.
