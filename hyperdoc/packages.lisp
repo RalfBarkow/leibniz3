@@ -17,7 +17,8 @@
            #:var-identifier
            #:integer-number
            #:rational-number
-           #:fp-number))
+           #:fp-number
+           #:term))
 
 ;; The package in which Leibniz identifiers are
 ;; interned. Not used in any other way.

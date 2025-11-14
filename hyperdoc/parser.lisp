@@ -25,11 +25,13 @@
                                 decimal-digit
                                 (identifier-character? character)))))
 
-(defrule op-identifier identifier
+(defrule op-identifier (and identifier (! "_"))
+  (:function first)
   (:lambda (list)
     (intern (text list) "LEIBNIZ.IDENTIFIERS")))
 
 (defrule var-identifier (and identifier "_")
+  (:function first)
   (:lambda (list)
     (intern (text list) "LEIBNIZ.IDENTIFIERS")))
 
@@ -88,9 +90,90 @@
     (text string)))
 
 ;;
+;; Literals
+;;
+
+(defrule literal (or integer-number rational-number fp-number string))
+
+;;
 ;; Whitespace
 ;;
 
 (defrule whitespace (+ (or #\space #\tab #\newline))
   (:constant nil))
 
+;;
+;; Terms
+;;
+
+(defrule arg-list (and (* (and term (? whitespace) ",")) term)
+  (:destructure (initial-args last-arg)
+    (append (mapcar #'first initial-args) (list last-arg))))
+
+(defrule literal-term (and (? whitespace) literal)
+  (:function second))
+
+(defrule parenthesized-term (and (? whitespace) "("
+                                 term 
+                                 (? whitespace) ")")
+  (:function third))
+
+(defrule tuple-term (and (? whitespace) "("
+                         arg-list
+                         (? whitespace) (? ",") (? whitespace) ")")
+  (:destructure (ws1 lp args ws2 comma ws3 rp)
+    (declare (ignore ws1 ws2 ws3 lp rp comma))
+    (cons (leibniz:name :tuple) args)))
+
+(defrule prefix-op-term (and (? whitespace) op-identifier
+                             "(" arg-list (? whitespace) ")"
+                             )
+  (:destructure (ws1 op lp args ws2 rp)
+    (declare (ignore ws1 ws2 lp rp))
+    (cons (leibniz:name :prefix op) args)))
+
+(defrule noarg-op-term (and (? whitespace) op-identifier)
+  (:function second)
+  (:lambda (symbol)
+    (leibniz:name :noarg symbol)))
+
+(defrule var-term (and (? whitespace) var-identifier)
+  (:function second)
+  (:lambda (symbol)
+    (leibniz:name :var symbol)))
+
+(defrule simple-term (or literal-term
+                         parenthesized-term
+                         tuple-term
+                         prefix-op-term
+                         noarg-op-term
+                         var-term))
+
+(defrule bracket-term (and simple-term "[" arg-list "]")
+  (:destructure (term lb args rb)
+    (declare (ignore lb rb))
+    (list* (leibniz:name :bracket) term args)))
+
+(defrule subscript-term (and simple-term "\\(" arg-list ")")
+  (:destructure (term lb args rb)
+    (declare (ignore lb rb))
+    (list* (leibniz:name :subscript) term args)))
+
+(defrule superscript-term (and simple-term "^(" arg-list ")")
+  (:destructure (term lb args rb)
+    (declare (ignore lb rb))
+    (list* (leibniz:name :superscript) term args)))
+
+(defrule non-infix-term (or bracket-term
+                            subscript-term
+                            superscript-term
+                            simple-term))
+
+(defrule infix-term (and non-infix-term
+                         (? whitespace) op-identifier
+                         (? whitespace) non-infix-term)
+  (:destructure (left-arg ws1 op ws2 right-arg)
+    (declare (ignore ws1 ws2))
+    (list (leibniz:name :infix op) left-arg right-arg)))
+
+(defrule term (or infix-term non-infix-term))
