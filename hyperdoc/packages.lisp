@@ -7,7 +7,10 @@
   (:export #:*hyperdoc*))
 
 (defpackage #:leibniz.parser
-  (:use #:cl #:esrap #:cl-unicode))
+  (:use #:cl #:esrap #:cl-unicode)
+  (:export #:op-identifier
+           #:var-identifier
+           #:integer-number))
 
 ;; The package in which Leibniz identifiers are
 ;; interned. Not used in any other way.
