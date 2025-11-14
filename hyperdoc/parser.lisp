@@ -51,6 +51,22 @@
                         :radix 10)))
       (/ numerator denominator))))
 
+(defrule fp-number (and integer-number
+                        (& (or "." "e" "E"))
+                        (? (and "." (* decimal-digit)))
+                        (? (and (or "e" "E") integer-number)))
+  (:destructure (integer-part test fractional-part exponent-part)
+    (declare (ignore test))
+    (let* ((*read-default-float-format* 'double-float)
+           (integer (princ-to-string integer-part))
+           (fraction (if fractional-part
+                         (text fractional-part)
+                         ".0"))
+           (exponent (if exponent-part
+                         (str:concat "e" (princ-to-string (second exponent-part)))
+                         "e0")))
+      (parse-float:parse-float (str:concat integer fraction exponent)))))
+
 ;;
 ;; Whitespace
 ;;

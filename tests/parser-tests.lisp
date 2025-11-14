@@ -57,10 +57,10 @@
 (in-suite parse-numbers)
 
 (test parse-integers
-  (is (= 0 (parse 'integer-number "0")))
-  (is (= 42 (parse 'integer-number "42")))
-  (is (= -1 (parse 'integer-number "-1")))
-  (is (= 0 (parse 'integer-number "-0"))))
+  (is (equal 0 (parse 'integer-number "0")))
+  (is (equal 42 (parse 'integer-number "42")))
+  (is (equal -1 (parse 'integer-number "-1")))
+  (is (equal 0 (parse 'integer-number "-0"))))
 
 (test parse-invalid-integers
   (signals esrap-parse-error
@@ -71,10 +71,10 @@
     (parse 'integer-number "1e-2")))
 
 (test parse-rationals
-  (is (= 1/3 (parse 'rational-number "1/3")))
-  (is (= -1/3 (parse 'rational-number "-1/3")))
-  (is (= 0 (parse 'rational-number "0/2")))
-  (is (= 21/17 (parse 'rational-number "21/17"))))
+  (is (equal 1/3 (parse 'rational-number "1/3")))
+  (is (equal -1/3 (parse 'rational-number "-1/3")))
+  (is (equal 0 (parse 'rational-number "0/2")))
+  (is (equal 21/17 (parse 'rational-number "21/17"))))
 
 (test parse-invalid-rationals
   (signals esrap-parse-error
@@ -83,3 +83,19 @@
   (signals esrap-parse-error
     ;; negative denominator is not allowed
     (parse 'rational-number "1/-2")))
+
+(test parse-floats
+  (is (equal 1.0d0 (parse 'fp-number "1.0")))
+  (is (equal -2.0d0 (parse 'fp-number "-2.0")))
+  (is (equal 1.5d0 (parse 'fp-number "1.5")))
+  (is (equal 100.0d0 (parse 'fp-number "1e2")))
+  (is (equal -150.0d0 (parse 'fp-number "-1.5e2")))
+  (is (equal 0.5d0 (parse 'fp-number "5e-1"))))
+
+(test parse-invalid-floats
+  (signals esrap-parse-error
+    ;; Has neither fractional part nor exponent
+    (parse 'fp-number "1"))
+  (signals esrap-parse-error
+    ;; Has d as an exponent marker
+    (parse 'fp-number "1d0")))

@@ -11,7 +11,8 @@
   (:export #:op-identifier
            #:var-identifier
            #:integer-number
-           #:rational-number))
+           #:rational-number
+           #:fp-number))
 
 ;; The package in which Leibniz identifiers are
 ;; interned. Not used in any other way.
