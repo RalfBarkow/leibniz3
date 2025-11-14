@@ -16,6 +16,7 @@
   :components ((:module "hyperdoc"
                 :serial t
                 :components ((:file "packages")
+                             (:file "names")
                              (:file "parser")
                              (:file "hyperdoc"))))
   :in-order-to ((test-op (test-op :leibniz/test))))

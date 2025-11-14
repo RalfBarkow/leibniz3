@@ -4,7 +4,12 @@
 
 (defpackage #:leibniz
   (:use #:cl)
-  (:export #:*hyperdoc*))
+  (:import-from :alexandria
+   :if-let :when-let :compose)
+  (:import-from :arrow-macros
+   :-> :-<> :->> :-<>> :<> :some-> :some->>)
+  (:export #:name
+           #:*hyperdoc*))
 
 (defpackage #:leibniz.parser
   (:use #:cl #:esrap #:cl-unicode)
