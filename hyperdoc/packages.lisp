@@ -19,8 +19,3 @@
            #:rational-number
            #:fp-number
            #:term))
-
-;; The package in which Leibniz identifiers are
-;; interned. Not used in any other way.
-
-(defpackage #:leibniz.identifiers)

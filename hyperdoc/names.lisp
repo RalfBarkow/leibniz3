@@ -4,10 +4,19 @@
 
 (in-package #:leibniz)
 
+;;
+;; Names are much like Lisp symbols, but they carry
+;; additional information about their syntactic properties
+;; in terms and operators.
+;;
+;; Like symbols, they are interned (immutable, deduplicated)
+;; such that they can be compared with #'eq in term manipulations.
+;;
+
 (defclass op-name () ())
 
 (defclass identifier-op-name (op-name)
-  ((symbol :reader symbol-of :initarg :symbol)))
+  ((identifier :reader identifier-of :initarg :identifier)))
 
 (defclass prefix-op-name (identifier-op-name) ())
 
@@ -24,12 +33,21 @@
 (defclass tuple-op-name (op-name) ())
 
 (defclass var-name ()
-  ((symbol :reader symbol-of :initarg :symbol)))
+  ((identifier :reader identifier-of :initarg :identifier)))
+
+;;
+;; The global name register
+;;
+;; A hash table containing for each name kind (a keyword)
+;; either a unique name or another hash table for lookup
+;; by identifier (a string).
+;;
 
 (defvar *names*)
 
 (eval-when (:load-toplevel :execute)
   (setf *names* (make-hash-table :test #'eq))
+  ;; Singleton name kinds: the unique name object is created right here.
   (setf (gethash :bracket *names*)
         (make-instance 'bracket-op-name))
   (setf (gethash :subscript *names*)
@@ -38,24 +56,26 @@
         (make-instance 'superscript-op-name))
   (setf (gethash :tuple *names*)
         (make-instance 'tuple-op-name))
+  ;; Name kinds based on an identifier: create an empty hash table.
   (setf (gethash :prefix *names*)
-        (make-hash-table :test #'eq))
+        (make-hash-table :test #'equal))
   (setf (gethash :infix *names*)
-        (make-hash-table :test #'eq))
+        (make-hash-table :test #'equal))
   (setf (gethash :noarg *names*)
-        (make-hash-table :test #'eq))
+        (make-hash-table :test #'equal))
+  ;; Variable names are kept separate from :noarg names for terms.
   (setf (gethash :var *names*)
-        (make-hash-table :test #'eq)))
+        (make-hash-table :test #'equal)))
 
-(defun name (kind &optional symbol)
+(defun name (kind &optional identifier)
   (let ((names-of-kind (gethash kind *names*)))
-    (if symbol
+    (if identifier
         (progn
           (assert (typep names-of-kind 'hash-table))
-          (or (gethash symbol names-of-kind)
+          (or (gethash identifier names-of-kind)
               (let ((name (make-instance (name-class kind)
-                                         :symbol symbol)))
-                (setf (gethash symbol names-of-kind)
+                                         :identifier identifier)))
+                (setf (gethash identifier names-of-kind)
                       name))))
         (progn
           (assert (typep names-of-kind 'op-name))
@@ -68,20 +88,24 @@
     (:noarg 'noarg-op-name)
     (:var 'var-name)))
 
+;;
+;; Text representations for names
+;;
+
 (defmethod print-object ((name prefix-op-name) stream)
-  (write-string (-> name symbol-of symbol-name) stream)
+  (write-string (-> name identifier-of) stream)
   (write-string "(•, …)" stream))
 
 (defmethod print-object ((name infix-op-name) stream)
   (write-string "•" stream)
-  (write-string (-> name symbol-of symbol-name) stream)
+  (write-string (-> name identifier-of) stream)
   (write-string "•" stream))
 
 (defmethod print-object ((name noarg-op-name) stream)
-  (write-string (-> name symbol-of symbol-name) stream))
+  (write-string (-> name identifier-of) stream))
 
 (defmethod print-object ((name var-name) stream)
-  (write-string (-> name symbol-of symbol-name) stream)
+  (write-string (-> name identifier-of) stream)
   (write-string "_" stream))
 
 (defmethod print-object ((name bracket-op-name) stream)

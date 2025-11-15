@@ -27,13 +27,11 @@
 
 (defrule op-identifier (and identifier (! "_"))
   (:function first)
-  (:lambda (list)
-    (intern (text list) "LEIBNIZ.IDENTIFIERS")))
+  (:function text))
 
 (defrule var-identifier (and identifier "_")
   (:function first)
-  (:lambda (list)
-    (intern (text list) "LEIBNIZ.IDENTIFIERS")))
+  (:function text))
 
 ;;
 ;; Literals

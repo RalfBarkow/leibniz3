@@ -18,22 +18,22 @@
 (in-suite parse-identifiers)
 
 (test parse-op-identifiers
-  (is (eq 'leibniz.identifiers::|an-identifier|
-          (parse 'op-identifier "an-identifier")))
-  (is (eq 'leibniz.identifiers::+
-          (parse 'op-identifier "+")))
-  (is (eq 'leibniz.identifiers::⊤
-          (parse 'op-identifier "⊤")))
-  (is (eq 'leibniz.identifiers::|𝔹|
-          (parse 'op-identifier "𝔹")))
-  (is (eq 'leibniz.identifiers::|ℕ⧺ℕ.nz⧺ℕ|
-          (parse 'op-identifier "ℕ⧺ℕ.nz⧺ℕ"))))
+  (is (equal "an-identifier"
+             (parse 'op-identifier "an-identifier")))
+  (is (equal "+"
+             (parse 'op-identifier "+")))
+  (is (equal "⊤"
+             (parse 'op-identifier "⊤")))
+  (is (equal "𝔹"
+             (parse 'op-identifier "𝔹")))
+  (is (equal "ℕ⧺ℕ.nz⧺ℕ"
+             (parse 'op-identifier "ℕ⧺ℕ.nz⧺ℕ"))))
 
 (test parse-var-identifiers
-  (is (eq 'leibniz.identifiers::|x_|
-          (parse 'var-identifier "x_")))
-  (is (eq 'leibniz.identifiers::|𝔹_|
-          (parse 'var-identifier "𝔹_"))))
+  (is (equal "x"
+             (parse 'var-identifier "x_")))
+  (is (equal "𝔹"
+             (parse 'var-identifier "𝔹_"))))
 
 (test parse-invalid-identifiers
   (signals esrap-parse-error
