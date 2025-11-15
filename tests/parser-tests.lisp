@@ -108,3 +108,37 @@
   (is (equal "abc" (parse 'string (prin1-to-string "abc"))))
   (is (equal "" (parse 'string (prin1-to-string ""))))
   (is (equal "x\"y" (parse 'string (prin1-to-string "x\"y")))))
+
+;;
+;; Terms
+;;
+
+(test parse-terms
+  (is (equal (leibniz:name :noarg "x")
+             (parse 'term "x")))
+  (is (equal (leibniz:name :var "x")
+             (parse 'term "x_")))
+  (is (equal (list (leibniz:name :prefix "f") (leibniz:name :noarg "x"))
+             (parse 'term "f(x)")))
+  (is (equal (list (leibniz:name :prefix "f")
+                   (leibniz:name :noarg "x")
+                   (leibniz:name :noarg "y"))
+             (parse 'term "f(x, y)")))
+  (is (equal (list (leibniz:name :infix "+")
+                   (leibniz:name :noarg "a")
+                   (leibniz:name :noarg "b"))
+             (parse 'term "a + b")))
+  (is (equal (list (leibniz:name :infix "+")
+                   (list (leibniz:name :bracket)
+                         (leibniz:name :noarg "x")
+                         1)
+                   (list (leibniz:name :bracket)
+                         (leibniz:name :noarg "x")
+                         2))
+             (parse 'term "x[1] + x[2]"))))
+
+(test parse-invalid-terms
+  (signals esrap-parse-error
+    ;; No chains of infix operators, because there are
+    ;; no precedence rules.
+    (parse 'term "a + b * c")))
