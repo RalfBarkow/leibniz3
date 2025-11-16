@@ -135,10 +135,17 @@
                    (list (leibniz:name :bracket)
                          (leibniz:name :noarg "x")
                          2))
-             (parse 'term "x[1] + x[2]"))))
+             (parse 'term "x[1] + x[2]")))
+  (is (equal (let ((plus (leibniz:name :infix "+")))
+               (list plus (list plus
+                                (list plus 2 4)
+                                6)
+                     8))
+             (parse 'term "2 + 4 + 6 + 8"))))
 
 (test parse-invalid-terms
   (signals esrap-parse-error
-    ;; No chains of infix operators, because there are
-    ;; no precedence rules.
-    (parse 'term "a + b * c")))
+    ;; No chains of infix operators, unless all are the same,
+    ;; because there are no precedence rules.
+    (parse 'term "a + b * c"))
+  )

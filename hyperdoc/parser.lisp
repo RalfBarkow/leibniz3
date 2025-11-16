@@ -167,11 +167,28 @@
                             superscript-term
                             simple-term))
 
-(defrule infix-term (and non-infix-term
-                         (? whitespace) op-identifier
-                         (? whitespace) non-infix-term)
-  (:destructure (left-arg ws1 op ws2 right-arg)
-    (declare (ignore ws1 ws2))
-    (list (leibniz:name :infix op) left-arg right-arg)))
+(defun all-equal? (list)
+  (let ((unique-items (reduce #'(lambda (unique-items item)
+                                  (adjoin item unique-items :test #'equal))
+                              list
+                              :initial-value nil)))
+    (= 1 (length unique-items))))
 
-(defrule term (or infix-term non-infix-term))
+(defrule infix-term (and non-infix-term
+                         (+ (and (? whitespace) op-identifier
+                                 (? whitespace) non-infix-term)))
+  (:destructure (left-arg right-args)
+    (when (all-equal? (mapcar #'second right-args))
+      (reduce #'(lambda (term op-arg)
+                  (let ((op (second op-arg))
+                        (arg (fourth op-arg)))
+                    (list (leibniz:name :infix op) term arg)))
+              right-args
+              :initial-value left-arg))))
+
+(defun all-ops-same? (term)
+  term)
+
+(defrule valid-infix-term (all-ops-same? infix-term))
+
+(defrule term (or valid-infix-term non-infix-term))
