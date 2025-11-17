@@ -13,7 +13,7 @@
                    '("Ll" "Lm" "Lo" "Lt" "Lu" "Sc" "Sk" "Sm" "So")
                    :test #'equal)
            (find c "-*/☰□"))
-       (not (eq c #\^)) ;; is in category Sk
+       (not (find c "^⊆")) ;; ^ is in category Sk, ⊆ is in category Sm
        t))
 
 (defrule positive-decimal-digit (or "1" "2" "3" "4" "5" "6" "7" "8" "9"))
