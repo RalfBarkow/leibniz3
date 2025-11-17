@@ -10,12 +10,11 @@
 
 (def-suite parser :in leibniz.tests:all-tests)
 
+(in-suite parser)
+
 ;;
 ;; Identifiers
 ;;
-
-(def-suite parse-identifiers :in parser)
-(in-suite parse-identifiers)
 
 (test parse-op-identifiers
   (is (equal "an-identifier"

@@ -32,7 +32,8 @@
   :components ((:module "tests"
                 :serial t
                 :components ((:file "suite")
-                             (:file "parser-tests"))))
+                             (:file "parser-tests")
+                             (:file "name-tests"))))
   :perform (test-op (op c)
                     (symbol-call :fiveam :run!
                                  (find-symbol* :all-tests :leibniz.tests))))
