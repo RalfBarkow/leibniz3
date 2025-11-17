@@ -52,9 +52,6 @@
 ;; Numbers
 ;;
 
-(def-suite parse-numbers :in parser)
-(in-suite parse-numbers)
-
 (test parse-integers
   (is (equal 0 (parse 'integer-number "0")))
   (is (equal 42 (parse 'integer-number "42")))
@@ -148,3 +145,17 @@
     ;; because there are no precedence rules.
     (parse 'term "a + b * c"))
   )
+
+;;
+;; Sort declarations
+;;
+
+(test parse-sort-declarations
+  (is (equalp (leibniz:make-sort-declaration :name (leibniz:name :noarg "A"))
+              (parse 'sort-declaration "A")))
+  (is (equalp (leibniz:make-subsort-declaration
+               :subsort-name (leibniz:name :noarg "A")
+               :supersort-name (leibniz:name :noarg "B"))
+              (parse 'subsort-declaration "A ⊆ B")))
+  (is (equalp (parse 'subsort-declaration "A⊆B")
+              (parse 'subsort-declaration "A ⊆ B"))))

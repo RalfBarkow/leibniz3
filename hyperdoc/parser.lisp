@@ -192,3 +192,20 @@
 (defrule valid-infix-term (all-ops-same? infix-term))
 
 (defrule term (or valid-infix-term non-infix-term))
+
+;;
+;; Sort declarations
+;;
+
+(defrule sort-declaration noarg-op-term
+  (:lambda (name)
+    (leibniz:make-sort-declaration :name name)))
+
+(defrule subsort-declaration (and noarg-op-term
+                                  (? whitespace) "⊆" (? whitespace)
+                                  noarg-op-term)
+  (:destructure (name1 ws1 subsort-symbol ws2 name2)
+    (declare (ignore ws1 ws2 subsort-symbol))
+    (leibniz:make-subsort-declaration
+     :subsort-name name1
+     :supersort-name name2)))

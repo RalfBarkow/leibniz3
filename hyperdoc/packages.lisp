@@ -4,11 +4,13 @@
 
 (defpackage #:leibniz
   (:use #:cl)
+  (:shadow #:declaration)
   (:import-from :alexandria
-   :if-let :when-let :compose)
+   #:if-let #:when-let #:compose)
   (:import-from :arrow-macros
-   :-> :-<> :->> :-<>> :<> :some-> :some->>)
+   #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:export #:name
+           #:make-sort-declaration #:make-subsort-declaration
            #:*hyperdoc*))
 
 (defpackage #:leibniz.parser
@@ -18,4 +20,5 @@
            #:integer-number
            #:rational-number
            #:fp-number
-           #:term))
+           #:term
+           #:sort-declaration #:subsort-declaration))

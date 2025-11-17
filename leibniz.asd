@@ -17,6 +17,7 @@
                 :serial t
                 :components ((:file "packages")
                              (:file "names")
+                             (:file "declarations")
                              (:file "parser")
                              (:file "hyperdoc"))))
   :in-order-to ((test-op (test-op :leibniz/test))))
