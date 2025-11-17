@@ -13,7 +13,10 @@
                    '("Ll" "Lm" "Lo" "Lt" "Lu" "Sc" "Sk" "Sm" "So")
                    :test #'equal)
            (find c "-*/☰□"))
-       (not (find c "^⊆")) ;; ^ is in category Sk, ⊆ is in category Sm
+       ;; Exceptions:
+       ;;  ^ is in category Sk
+       ;;  ⊆ is in category Sm
+       (not (find c "^⊆"))
        t))
 
 (defrule positive-decimal-digit (or "1" "2" "3" "4" "5" "6" "7" "8" "9"))
@@ -124,8 +127,7 @@
     (cons (leibniz:name :tuple) args)))
 
 (defrule prefix-op-term (and (? whitespace) op-identifier
-                             "(" arg-list (? whitespace) ")"
-                             )
+                             "(" arg-list (? whitespace) ")")
   (:destructure (ws1 op lp args ws2 rp)
     (declare (ignore ws1 ws2 lp rp))
     (cons (leibniz:name :prefix op) args)))
@@ -152,14 +154,14 @@
     (declare (ignore lb rb))
     (list* (leibniz:name :bracket) term args)))
 
-(defrule subscript-term (and simple-term "\\(" arg-list ")")
-  (:destructure (term lb args rb)
-    (declare (ignore lb rb))
+(defrule subscript-term (and simple-term (? whitespace) "\\(" arg-list ")")
+  (:destructure (term ws lb args rb)
+    (declare (ignore ws lb rb))
     (list* (leibniz:name :subscript) term args)))
 
-(defrule superscript-term (and simple-term "^(" arg-list ")")
-  (:destructure (term lb args rb)
-    (declare (ignore lb rb))
+(defrule superscript-term (and simple-term (? whitespace) "^(" arg-list ")")
+  (:destructure (term ws lb args rb)
+    (declare (ignore ws lb rb))
     (list* (leibniz:name :superscript) term args)))
 
 (defrule non-infix-term (or bracket-term
@@ -209,3 +211,62 @@
     (leibniz:make-subsort-declaration
      :subsort-name name1
      :supersort-name name2)))
+
+;;
+;; Op declarations
+;;
+
+(defrule sort-name (and (? whitespace) noarg-op-term)
+  (:function second))
+
+(defrule sort-names (and sort-name
+                         (* (and (? whitespace) "," sort-name)))
+  (:destructure (first-sort more-sorts)
+    (cons first-sort (mapcar #'third more-sorts))))
+
+(defrule prefix-op-with-args (and (? whitespace) op-identifier
+                                  "(" sort-names (? whitespace) ")")
+  (:destructure (ws1 name lp sorts ws2 rp)
+    (declare (ignore ws1 ws2 lp rp))
+    (cons (leibniz:name :prefix name) sorts)))
+
+(defrule infix-op-with-args (and sort-name (? whitespace) op-identifier sort-name)
+  (:destructure (left ws op right)
+    (declare (ignore ws))
+    (list (leibniz:name :infix op) left right)))
+
+(defrule bracket-op-with-args (and sort-name
+                                   "[" sort-names (? whitespace) "]")
+  (:destructure (first-sort lb more-sorts ws rb)
+    (declare (ignore ws lb rb))
+    (list* (leibniz:name :bracket) first-sort more-sorts)))
+
+(defrule subscript-op-with-args (and sort-name (? whitespace)
+                                     "\\(" sort-names (? whitespace) ")")
+  (:destructure (first-sort ws1 lb more-sorts ws2 rb)
+    (declare (ignore ws1 ws2 lb rb))
+    (list* (leibniz:name :subscript) first-sort more-sorts)))
+
+(defrule superscript-op-with-args (and sort-name (? whitespace)
+                                       "^(" sort-names (? whitespace) ")")
+  (:destructure (first-sort ws1 lb more-sorts ws2 rb)
+    (declare (ignore ws1 ws2 lb rb))
+    (list* (leibniz:name :superscript) first-sort more-sorts)))
+
+(defrule noarg-op noarg-op-term)
+
+(defrule op-with-args (or prefix-op-with-args
+                          infix-op-with-args
+                          bracket-op-with-args
+                          subscript-op-with-args
+                          superscript-op-with-args
+                          noarg-op))
+
+(defrule op-declaration (and op-with-args
+                             (? whitespace) ":" (? whitespace)
+                             sort-names)
+  (:destructure (op-args ws1 colon ws2 sorts)
+    (declare (ignore ws1 ws2 colon))
+    (leibniz:make-op-declaration :name (first op-args)
+                                 :arg-sort-names (rest op-args)
+                                 :sort-names sorts)))

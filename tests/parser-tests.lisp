@@ -147,7 +147,7 @@
   )
 
 ;;
-;; Sort declarations
+;; Declarations
 ;;
 
 (test parse-sort-declarations
@@ -159,3 +159,40 @@
               (parse 'subsort-declaration "A ⊆ B")))
   (is (equalp (parse 'subsort-declaration "A⊆B")
               (parse 'subsort-declaration "A ⊆ B"))))
+
+(test parse-op-declarations
+  (is (equalp (leibniz:make-op-declaration
+               :name (leibniz:name :prefix "op")
+               :arg-sort-names (list (leibniz:name :noarg "A")
+                                     (leibniz:name :noarg "B"))
+               :sort-names (list (leibniz:name :noarg "X")
+                                 (leibniz:name :noarg "Y")))
+              (parse 'op-declaration "op(A, B) : X, Y")))
+  (is (equalp (leibniz:make-op-declaration
+               :name (leibniz:name :infix "+")
+               :arg-sort-names (list (leibniz:name :noarg "A")
+                                     (leibniz:name :noarg "B"))
+               :sort-names (list (leibniz:name :noarg "X")
+                                 (leibniz:name :noarg "Y")))
+              (parse 'op-declaration "A + B : X, Y")))
+  (is (equalp (leibniz:make-op-declaration
+               :name (leibniz:name :bracket)
+               :arg-sort-names (list (leibniz:name :noarg "A")
+                                     (leibniz:name :noarg "B"))
+               :sort-names (list (leibniz:name :noarg "X")
+                                 (leibniz:name :noarg "Y")))
+              (parse 'op-declaration "A[B] : X, Y")))
+  (is (equalp (leibniz:make-op-declaration
+               :name (leibniz:name :subscript)
+               :arg-sort-names (list (leibniz:name :noarg "A")
+                                     (leibniz:name :noarg "B"))
+               :sort-names (list (leibniz:name :noarg "X")
+                                 (leibniz:name :noarg "Y")))
+              (parse 'op-declaration "A\\(B) : X, Y")))
+  (is (equalp (leibniz:make-op-declaration
+               :name (leibniz:name :superscript)
+               :arg-sort-names (list (leibniz:name :noarg "A")
+                                     (leibniz:name :noarg "B"))
+               :sort-names (list (leibniz:name :noarg "X")
+                                 (leibniz:name :noarg "Y")))
+              (parse 'op-declaration "A^(B) : X, Y"))))

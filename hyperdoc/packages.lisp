@@ -11,6 +11,7 @@
    #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:export #:name
            #:make-sort-declaration #:make-subsort-declaration
+           #:make-op-declaration
            #:*hyperdoc*))
 
 (defpackage #:leibniz.parser
@@ -21,4 +22,5 @@
            #:rational-number
            #:fp-number
            #:term
-           #:sort-declaration #:subsort-declaration))
+           #:sort-declaration #:subsort-declaration
+           #:op-declaration))
