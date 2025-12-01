@@ -7,7 +7,7 @@
 (hyperdoc:defhyperdoc *hyperdoc*
   ;; The id and title of the hyperdoc. You use either on to refer to it from
   ;; other Hyperdocs.
-  :id :leibniz
+  :id "leibniz"
   :title "Leibniz: a Digital Scientific Notation"
   ;; The system name as defined in hyperdoc-template.asd
   :asdf-system-name "leibniz"
