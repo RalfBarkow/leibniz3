@@ -19,6 +19,7 @@
                              (:file "names")
                              (:file "declarations")
                              (:file "parser")
+                             (:file "sort-graphs")
                              (:file "hyperdoc"))))
   :in-order-to ((test-op (test-op :leibniz/test))))
 
