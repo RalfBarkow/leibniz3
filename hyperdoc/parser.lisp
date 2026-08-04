@@ -19,6 +19,13 @@
        (not (find c "^⊆"))
        t))
 
+(defun not-reserved-identifier? (s)
+  (if (member (text s)
+              '("⇒" "|" "=")
+              :test 'equal)
+      nil
+      s))
+
 (defrule positive-decimal-digit (or "1" "2" "3" "4" "5" "6" "7" "8" "9"))
 
 (defrule decimal-digit (or "0" positive-decimal-digit))
@@ -28,7 +35,7 @@
                                 decimal-digit
                                 (identifier-character? character)))))
 
-(defrule op-identifier (and identifier (! "_"))
+(defrule op-identifier (not-reserved-identifier? (and identifier (! "_")))
   (:function first)
   (:function text))
 
