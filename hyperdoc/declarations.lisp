@@ -17,6 +17,7 @@
   sort-names)
 
 (defstruct rule-declaration
+  label
   pattern
   condition
   replacement)

@@ -143,8 +143,7 @@
   (signals esrap-parse-error
     ;; No chains of infix operators, unless all are the same,
     ;; because there are no precedence rules.
-    (parse 'term "a + b * c"))
-  )
+    (parse 'term "a + b * c")))
 
 ;;
 ;; Declarations
@@ -199,12 +198,37 @@
 
 (test parse-rule-declarations
   (is (equalp (leibniz:make-rule-declaration
+               :label nil
                :pattern (parse 'term "x")
                :condition nil
                :replacement (parse 'term "y"))
               (parse 'rule-declaration "x ⇒ y")))
   (is (equalp (leibniz:make-rule-declaration
+               :label nil
                :pattern (parse 'term "x")
                :condition (parse 'term "c")
                :replacement (parse 'term "y"))
-              (parse 'rule-declaration "x ⇒ y | c"))))
+              (parse 'rule-declaration "x ⇒ y | c")))
+  (is (equalp (leibniz:make-rule-declaration
+               :label '("foo" nil)
+               :pattern (parse 'term "x")
+               :condition nil
+               :replacement (parse 'term "y"))
+              (parse 'rule-declaration "foo: x ⇒ y")))
+  (is (equalp (leibniz:make-rule-declaration
+               :label '("foo" 1)
+               :pattern (parse 'term "x")
+               :condition nil
+               :replacement (parse 'term "y"))
+              (parse 'rule-declaration "foo[1]: x ⇒ y"))))
+
+(test parse-invalid-rule-declarations
+  (signals esrap-parse-error
+    ;; No spaces between label and colon
+    (parse 'rule-declaration "foo : x ⇒ y"))
+  (signals esrap-parse-error
+    ;; No spaces between label and index
+    (parse 'rule-declaration "foo [1]: x ⇒ y"))
+  (signals esrap-parse-error
+    ;; No spaces around index
+    (parse 'rule-declaration "foo[ 1 ]: x ⇒ y")))

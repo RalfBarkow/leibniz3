@@ -282,12 +282,26 @@
 ;; Rule declarations
 ;;
 
-(defrule rule-declaration (and term
+(defrule rule-label (and op-identifier
+                         (? (and "[" integer-number "]"))
+                          ":")
+  (:destructure (id order-in-brackets colon)
+    (declare (ignore colon))
+    (list id (second order-in-brackets))))
+
+(defrule condition-clause (and (? whitespace) "|" term)
+  (:destructure (ws bar condition)
+    (declare (ignore ws bar))
+    condition))
+
+(defrule rule-declaration (and (? rule-label)
+                               term
                                (? whitespace) "⇒" (? whitespace)
                                term
-                               (? (and (? whitespace) "|" term)))
-  (:destructure (pattern ws1 arrow ws2 replacement condition-part)
+                               (? condition-clause))
+  (:destructure (label pattern ws1 arrow ws2 replacement condition)
     (declare (ignore ws1 ws2 arrow))
-    (leibniz:make-rule-declaration :pattern pattern
-                                   :condition (third condition-part)
+    (leibniz:make-rule-declaration :label label
+                                   :pattern pattern
+                                   :condition condition
                                    :replacement replacement)))
