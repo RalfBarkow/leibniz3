@@ -277,3 +277,17 @@
     (leibniz:make-op-declaration :name (first op-args)
                                  :arg-sort-names (rest op-args)
                                  :sort-names sorts)))
+
+;;
+;; Rule declarations
+;;
+
+(defrule rule-declaration (and term
+                               (? whitespace) "⇒" (? whitespace)
+                               term
+                               (? (and (? whitespace) "|" term)))
+  (:destructure (pattern ws1 arrow ws2 replacement condition-part)
+    (declare (ignore ws1 ws2 arrow))
+    (leibniz:make-rule-declaration :pattern pattern
+                                   :condition (third condition-part)
+                                   :replacement replacement)))

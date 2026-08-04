@@ -12,6 +12,7 @@
   (:export #:name
            #:make-sort-declaration #:make-subsort-declaration
            #:make-op-declaration
+           #:make-rule-declaration
            #:*hyperdoc*))
 
 (defpackage #:leibniz.parser
@@ -23,4 +24,5 @@
            #:fp-number
            #:term
            #:sort-declaration #:subsort-declaration
-           #:op-declaration))
+           #:op-declaration
+           #:rule-declaration))

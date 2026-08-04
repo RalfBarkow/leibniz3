@@ -196,3 +196,15 @@
                :sort-names (list (leibniz:name :noarg "X")
                                  (leibniz:name :noarg "Y")))
               (parse 'op-declaration "A^(B) : X, Y"))))
+
+(test parse-rule-declarations
+  (is (equalp (leibniz:make-rule-declaration
+               :pattern (parse 'term "x")
+               :condition nil
+               :replacement (parse 'term "y"))
+              (parse 'rule-declaration "x ⇒ y")))
+  (is (equalp (leibniz:make-rule-declaration
+               :pattern (parse 'term "x")
+               :condition (parse 'term "c")
+               :replacement (parse 'term "y"))
+              (parse 'rule-declaration "x ⇒ y | c"))))

@@ -15,3 +15,8 @@
   name
   arg-sort-names
   sort-names)
+
+(defstruct rule-declaration
+  pattern
+  condition
+  replacement)
