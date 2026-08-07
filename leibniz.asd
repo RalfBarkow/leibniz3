@@ -20,7 +20,8 @@
                              (:file "declarations")
                              (:file "parser")
                              (:file "sort-graphs")
-                             (:file "hyperdoc"))))
+                             (:file "hyperdoc")
+                             (:file "html-pages"))))
   :in-order-to ((test-op (test-op :leibniz/test))))
 
 (defsystem :leibniz/test

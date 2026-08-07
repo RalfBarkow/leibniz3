@@ -13,6 +13,7 @@
            #:make-sort-declaration #:make-subsort-declaration
            #:make-op-declaration
            #:make-rule-declaration
+           #:leibniz-hyperdoc #:defhyperdoc/leibniz
            #:*hyperdoc*))
 
 (defpackage #:leibniz.parser

@@ -4,7 +4,24 @@
 
 (in-package #:leibniz)
 
-(hyperdoc:defhyperdoc *hyperdoc*
+(defclass leibniz-hyperdoc (hyperdoc:hyperdoc) ())
+
+(defmacro defhyperdoc/leibniz (var-symbol
+                               &key id title asdf-system-name subdirectory
+                                    main-page-id tools data)
+  `(progn
+     (hyperdoc:defhyperdoc ,var-symbol
+       :id ,id
+       :title ,title
+       :asdf-system-name ,asdf-system-name
+       :subdirectory ,subdirectory
+       :main-page-id ,main-page-id
+       :tools ,tools
+       :data ,data)
+     (eval-when (:load-toplevel)
+       (change-class ,var-symbol 'leibniz-hyperdoc))))
+
+(defhyperdoc/leibniz *hyperdoc*
   ;; The title and id of the hyperdoc.
   :title "Leibniz: a Digital Scientific Notation"
   :id "leibniz"
