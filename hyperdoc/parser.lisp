@@ -44,7 +44,7 @@
   (:function text))
 
 ;;
-;; Literals
+;; Numbers
 ;;
 
 (defrule integer-number (and (? "-") (+ decimal-digit))
@@ -92,7 +92,11 @@
 (defrule string-item (or escaped-quote
                          (not-end-of-string? character)))
 
-(defrule string (and #\" (* string-item) #\")
+;; We can't name this rule "string" because "string" is a
+;; symbol implicitly imported from Common Lisp. See warning
+;; in the esrap manual (section "Nonterminal):
+;; https://scymtym.github.io/esrap/
+(defrule string-literal (and #\" (* string-item) #\")
   (:destructure (left-quote string right-quote)
     (declare (ignore left-quote right-quote))
     (text string)))
@@ -101,7 +105,7 @@
 ;; Literals
 ;;
 
-(defrule literal (or integer-number rational-number fp-number string))
+(defrule literal (or integer-number rational-number fp-number string-literal))
 
 ;;
 ;; Whitespace
