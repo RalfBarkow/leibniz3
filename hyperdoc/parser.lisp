@@ -283,7 +283,7 @@
                                  :sort-names sorts)))
 
 ;;
-;; Rule declarations
+;; Rule and axiom declarations
 ;;
 
 (defrule rule-label (and op-identifier
@@ -309,3 +309,13 @@
                                    :pattern pattern
                                    :condition condition
                                    :replacement replacement)))
+
+(defrule axiom-declaration (and term
+                                (? whitespace) "=" (? whitespace)
+                                term
+                                (? condition-clause))
+  (:destructure (pattern ws1 arrow ws2 replacement condition)
+    (declare (ignore ws1 ws2 arrow))
+    (leibniz:make-axiom-declaration :pattern pattern
+                                    :condition condition
+                                    :replacement replacement)))

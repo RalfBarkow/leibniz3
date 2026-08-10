@@ -232,3 +232,15 @@
   (signals esrap-parse-error
     ;; No spaces around index
     (parse 'rule-declaration "foo[ 1 ]: x ⇒ y")))
+
+(test parse-axiom-declarations
+  (is (equalp (leibniz:make-axiom-declaration
+               :pattern (parse 'term "x")
+               :condition nil
+               :replacement (parse 'term "y"))
+              (parse 'axiom-declaration "x = y")))
+  (is (equalp (leibniz:make-axiom-declaration
+               :pattern (parse 'term "x")
+               :condition (parse 'term "c")
+               :replacement (parse 'term "y"))
+              (parse 'axiom-declaration "x = y | c"))))

@@ -21,3 +21,8 @@
   pattern
   condition
   replacement)
+
+(defstruct axiom-declaration
+  pattern
+  condition
+  replacement)

@@ -52,3 +52,13 @@
       (:leibniz-rule :title text
                      (views:esc text))))
   t)
+
+(plump:define-tag-dispatcher (leibniz-axiom-tag *leibniz-tags*) (name)
+  (string-equal name "leibniz-axiom"))
+
+(plump:define-tag-printer leibniz-axiom-tag (element)
+  (let ((text (-> element plump:text)))
+    (views:html
+      (:leibniz-axiom :title text
+                      (views:esc text))))
+  t)

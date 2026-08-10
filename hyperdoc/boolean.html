@@ -19,14 +19,34 @@ It has two values:
   <li>XOR: <leibniz-operator>𝔹 ⊻ 𝔹 : 𝔹</leibniz-operator></li>
 </ul>
 
+<h4>Axioms</h4>
+
+<p>AND is commutative: <br>
+  <leibniz-axiom>(x:𝔹) ∧ (y:𝔹) = y ∧ x</leibniz-axiom> <br>
+  and distributive: <br>
+  <leibniz-axiom>((x:𝔹) ∧ (y:𝔹)) ∧ (z:𝔹) = x ∧ (y ∧ z)</leibniz-axiom>
+</p>
+
+<p>OR is commutative:<br>
+  <leibniz-axiom>(x:𝔹) ∨ (y:𝔹) = y ∨ x</leibniz-axiom> <br>
+  and distributive: <br>
+  <leibniz-axiom>((x:𝔹) ∨ (y:𝔹)) ∨ (z:𝔹) = x ∨ (y ∨ z)</leibniz-axiom>
+</p>
+
+<p>XOR is commutative: <br>
+  <leibniz-axiom>(x:𝔹) ⊻ (y:𝔹) = y ⊻ x</leibniz-axiom> <br>
+  and distributive: <br>
+  <leibniz-axiom>((x:𝔹) ⊻ (y:𝔹)) ⊻ (z:𝔹) = x ⊻ (y ⊻ z)</leibniz-axiom>
+</p>
+
 <h4>Simplification rules</h4>
 
 <h5>Eliminate NOT and OR</h5>
 
 <p>NOT is replaced by XOR with ⊤: <br>
-<leibniz-rule>¬(x:𝔹) ⇒ ⊤ ⊻ x</leibniz-rule>
+  <leibniz-rule>¬(x:𝔹) ⇒ ⊤ ⊻ x</leibniz-rule>
 </p>
 
 <p>OR is replaced by XOR and AND:<br>
-<leibniz-rule>(x:𝔹) ∨ (y:𝔹) ⇒ x ⊻ y ⊻ (x ∧ y)</leibniz-rule>
+  <leibniz-rule>(x:𝔹) ∨ (y:𝔹) ⇒ x ⊻ y ⊻ (x ∧ y)</leibniz-rule>
 </p>

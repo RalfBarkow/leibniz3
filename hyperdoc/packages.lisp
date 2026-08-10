@@ -14,6 +14,7 @@
            #:make-sort-declaration #:make-subsort-declaration
            #:make-op-declaration
            #:make-rule-declaration
+           #:make-axiom-declaration
            #:leibniz-hyperdoc #:defhyperdoc/leibniz
            #:*hyperdoc*))
 
@@ -28,4 +29,5 @@
            #:term
            #:sort-declaration #:subsort-declaration
            #:op-declaration
-           #:rule-declaration))
+           #:rule-declaration
+           #:axiom-declaration))
