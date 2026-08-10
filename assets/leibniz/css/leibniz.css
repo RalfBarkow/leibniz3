@@ -12,3 +12,6 @@ leibniz-rule {
 leibniz-axiom {
   color: #880
 }
+.hyperbook-page .tab {
+  margin-left: 2em;
+}
