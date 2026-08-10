@@ -24,6 +24,7 @@
            #:integer-number
            #:rational-number
            #:fp-number
+           #:string-literal
            #:term
            #:sort-declaration #:subsort-declaration
            #:op-declaration

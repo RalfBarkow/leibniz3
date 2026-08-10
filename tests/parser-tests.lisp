@@ -101,9 +101,9 @@
 ;;
 
 (test parse-strings
-  (is (equal "abc" (parse 'string (prin1-to-string "abc"))))
-  (is (equal "" (parse 'string (prin1-to-string ""))))
-  (is (equal "x\"y" (parse 'string (prin1-to-string "x\"y")))))
+  (is (equal "abc" (parse 'string-literal (prin1-to-string "abc"))))
+  (is (equal "" (parse 'string-literal (prin1-to-string ""))))
+  (is (equal "x\"y" (parse 'string-literal (prin1-to-string "x\"y")))))
 
 ;;
 ;; Terms
