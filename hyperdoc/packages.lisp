@@ -4,6 +4,7 @@
 
 (defpackage #:leibniz
   (:use #:cl)
+  (:local-nicknames (#:views #:html-inspector-views))
   (:shadow #:declaration)
   (:import-from :alexandria
    #:if-let #:when-let #:compose)

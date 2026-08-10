@@ -1,0 +1,32 @@
+<h1>Boolean algebra</h1>
+
+<h4>Boolean values</h4>
+
+Boolean values are represented by the sort <leibniz-sort>𝔹</leibniz-sort>.
+It has two values:
+
+<ul>
+  <li>True: <leibniz-operator>⊤ : 𝔹</leibniz-operator></li>
+  <li>False: <leibniz-operator>⊥ : 𝔹</leibniz-operator></li>
+</ul>
+
+<h4>Logical operations</h4>
+
+<ul>
+  <li>NOT: <leibniz-operator>¬(𝔹) : 𝔹</leibniz-operator></li>
+  <li>AND: <leibniz-operator>𝔹 ∧ 𝔹 : 𝔹</leibniz-operator></li>
+  <li>OR: <leibniz-operator>𝔹 ∨ 𝔹 : 𝔹</leibniz-operator></li>
+  <li>XOR: <leibniz-operator>𝔹 ⊻ 𝔹 : 𝔹</leibniz-operator></li>
+</ul>
+
+<h4>Simplification rules</h4>
+
+<h5>Eliminate NOT and OR</h5>
+
+<p>NOT is replaced by XOR with ⊤: <br>
+<leibniz-rule>¬(x:𝔹) ⇒ ⊤ ⊻ x</leibniz-rule>
+</p>
+
+<p>OR is replaced by XOR and AND:<br>
+<leibniz-rule>(x:𝔹) ∨ (y:𝔹) ⇒ x ⊻ y ⊻ (x ∧ y)</leibniz-rule>
+</p>
