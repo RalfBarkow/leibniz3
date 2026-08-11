@@ -264,7 +264,9 @@
     (declare (ignore ws1 ws2 lb rb))
     (list* (leibniz:name :superscript) first-sort more-sorts)))
 
-(defrule noarg-op noarg-op-term)
+(defrule noarg-op noarg-op-term
+  (:lambda (op)
+    (list op)))
 
 (defrule op-with-args (or prefix-op-with-args
                           infix-op-with-args
