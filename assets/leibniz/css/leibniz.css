@@ -7,11 +7,14 @@ leibniz-operator {
   color: #008
 }
 leibniz-rule {
-  color: #800
+  color: #660
 }
 leibniz-axiom {
-  color: #880
+  color: #888
 }
 .hyperbook-page .tab {
   margin-left: 2em;
+}
+.parse-error {
+  color: #f00;
 }
