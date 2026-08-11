@@ -145,13 +145,21 @@
 
 (defrule noarg-op-term (and (? whitespace) op-identifier)
   (:function second)
-  (:lambda (symbol)
-    (leibniz:name :noarg symbol)))
+  (:lambda (string)
+    (leibniz:name :noarg string)))
 
-(defrule var-term (and (? whitespace) var-identifier)
-  (:function second)
-  (:lambda (symbol)
-    (leibniz:name :var symbol)))
+(defrule sort-specification (and (? whitespace) ":" (? whitespace)
+                                 op-identifier))
+
+(defrule var-term (and (? whitespace) var-identifier
+                       (? sort-specification))
+  (:destructure (ws var-id sort-spec)
+    (declare (ignore ws))
+    (if sort-spec
+        (cons
+         (leibniz:name :var var-id)
+         (leibniz:name :noarg (fourth sort-spec)))
+        (leibniz:name :var var-id))))
 
 (defrule simple-term (or literal-term
                          parenthesized-term

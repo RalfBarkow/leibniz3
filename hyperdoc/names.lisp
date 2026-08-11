@@ -16,7 +16,8 @@
 (defclass op-name () ())
 
 (defclass identifier-op-name (op-name)
-  ((identifier :reader identifier-of :initarg :identifier)))
+  ((identifier :reader identifier-of :initarg :identifier
+               :type string)))
 
 (defclass prefix-op-name (identifier-op-name) ())
 
