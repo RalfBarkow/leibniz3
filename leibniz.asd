@@ -19,6 +19,7 @@
                              (:file "names")
                              (:file "declarations")
                              (:file "parser")
+                             (:file "esrap-views")
                              (:file "sort-graphs")
                              (:file "hyperdoc")
                              (:file "html-pages"))))

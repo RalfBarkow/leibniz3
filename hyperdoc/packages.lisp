@@ -4,7 +4,8 @@
 
 (defpackage #:leibniz
   (:use #:cl)
-  (:local-nicknames (#:views #:html-inspector-views))
+  (:local-nicknames (#:views #:html-inspector-views)
+                    (#:views/standard #:html-inspector-views/standard))
   (:shadow #:declaration)
   (:import-from :alexandria
    #:if-let #:when-let #:compose)
@@ -20,6 +21,8 @@
 
 (defpackage #:leibniz.parser
   (:use #:cl #:esrap #:cl-unicode)
+  (:local-nicknames (#:views #:html-inspector-views)
+                    (#:views/standard #:html-inspector-views/standard))
   (:export #:op-identifier
            #:var-identifier
            #:integer-number
@@ -30,4 +33,5 @@
            #:sort-declaration #:subsort-declaration
            #:op-declaration
            #:rule-declaration
-           #:axiom-declaration))
+           #:axiom-declaration)
+  )
