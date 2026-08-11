@@ -23,6 +23,6 @@
   replacement)
 
 (defstruct axiom-declaration
-  pattern
-  condition
-  replacement)
+  left-pattern
+  right-pattern
+  condition)

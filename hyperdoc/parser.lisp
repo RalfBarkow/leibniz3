@@ -316,8 +316,8 @@
                                 (? whitespace) "=" (? whitespace)
                                 term
                                 (? condition-clause))
-  (:destructure (pattern ws1 arrow ws2 replacement condition)
+  (:destructure (left ws1 arrow ws2 right condition)
     (declare (ignore ws1 ws2 arrow))
-    (leibniz:make-axiom-declaration :pattern pattern
-                                    :condition condition
-                                    :replacement replacement)))
+    (leibniz:make-axiom-declaration :left-pattern left
+                                    :right-pattern right
+                                    :condition condition)))
