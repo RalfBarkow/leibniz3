@@ -11,8 +11,10 @@
   :serial t
   :depends-on (:html-inspector-views  ;; HTML views
                :hyperdoc              ;; HyperDoc core
-               :cl-unicode
-               :esrap)
+               :cl-unicode            ;; used by the parser
+               :esrap
+               :trivia
+               :arrow-macros)
   :components ((:module "hyperdoc"
                 :serial t
                 :components ((:file "packages")

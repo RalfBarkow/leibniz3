@@ -47,11 +47,15 @@
 ;; Numbers
 ;;
 
-(defrule integer-number (and (? "-") (+ decimal-digit))
+(defrule raw-integer (and (? "-") (+ decimal-digit))
   (:lambda (list)
     (parse-integer (text list) :radix 10)))
 
-(defrule rational-number (and integer-number
+(defrule integer-number raw-integer
+  (:lambda (i)
+    (leibniz:make-literal :value i)))
+
+(defrule rational-number (and raw-integer
                               "/"
                               positive-decimal-digit (* decimal-digit))
   (:destructure (numerator slash first-denominator-digit denominator-digits)
@@ -59,12 +63,12 @@
     (let ((denominator (parse-integer
                         (text (cons first-denominator-digit denominator-digits))
                         :radix 10)))
-      (/ numerator denominator))))
+      (leibniz:make-literal :value (/ numerator denominator)))))
 
-(defrule fp-number (and integer-number
+(defrule fp-number (and raw-integer
                         (& (or "." "e" "E"))
                         (? (and "." (* decimal-digit)))
-                        (? (and (or "e" "E") integer-number)))
+                        (? (and (or "e" "E") raw-integer)))
   (:destructure (integer-part test fractional-part exponent-part)
     (declare (ignore test))
     (let* ((*read-default-float-format* 'double-float)
@@ -75,7 +79,8 @@
            (exponent (if exponent-part
                          (str:concat "e" (princ-to-string (second exponent-part)))
                          "e0")))
-      (parse-float:parse-float (str:concat integer fraction exponent)))))
+      (leibniz:make-literal
+       :value (parse-float:parse-float (str:concat integer fraction exponent))))))
 
 ;;
 ;; Strings
@@ -99,7 +104,7 @@
 (defrule string-literal (and #\" (* string-item) #\")
   (:destructure (left-quote string right-quote)
     (declare (ignore left-quote right-quote))
-    (text string)))
+    (leibniz:make-literal :value (text string))))
 
 ;;
 ;; Literals
@@ -135,18 +140,18 @@
                          (? whitespace) (? ",") (? whitespace) ")")
   (:destructure (ws1 lp args ws2 comma ws3 rp)
     (declare (ignore ws1 ws2 ws3 lp rp comma))
-    (cons (leibniz:name :tuple) args)))
+    (leibniz:make-tst :op (leibniz:name :tuple) :args args)))
 
 (defrule prefix-op-term (and (? whitespace) op-identifier
                              "(" arg-list (? whitespace) ")")
   (:destructure (ws1 op lp args ws2 rp)
     (declare (ignore ws1 ws2 lp rp))
-    (cons (leibniz:name :prefix op) args)))
+    (leibniz:make-tst :op (leibniz:name :prefix op) :args args)))
 
 (defrule noarg-op-term (and (? whitespace) op-identifier)
   (:function second)
   (:lambda (string)
-    (leibniz:name :noarg string)))
+    (leibniz:make-tst :op (leibniz:name :noarg string))))
 
 (defrule sort-specification (and (? whitespace) ":" (? whitespace)
                                  op-identifier))
@@ -156,10 +161,9 @@
   (:destructure (ws var-id sort-spec)
     (declare (ignore ws))
     (if sort-spec
-        (cons
-         (leibniz:name :var var-id)
-         (leibniz:name :noarg (fourth sort-spec)))
-        (leibniz:name :var var-id))))
+        (leibniz:make-var-spec :name (leibniz:name :var var-id)
+                               :sort (leibniz:name :noarg (fourth sort-spec)))
+        (leibniz:make-var-spec :name (leibniz:name :var var-id)))))
 
 (defrule simple-term (or literal-term
                          parenthesized-term
@@ -171,17 +175,17 @@
 (defrule bracket-term (and simple-term "[" arg-list "]")
   (:destructure (term lb args rb)
     (declare (ignore lb rb))
-    (list* (leibniz:name :bracket) term args)))
+    (leibniz:make-tst :op (leibniz:name :bracket) :args (list* term args))))
 
 (defrule subscript-term (and simple-term (? whitespace) "\\(" arg-list ")")
   (:destructure (term ws lb args rb)
     (declare (ignore ws lb rb))
-    (list* (leibniz:name :subscript) term args)))
+    (leibniz:make-tst :op (leibniz:name :subscript) :args (list* term args))))
 
 (defrule superscript-term (and simple-term (? whitespace) "^(" arg-list ")")
   (:destructure (term ws lb args rb)
     (declare (ignore ws lb rb))
-    (list* (leibniz:name :superscript) term args)))
+    (leibniz:make-tst :op (leibniz:name :superscript) :args (list* term args))))
 
 (defrule non-infix-term (or bracket-term
                             subscript-term
@@ -203,7 +207,8 @@
       (reduce #'(lambda (term op-arg)
                   (let ((op (second op-arg))
                         (arg (fourth op-arg)))
-                    (list (leibniz:name :infix op) term arg)))
+                    (leibniz:make-tst :op (leibniz:name :infix op)
+                                      :args (list term arg))))
               right-args
               :initial-value left-arg))))
 
@@ -218,13 +223,13 @@
 ;; Sort declarations
 ;;
 
-(defrule sort-declaration noarg-op-term
+(defrule sort-declaration sort-name
   (:lambda (name)
     (leibniz:make-sort-declaration :name name)))
 
-(defrule subsort-declaration (and noarg-op-term
+(defrule subsort-declaration (and sort-name
                                   (? whitespace) "⊆" (? whitespace)
-                                  noarg-op-term)
+                                  sort-name)
   (:destructure (name1 ws1 subsort-symbol ws2 name2)
     (declare (ignore ws1 ws2 subsort-symbol))
     (leibniz:make-subsort-declaration
@@ -236,7 +241,8 @@
 ;;
 
 (defrule sort-name (and (? whitespace) noarg-op-term)
-  (:function second))
+  (:function second)
+  (:function leibniz::tst-op))
 
 (defrule sort-names (and sort-name
                          (* (and (? whitespace) "," sort-name)))
@@ -274,7 +280,7 @@
 
 (defrule noarg-op noarg-op-term
   (:lambda (op)
-    (list op)))
+    (list (leibniz::tst-op op))))
 
 (defrule op-with-args (or prefix-op-with-args
                           infix-op-with-args
@@ -301,7 +307,8 @@
                           ":")
   (:destructure (id order-in-brackets colon)
     (declare (ignore colon))
-    (list id (second order-in-brackets))))
+    (list id
+          (some-> order-in-brackets second leibniz::literal-value))))
 
 (defrule condition-clause (and (? whitespace) "|" term)
   (:destructure (ws bar condition)
