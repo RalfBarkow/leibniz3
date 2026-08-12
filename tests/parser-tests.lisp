@@ -3,8 +3,12 @@
 ;;;; Copyright (c) 2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
 (defpackage leibniz.parser.tests
-  (:use #:cl #:esrap :leibniz.parser #:fiveam)
-  (:import-from #:leibniz #:make-tst #:make-var-spec #:make-literal)
+  (:use #:cl
+        #:esrap
+        #:leibniz.names
+        #:leibniz.declarations
+        #:leibniz.parser
+        #:fiveam)
   (:shadowing-import-from #:fiveam #:!))
 
 (in-package :leibniz.parser.tests)
@@ -54,13 +58,13 @@
 ;;
 
 (test parse-integers
-  (is (equalp (make-literal :value 0)
+  (is (equalp (make-literal-term :value 0)
               (parse 'integer-number "0")))
-  (is (equalp (make-literal :value 42)
+  (is (equalp (make-literal-term :value 42)
               (parse 'integer-number "42")))
-  (is (equalp (make-literal :value -1)
+  (is (equalp (make-literal-term :value -1)
               (parse 'integer-number "-1")))
-  (is (equalp (make-literal :value 0)
+  (is (equalp (make-literal-term :value 0)
               (parse 'integer-number "-0"))))
 
 (test parse-invalid-integers
@@ -72,13 +76,13 @@
     (parse 'integer-number "1e-2")))
 
 (test parse-rationals
-  (is (equalp (make-literal :value 1/3)
+  (is (equalp (make-literal-term :value 1/3)
               (parse 'rational-number "1/3")))
-  (is (equalp (make-literal :value -1/3)
+  (is (equalp (make-literal-term :value -1/3)
               (parse 'rational-number "-1/3")))
-  (is (equalp (make-literal :value 0)
+  (is (equalp (make-literal-term :value 0)
               (parse 'rational-number "0/2")))
-  (is (equalp (make-literal :value 21/17)
+  (is (equalp (make-literal-term :value 21/17)
               (parse 'rational-number "21/17"))))
 
 (test parse-invalid-rationals
@@ -90,17 +94,17 @@
     (parse 'rational-number "1/-2")))
 
 (test parse-floats
-  (is (equalp (make-literal :value 1.0d0)
+  (is (equalp (make-literal-term :value 1.0d0)
               (parse 'fp-number "1.0")))
-  (is (equalp (make-literal :value -2.0d0)
+  (is (equalp (make-literal-term :value -2.0d0)
               (parse 'fp-number "-2.0")))
-  (is (equalp (make-literal :value 1.5d0)
+  (is (equalp (make-literal-term :value 1.5d0)
               (parse 'fp-number "1.5")))
-  (is (equalp (make-literal :value 100.0d0)
+  (is (equalp (make-literal-term :value 100.0d0)
               (parse 'fp-number "1e2")))
-  (is (equalp (make-literal :value -150.0d0)
+  (is (equalp (make-literal-term :value -150.0d0)
               (parse 'fp-number "-1.5e2")))
-  (is (equalp (make-literal :value 0.5d0)
+  (is (equalp (make-literal-term :value 0.5d0)
               (parse 'fp-number "5e-1"))))
 
 (test parse-invalid-floats
@@ -116,11 +120,11 @@
 ;;
 
 (test parse-strings
-  (is (equalp (make-literal :value "abc")
+  (is (equalp (make-literal-term :value "abc")
               (parse 'string-literal (prin1-to-string "abc"))))
-  (is (equalp (make-literal :value "")
+  (is (equalp (make-literal-term :value "")
               (parse 'string-literal (prin1-to-string ""))))
-  (is (equalp (make-literal :value "x\"y")
+  (is (equalp (make-literal-term :value "x\"y")
               (parse 'string-literal (prin1-to-string "x\"y")))))
 
 ;;
@@ -128,32 +132,32 @@
 ;;
 
 (test parse-terms
-  (is (equalp (make-tst :op (leibniz:name :noarg "x") :args nil)
+  (is (equalp (make-op-term :op (name :noarg "x") :args nil)
               (parse 'term "x")))
-  (is (equalp (make-var-spec :name (leibniz:name :var "x"))
+  (is (equalp (make-var-term :name (name :var "x"))
               (parse 'term "x_")))
-  (is (equalp (make-tst :op (leibniz:name :prefix "f")
-                        :args (list (make-tst :op (leibniz:name :noarg "x"))))
+  (is (equalp (make-op-term :op (name :prefix "f")
+                            :args (list (make-op-term :op (name :noarg "x"))))
               (parse 'term "f(x)")))
-  (is (equalp (let ((x (make-tst :op (leibniz:name :noarg "x")))
-                    (y (make-tst :op (leibniz:name :noarg "y"))))
-                (make-tst :op (leibniz:name :prefix "f")
-                          :args (list x y)))
+  (is (equalp (let ((x (make-op-term :op (name :noarg "x")))
+                    (y (make-op-term :op (name :noarg "y"))))
+                (make-op-term :op (name :prefix "f")
+                              :args (list x y)))
               (parse 'term "f(x, y)")))
-  (is (equalp (let ((a (make-tst :op (leibniz:name :noarg "a")))
-                    (b (make-tst :op (leibniz:name :noarg "b"))))
-                (make-tst :op (leibniz:name :infix "+")
-                          :args (list a b)))
+  (is (equalp (let ((a (make-op-term :op (name :noarg "a")))
+                    (b (make-op-term :op (name :noarg "b"))))
+                (make-op-term :op (name :infix "+")
+                              :args (list a b)))
               (parse 'term "a + b")))
-  (is (equalp (let* ((x (make-tst :op (leibniz:name :noarg "x")))
-                     (one (make-literal :value 1))
-                     (two (make-literal :value 2))
-                     (arg1 (make-tst :op (leibniz:name :bracket)
-                                     :args (list x one)))
-                     (arg2 (make-tst :op (leibniz:name :bracket)
-                                     :args (list x two))))
-                (make-tst :op (leibniz:name :infix "+")
-                          :args (list arg1 arg2)))
+  (is (equalp (let* ((x (make-op-term :op (name :noarg "x")))
+                     (one (make-literal-term :value 1))
+                     (two (make-literal-term :value 2))
+                     (arg1 (make-op-term :op (name :bracket)
+                                         :args (list x one)))
+                     (arg2 (make-op-term :op (name :bracket)
+                                         :args (list x two))))
+                (make-op-term :op (name :infix "+")
+                              :args (list arg1 arg2)))
               (parse 'term "x[1] + x[2]")))
   (is (equalp (parse 'term "2 + 4 + 6 + 8")
               (parse 'term "((2 + 4) + 6) + 8"))))
@@ -169,72 +173,72 @@
 ;;
 
 (test parse-sort-declarations
-  (is (equalp (leibniz:make-sort-declaration :name (leibniz:name :noarg "A"))
+  (is (equalp (make-sort-declaration :name (name :noarg "A"))
               (parse 'sort-declaration "A")))
-  (is (equalp (leibniz:make-subsort-declaration
-               :subsort-name (leibniz:name :noarg "A")
-               :supersort-name (leibniz:name :noarg "B"))
+  (is (equalp (make-subsort-declaration
+               :subsort-name (name :noarg "A")
+               :supersort-name (name :noarg "B"))
               (parse 'subsort-declaration "A ⊆ B")))
   (is (equalp (parse 'subsort-declaration "A⊆B")
               (parse 'subsort-declaration "A ⊆ B"))))
 
 (test parse-op-declarations
-  (is (equalp (leibniz:make-op-declaration
-               :name (leibniz:name :prefix "op")
-               :arg-sort-names (list (leibniz:name :noarg "A")
-                                     (leibniz:name :noarg "B"))
-               :sort-names (list (leibniz:name :noarg "X")
-                                 (leibniz:name :noarg "Y")))
+  (is (equalp (make-op-declaration
+               :name (name :prefix "op")
+               :arg-sort-names (list (name :noarg "A")
+                                     (name :noarg "B"))
+               :sort-names (list (name :noarg "X")
+                                 (name :noarg "Y")))
               (parse 'op-declaration "op(A, B) : X, Y")))
-  (is (equalp (leibniz:make-op-declaration
-               :name (leibniz:name :infix "+")
-               :arg-sort-names (list (leibniz:name :noarg "A")
-                                     (leibniz:name :noarg "B"))
-               :sort-names (list (leibniz:name :noarg "X")
-                                 (leibniz:name :noarg "Y")))
+  (is (equalp (make-op-declaration
+               :name (name :infix "+")
+               :arg-sort-names (list (name :noarg "A")
+                                     (name :noarg "B"))
+               :sort-names (list (name :noarg "X")
+                                 (name :noarg "Y")))
               (parse 'op-declaration "A + B : X, Y")))
-  (is (equalp (leibniz:make-op-declaration
-               :name (leibniz:name :bracket)
-               :arg-sort-names (list (leibniz:name :noarg "A")
-                                     (leibniz:name :noarg "B"))
-               :sort-names (list (leibniz:name :noarg "X")
-                                 (leibniz:name :noarg "Y")))
+  (is (equalp (make-op-declaration
+               :name (name :bracket)
+               :arg-sort-names (list (name :noarg "A")
+                                     (name :noarg "B"))
+               :sort-names (list (name :noarg "X")
+                                 (name :noarg "Y")))
               (parse 'op-declaration "A[B] : X, Y")))
-  (is (equalp (leibniz:make-op-declaration
-               :name (leibniz:name :subscript)
-               :arg-sort-names (list (leibniz:name :noarg "A")
-                                     (leibniz:name :noarg "B"))
-               :sort-names (list (leibniz:name :noarg "X")
-                                 (leibniz:name :noarg "Y")))
+  (is (equalp (make-op-declaration
+               :name (name :subscript)
+               :arg-sort-names (list (name :noarg "A")
+                                     (name :noarg "B"))
+               :sort-names (list (name :noarg "X")
+                                 (name :noarg "Y")))
               (parse 'op-declaration "A\\(B) : X, Y")))
-  (is (equalp (leibniz:make-op-declaration
-               :name (leibniz:name :superscript)
-               :arg-sort-names (list (leibniz:name :noarg "A")
-                                     (leibniz:name :noarg "B"))
-               :sort-names (list (leibniz:name :noarg "X")
-                                 (leibniz:name :noarg "Y")))
+  (is (equalp (make-op-declaration
+               :name (name :superscript)
+               :arg-sort-names (list (name :noarg "A")
+                                     (name :noarg "B"))
+               :sort-names (list (name :noarg "X")
+                                 (name :noarg "Y")))
               (parse 'op-declaration "A^(B) : X, Y"))))
 
 (test parse-rule-declarations
-  (is (equalp (leibniz:make-rule-declaration
+  (is (equalp (make-rule-declaration
                :label nil
                :pattern (parse 'term "x")
                :condition nil
                :replacement (parse 'term "y"))
               (parse 'rule-declaration "x ⇒ y")))
-  (is (equalp (leibniz:make-rule-declaration
+  (is (equalp (make-rule-declaration
                :label nil
                :pattern (parse 'term "x")
                :condition (parse 'term "c")
                :replacement (parse 'term "y"))
               (parse 'rule-declaration "x ⇒ y | c")))
-  (is (equalp (leibniz:make-rule-declaration
+  (is (equalp (make-rule-declaration
                :label '("foo" nil)
                :pattern (parse 'term "x")
                :condition nil
                :replacement (parse 'term "y"))
               (parse 'rule-declaration "foo: x ⇒ y")))
-  (is (equalp (leibniz:make-rule-declaration
+  (is (equalp (make-rule-declaration
                :label '("foo" 1)
                :pattern (parse 'term "x")
                :condition nil
@@ -253,12 +257,12 @@
     (parse 'rule-declaration "foo[ 1 ]: x ⇒ y")))
 
 (test parse-axiom-declarations
-  (is (equalp (leibniz:make-axiom-declaration
+  (is (equalp (make-axiom-declaration
                :left-pattern (parse 'term "x")
                :right-pattern (parse 'term "y")
                :condition nil)
               (parse 'axiom-declaration "x = y")))
-  (is (equalp (leibniz:make-axiom-declaration
+  (is (equalp (make-axiom-declaration
                :left-pattern (parse 'term "x")
                :right-pattern (parse 'term "y")
                :condition (parse 'term "c"))

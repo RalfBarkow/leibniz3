@@ -1,32 +1,41 @@
 ;;;; Package definitions
 ;;
-;;;; Copyright (c) 2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
+;;;; Copyright (c) 2025-2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(defpackage #:leibniz
+(defpackage #:leibniz.names
   (:use #:cl)
-  (:local-nicknames (#:views #:html-inspector-views))
-  (:import-from :arrow-macros
-   :-> :-<> :->> :-<>> :<> :some-> :some->>)
-  (:shadow #:declaration)
-  (:import-from :alexandria
-   #:if-let #:when-let #:compose)
-  (:import-from :arrow-macros
-   #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:export #:name
-           #:make-tst #:make-var-spec #:make-literal
-           #:make-sort-declaration #:make-subsort-declaration
-           #:make-op-declaration
-           #:make-rule-declaration
-           #:make-axiom-declaration
-           #:leibniz-hyperdoc #:defhyperdoc/leibniz
-           #:*hyperdoc*))
+           #:op-name
+           #:var-name))
+
+(defpackage #:leibniz.declarations
+  (:use #:cl #:leibniz.names)
+  (:export #:make-op-term #:op-term-op #:op-term-args
+           #:make-var-term #:var-term-name #:var-term-sort
+           #:make-literal-term #:literal-term-value
+           #:make-sort-declaration #:sort-declaration-name
+           #:make-subsort-declaration #:subsort-declaration-subsort-name
+                                      #:subsort-declaration-supersort-name
+           #:make-op-declaration #:op-declaration-name
+                                 #:op-declaration-arg-sort-names
+                                 #:op-declaration-sort-names
+           #:make-rule-declaration #:rule-declaration-label
+                                   #:rule-declaration-pattern
+                                   #:rule-declaration-condition
+                                   #:rule-declaration-replacement
+           #:make-axiom-declaration #:axiom-declaration-left-pattern
+                                    #:axiom-declaration-right-pattern
+                                    #:axiom-declaration-condition))
 
 (defpackage #:leibniz.parser
-  (:use #:cl #:esrap #:cl-unicode)
-  (:local-nicknames (#:views #:html-inspector-views)
-                    (#:views/standard #:html-inspector-views/standard))
-  (:import-from :arrow-macros
-   :-> :-<> :->> :-<>> :<> :some-> :some->>)
+  (:use #:cl
+        #:leibniz.names #:leibniz.declarations
+        #:esrap
+        #:cl-unicode)
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:export #:op-identifier
            #:var-identifier
            #:integer-number
@@ -37,5 +46,16 @@
            #:sort-declaration #:subsort-declaration
            #:op-declaration
            #:rule-declaration
-           #:axiom-declaration)
-  )
+           #:axiom-declaration))
+
+(defpackage #:leibniz
+  (:use #:cl)
+  (:local-nicknames (#:views #:html-inspector-views))
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:alexandria
+                #:if-let #:when-let #:compose)
+  (:export #:leibniz-hyperdoc #:defhyperdoc/leibniz
+           #:*hyperdoc*))
+
+

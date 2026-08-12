@@ -2,7 +2,12 @@
 ;;
 ;;;; Copyright (c) 2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package #:leibniz.parser)
+(defpackage #:leibniz.esrap-views
+  (:use #:cl)
+  (:local-nicknames (#:views #:html-inspector-views)
+                    (#:views/standard #:html-inspector-views/standard)))
+
+(in-package #:leibniz.esrap-views)
 
 (views:defview views/standard:👀error-message (error esrap:esrap-parse-error)
   (views:html-view :title "Error" :priority 1

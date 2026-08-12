@@ -1,8 +1,8 @@
 ;;;; Operator and variable names
 ;;
-;;;; Copyright (c) 2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
+;;;; Copyright (c) 2025-2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package #:leibniz)
+(in-package #:leibniz.names)
 
 ;;
 ;; Names are much like Lisp symbols, but they carry

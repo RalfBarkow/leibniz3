@@ -1,22 +1,22 @@
 ;;;; Declarations used in context definitions
 ;;
-;;;; Copyright (c) 2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
+;;;; Copyright (c) 2025-2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package #:leibniz)
+(in-package #:leibniz.declarations)
 
-(defstruct tst ;; term syntax tree
+(defstruct op-term
   (op nil :read-only t :type op-name)
   (args nil :read-only t :type list))
 
-(defstruct var-spec
+(defstruct var-term
   (name nil :read-only t :type var-name)
   (sort nil :read-only t :type (or null op-name)))
 
-(defstruct literal
+(defstruct literal-term
   (value nil :read-only t :type (or number string)))
 
-(deftype tdecl ()  ;; term in declaration
-  '(or tst var-spec literal))
+(deftype term ()
+  '(or op-term var-term literal-term))
 
 (defstruct sort-declaration
   (name nil :read-only t :type op-name))
@@ -32,11 +32,11 @@
 
 (defstruct rule-declaration
   (label nil :read-only t)
-  (pattern nil :read-only t :type tdecl)
-  (condition nil :read-only t :type (or null tdecl))
-  (replacement nil :read-only t :type tdecl))
+  (pattern nil :read-only t :type term)
+  (condition nil :read-only t :type (or null term))
+  (replacement nil :read-only t :type term))
 
 (defstruct axiom-declaration
-  (left-pattern nil :read-only t :type tdecl)
-  (right-pattern nil :read-only t :type tdecl)
-  (condition nil :read-only t :type (or null tdecl)))
+  (left-pattern nil :read-only t :type term)
+  (right-pattern nil :read-only t :type term)
+  (condition nil :read-only t :type (or null term)))

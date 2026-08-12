@@ -53,7 +53,7 @@
 
 (defrule integer-number raw-integer
   (:lambda (i)
-    (leibniz:make-literal :value i)))
+    (make-literal-term :value i)))
 
 (defrule rational-number (and raw-integer
                               "/"
@@ -63,7 +63,7 @@
     (let ((denominator (parse-integer
                         (text (cons first-denominator-digit denominator-digits))
                         :radix 10)))
-      (leibniz:make-literal :value (/ numerator denominator)))))
+      (make-literal-term :value (/ numerator denominator)))))
 
 (defrule fp-number (and raw-integer
                         (& (or "." "e" "E"))
@@ -79,7 +79,7 @@
            (exponent (if exponent-part
                          (str:concat "e" (princ-to-string (second exponent-part)))
                          "e0")))
-      (leibniz:make-literal
+      (make-literal-term
        :value (parse-float:parse-float (str:concat integer fraction exponent))))))
 
 ;;
@@ -104,7 +104,7 @@
 (defrule string-literal (and #\" (* string-item) #\")
   (:destructure (left-quote string right-quote)
     (declare (ignore left-quote right-quote))
-    (leibniz:make-literal :value (text string))))
+    (make-literal-term :value (text string))))
 
 ;;
 ;; Literals
@@ -140,18 +140,18 @@
                          (? whitespace) (? ",") (? whitespace) ")")
   (:destructure (ws1 lp args ws2 comma ws3 rp)
     (declare (ignore ws1 ws2 ws3 lp rp comma))
-    (leibniz:make-tst :op (leibniz:name :tuple) :args args)))
+    (make-op-term :op (name :tuple) :args args)))
 
 (defrule prefix-op-term (and (? whitespace) op-identifier
                              "(" arg-list (? whitespace) ")")
   (:destructure (ws1 op lp args ws2 rp)
     (declare (ignore ws1 ws2 lp rp))
-    (leibniz:make-tst :op (leibniz:name :prefix op) :args args)))
+    (make-op-term :op (name :prefix op) :args args)))
 
 (defrule noarg-op-term (and (? whitespace) op-identifier)
   (:function second)
   (:lambda (string)
-    (leibniz:make-tst :op (leibniz:name :noarg string))))
+    (make-op-term :op (name :noarg string))))
 
 (defrule sort-specification (and (? whitespace) ":" (? whitespace)
                                  op-identifier))
@@ -161,9 +161,9 @@
   (:destructure (ws var-id sort-spec)
     (declare (ignore ws))
     (if sort-spec
-        (leibniz:make-var-spec :name (leibniz:name :var var-id)
-                               :sort (leibniz:name :noarg (fourth sort-spec)))
-        (leibniz:make-var-spec :name (leibniz:name :var var-id)))))
+        (make-var-term :name (name :var var-id)
+                       :sort (name :noarg (fourth sort-spec)))
+        (make-var-term :name (name :var var-id)))))
 
 (defrule simple-term (or literal-term
                          parenthesized-term
@@ -175,17 +175,17 @@
 (defrule bracket-term (and simple-term "[" arg-list "]")
   (:destructure (term lb args rb)
     (declare (ignore lb rb))
-    (leibniz:make-tst :op (leibniz:name :bracket) :args (list* term args))))
+    (make-op-term :op (name :bracket) :args (list* term args))))
 
 (defrule subscript-term (and simple-term (? whitespace) "\\(" arg-list ")")
   (:destructure (term ws lb args rb)
     (declare (ignore ws lb rb))
-    (leibniz:make-tst :op (leibniz:name :subscript) :args (list* term args))))
+    (make-op-term :op (name :subscript) :args (list* term args))))
 
 (defrule superscript-term (and simple-term (? whitespace) "^(" arg-list ")")
   (:destructure (term ws lb args rb)
     (declare (ignore ws lb rb))
-    (leibniz:make-tst :op (leibniz:name :superscript) :args (list* term args))))
+    (make-op-term :op (name :superscript) :args (list* term args))))
 
 (defrule non-infix-term (or bracket-term
                             subscript-term
@@ -207,7 +207,7 @@
       (reduce #'(lambda (term op-arg)
                   (let ((op (second op-arg))
                         (arg (fourth op-arg)))
-                    (leibniz:make-tst :op (leibniz:name :infix op)
+                    (make-op-term :op (name :infix op)
                                       :args (list term arg))))
               right-args
               :initial-value left-arg))))
@@ -225,16 +225,15 @@
 
 (defrule sort-declaration sort-name
   (:lambda (name)
-    (leibniz:make-sort-declaration :name name)))
+    (make-sort-declaration :name name)))
 
 (defrule subsort-declaration (and sort-name
                                   (? whitespace) "⊆" (? whitespace)
                                   sort-name)
   (:destructure (name1 ws1 subsort-symbol ws2 name2)
     (declare (ignore ws1 ws2 subsort-symbol))
-    (leibniz:make-subsort-declaration
-     :subsort-name name1
-     :supersort-name name2)))
+    (make-subsort-declaration :subsort-name name1
+                              :supersort-name name2)))
 
 ;;
 ;; Op declarations
@@ -242,7 +241,7 @@
 
 (defrule sort-name (and (? whitespace) noarg-op-term)
   (:function second)
-  (:function leibniz::tst-op))
+  (:function op-term-op))
 
 (defrule sort-names (and sort-name
                          (* (and (? whitespace) "," sort-name)))
@@ -253,34 +252,34 @@
                                   "(" sort-names (? whitespace) ")")
   (:destructure (ws1 name lp sorts ws2 rp)
     (declare (ignore ws1 ws2 lp rp))
-    (cons (leibniz:name :prefix name) sorts)))
+    (cons (name :prefix name) sorts)))
 
 (defrule infix-op-with-args (and sort-name (? whitespace) op-identifier sort-name)
   (:destructure (left ws op right)
     (declare (ignore ws))
-    (list (leibniz:name :infix op) left right)))
+    (list (name :infix op) left right)))
 
 (defrule bracket-op-with-args (and sort-name
                                    "[" sort-names (? whitespace) "]")
   (:destructure (first-sort lb more-sorts ws rb)
     (declare (ignore ws lb rb))
-    (list* (leibniz:name :bracket) first-sort more-sorts)))
+    (list* (name :bracket) first-sort more-sorts)))
 
 (defrule subscript-op-with-args (and sort-name (? whitespace)
                                      "\\(" sort-names (? whitespace) ")")
   (:destructure (first-sort ws1 lb more-sorts ws2 rb)
     (declare (ignore ws1 ws2 lb rb))
-    (list* (leibniz:name :subscript) first-sort more-sorts)))
+    (list* (name :subscript) first-sort more-sorts)))
 
 (defrule superscript-op-with-args (and sort-name (? whitespace)
                                        "^(" sort-names (? whitespace) ")")
   (:destructure (first-sort ws1 lb more-sorts ws2 rb)
     (declare (ignore ws1 ws2 lb rb))
-    (list* (leibniz:name :superscript) first-sort more-sorts)))
+    (list* (name :superscript) first-sort more-sorts)))
 
 (defrule noarg-op noarg-op-term
   (:lambda (op)
-    (list (leibniz::tst-op op))))
+    (list (op-term-op op))))
 
 (defrule op-with-args (or prefix-op-with-args
                           infix-op-with-args
@@ -294,9 +293,9 @@
                              sort-names)
   (:destructure (op-args ws1 colon ws2 sorts)
     (declare (ignore ws1 ws2 colon))
-    (leibniz:make-op-declaration :name (first op-args)
-                                 :arg-sort-names (rest op-args)
-                                 :sort-names sorts)))
+    (make-op-declaration :name (first op-args)
+                         :arg-sort-names (rest op-args)
+                         :sort-names sorts)))
 
 ;;
 ;; Rule and axiom declarations
@@ -308,7 +307,7 @@
   (:destructure (id order-in-brackets colon)
     (declare (ignore colon))
     (list id
-          (some-> order-in-brackets second leibniz::literal-value))))
+          (some-> order-in-brackets second literal-term-value))))
 
 (defrule condition-clause (and (? whitespace) "|" term)
   (:destructure (ws bar condition)
@@ -322,10 +321,10 @@
                                (? condition-clause))
   (:destructure (label pattern ws1 arrow ws2 replacement condition)
     (declare (ignore ws1 ws2 arrow))
-    (leibniz:make-rule-declaration :label label
-                                   :pattern pattern
-                                   :condition condition
-                                   :replacement replacement)))
+    (make-rule-declaration :label label
+                           :pattern pattern
+                           :condition condition
+                           :replacement replacement)))
 
 (defrule axiom-declaration (and term
                                 (? whitespace) "=" (? whitespace)
@@ -333,6 +332,6 @@
                                 (? condition-clause))
   (:destructure (left ws1 arrow ws2 right condition)
     (declare (ignore ws1 ws2 arrow))
-    (leibniz:make-axiom-declaration :left-pattern left
-                                    :right-pattern right
-                                    :condition condition)))
+    (make-axiom-declaration :left-pattern left
+                            :right-pattern right
+                            :condition condition)))
