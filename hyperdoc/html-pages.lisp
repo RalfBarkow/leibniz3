@@ -24,7 +24,7 @@
   *leibniz-html-page-assets*)
 
 (defun render-element (element parser-rule)
-  (let* ((text (-> element plump:text))
+  (let* ((text (-> element plump:text str:trim))
          (declaration-or-error
            (handler-case (esrap:parse parser-rule text)
              (esrap:esrap-parse-error (c) c)))
