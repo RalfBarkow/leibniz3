@@ -9,7 +9,9 @@
         #:leibniz.declarations
         #:leibniz.parser
         #:fiveam)
-  (:shadowing-import-from #:fiveam #:!))
+  (:shadowing-import-from #:fiveam #:!)
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>))
 
 (in-package :leibniz.parser.tests)
 
@@ -180,7 +182,13 @@
                :supersort-name (name :noarg "B"))
               (parse 'subsort-declaration "A ⊆ B")))
   (is (equalp (parse 'subsort-declaration "A⊆B")
-              (parse 'subsort-declaration "A ⊆ B"))))
+              (parse 'subsort-declaration "A ⊆ B")))
+  (loop for expr in '("Foo" "Bar" "ℤ")
+        do (is (equal expr
+                      (->> expr (parse 'sort-declaration) princ-to-string))))
+  (loop for expr in '("Foo ⊆ Bar" "ℤ ⊆ ℚ" "ℕ ⊆ ℚ.nn")
+        do (is (equal expr
+                      (->> expr (parse 'subsort-declaration) princ-to-string)))))
 
 (test parse-op-declarations
   (is (equalp (make-op-declaration
@@ -217,7 +225,18 @@
                                      (name :noarg "B"))
                :sort-names (list (name :noarg "X")
                                  (name :noarg "Y")))
-              (parse 'op-declaration "A^(B) : X, Y"))))
+              (parse 'op-declaration "A^(B) : X, Y")))
+  (loop for expr in '("A : X" "op(A, B) : X, Y" "A + B : X"
+                      "A\\(B) : X, Y" "A^(B) : X, Y" "A[B] : X, Y")
+        do (is (equal expr
+                      (->> expr (parse 'op-declaration) princ-to-string)))))
+
+(test terms-in-declarations
+  (loop for expr in '("a" "a + b" "a + b + c" "a + (b * c)" "(a + b) * c"
+                      "a + (b + c)" "f(a, b)" "g[a]" "a^(b, c)" "a\\(b, c)"
+                      "op(a) + op[b]" "(a, b, c)")
+        do (is (equal expr
+                      (->> expr (parse 'term) princ-to-string)))))
 
 (test parse-rule-declarations
   (is (equalp (make-rule-declaration
@@ -243,7 +262,10 @@
                :pattern (parse 'term "x")
                :condition nil
                :replacement (parse 'term "y"))
-              (parse 'rule-declaration "foo[1]: x ⇒ y"))))
+              (parse 'rule-declaration "foo[1]: x ⇒ y")))
+  (loop for expr in '("x ⇒ y" "x ⇒ y | c" "foo: x ⇒ y" "foo[1]: x ⇒ y")
+        do (is (equal expr
+                      (->> expr (parse 'rule-declaration) princ-to-string)))))
 
 (test parse-invalid-rule-declarations
   (signals esrap-parse-error
@@ -266,4 +288,7 @@
                :left-pattern (parse 'term "x")
                :right-pattern (parse 'term "y")
                :condition (parse 'term "c"))
-              (parse 'axiom-declaration "x = y | c"))))
+              (parse 'axiom-declaration "x = y | c")))
+  (loop for expr in '("x = y" "x = y | c")
+        do (is (equal expr
+                      (->> expr (parse 'axiom-declaration) princ-to-string)))))

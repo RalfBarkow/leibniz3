@@ -19,6 +19,9 @@
   ((identifier :reader identifier-of :initarg :identifier
                :type string)))
 
+(defmethod identifier-of ((op-name op-name))
+  nil)
+
 (defclass prefix-op-name (identifier-op-name) ())
 
 (defclass infix-op-name (identifier-op-name) ())
@@ -120,3 +123,74 @@
 
 (defmethod print-object ((name tuple-op-name) stream)
   (write-string "(•, •, …)" stream))
+
+;;
+;; Support code for printing terms
+;;
+
+(defgeneric print-op-with-args (op-name args stream))
+
+(defun print-separated-by-commas (items stream)
+  (loop for rest on items
+        do (print-object (first rest) stream)
+        unless (null (cdr rest))
+          do (write-string ", " stream)))
+
+(defmethod print-op-with-args ((name prefix-op-name) args stream)
+  (write-string (identifier-of name) stream)
+  (write-string "(" stream)
+  (print-separated-by-commas args stream)
+  (write-string ")" stream))
+
+(defgeneric op-name (arg))
+
+(defun print-arg-parenthesized (arg parenthesize? stream)
+  (when parenthesize?
+    (write-string "(" stream))
+  (print-object arg stream)
+  (when parenthesize?
+    (write-string ")" stream)))
+
+(defmethod print-op-with-args ((name infix-op-name) args stream)
+  (assert (equal 2 (length args)))
+  (let* ((left-op-name (op-name (first args)))
+         (left-parenthesize (and (typep left-op-name 'infix-op-name)
+                                 (not (equalp left-op-name name))))
+         (right-op-name (op-name (second args)))
+         (right-parenthesize (typep right-op-name 'infix-op-name)))
+    (print-arg-parenthesized (first args) left-parenthesize stream)
+    (write-string " " stream)
+    (write-string (identifier-of name) stream)
+    (write-string " " stream)
+    (print-arg-parenthesized (second args) right-parenthesize stream)))
+
+(defmethod print-op-with-args ((name noarg-op-name) args stream)
+  (assert (null args))
+  (write-string (identifier-of name) stream))
+
+(defmethod print-op-with-args ((name bracket-op-name) args stream)
+  (assert (< 1 (length args)))
+  (print-object (first args) stream)
+  (write-string "[" stream)
+  (print-separated-by-commas (rest args) stream)
+  (write-string "]" stream))
+
+(defmethod print-op-with-args ((name subscript-op-name) args stream)
+  (assert (< 1 (length args)))
+  (print-object (first args) stream)
+  (write-string "\\(" stream)
+  (print-separated-by-commas (rest args) stream)
+  (write-string ")" stream))
+
+(defmethod print-op-with-args ((name superscript-op-name) args stream)
+  (assert (< 1 (length args)))
+  (print-object (first args) stream)
+  (write-string "^(" stream)
+  (print-separated-by-commas (rest args) stream)
+  (write-string ")" stream))
+
+(defmethod print-op-with-args ((name tuple-op-name) args stream)
+  (assert (< 1 (length args)))
+  (write-string "(" stream)
+  (print-separated-by-commas args stream)
+  (write-string ")" stream))

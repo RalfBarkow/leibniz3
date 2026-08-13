@@ -8,10 +8,18 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:export #:name
            #:op-name
-           #:var-name))
+           #:var-name
+           #:print-op-with-args
+           #:print-separated-by-commas))
 
 (defpackage #:leibniz.declarations
   (:use #:cl #:leibniz.names)
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:alexandria
+                #:if-let #:when-let #:compose)
+  (:import-from #:trivia
+                #:match #:defun-match)
   (:export #:make-op-term #:op-term-op #:op-term-args
            #:make-var-term #:var-term-name #:var-term-sort
            #:make-literal-term #:literal-term-value
