@@ -36,11 +36,13 @@
 
 (defstruct rule-declaration
   (label nil :read-only t)
+  (var-declarations nil :read-only t :type list)
   (pattern nil :read-only t :type term)
   (condition nil :read-only t :type (or null term))
   (replacement nil :read-only t :type term))
 
 (defstruct axiom-declaration
+  (var-declarations nil :read-only t :type list)
   (left-pattern nil :read-only t :type term)
   (right-pattern nil :read-only t :type term)
   (condition nil :read-only t :type (or null term)))
@@ -98,6 +100,9 @@
       (print-object (second label) stream)
       (write-string "]" stream))
     (write-string ": " stream))
+  (loop for var in (rule-declaration-var-declarations decl)
+        do (print-object var stream)
+           (write-string ", " stream))
   (print-object (rule-declaration-pattern decl) stream)
   (write-string " ⇒ " stream)
   (print-object (rule-declaration-replacement decl) stream)
@@ -106,6 +111,9 @@
     (print-object condition stream)))
 
 (defmethod print-object ((decl axiom-declaration) stream)
+  (loop for var in (axiom-declaration-var-declarations decl)
+        do (print-object var stream)
+           (write-string ", " stream))
   (print-object (axiom-declaration-left-pattern decl) stream)
   (write-string " = " stream)
   (print-object (axiom-declaration-right-pattern decl) stream)

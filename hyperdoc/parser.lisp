@@ -314,24 +314,37 @@
     (declare (ignore ws bar))
     condition))
 
+(defrule var-declaration (and (? whitespace)
+                              var-identifier
+                              sort-specification
+                              (? whitespace) "," (? whitespace))
+  (:destructure (ws1 var-id sort-spec ws2 comma ws3)
+    (declare (ignore ws1 ws2 ws3 comma))
+    (make-var-term :name (name :var var-id)
+                   :sort (name :noarg (fourth sort-spec)))))
+
 (defrule rule-declaration (and (? rule-label)
+                               (? (*  var-declaration))
                                term
                                (? whitespace) "⇒" (? whitespace)
                                term
                                (? condition-clause))
-  (:destructure (label pattern ws1 arrow ws2 replacement condition)
+  (:destructure (label vars pattern ws1 arrow ws2 replacement condition)
     (declare (ignore ws1 ws2 arrow))
     (make-rule-declaration :label label
+                           :var-declarations vars
                            :pattern pattern
                            :condition condition
                            :replacement replacement)))
 
-(defrule axiom-declaration (and term
+(defrule axiom-declaration (and (? (* var-declaration))
+                                term
                                 (? whitespace) "=" (? whitespace)
                                 term
                                 (? condition-clause))
-  (:destructure (left ws1 arrow ws2 right condition)
+  (:destructure (vars left ws1 arrow ws2 right condition)
     (declare (ignore ws1 ws2 arrow))
-    (make-axiom-declaration :left-pattern left
+    (make-axiom-declaration :var-declarations vars
+                            :left-pattern left
                             :right-pattern right
                             :condition condition)))

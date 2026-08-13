@@ -263,7 +263,8 @@
                :condition nil
                :replacement (parse 'term "y"))
               (parse 'rule-declaration "foo[1]: x ⇒ y")))
-  (loop for expr in '("x ⇒ y" "x ⇒ y | c" "foo: x ⇒ y" "foo[1]: x ⇒ y")
+  (loop for expr in '("x ⇒ y" "x ⇒ y | c" "foo: x ⇒ y" "foo[1]: x ⇒ y"
+                      "x_:s, x_ ⇒ y | x_ > 0")
         do (is (equal expr
                       (->> expr (parse 'rule-declaration) princ-to-string)))))
 
@@ -289,6 +290,6 @@
                :right-pattern (parse 'term "y")
                :condition (parse 'term "c"))
               (parse 'axiom-declaration "x = y | c")))
-  (loop for expr in '("x = y" "x = y | c")
+  (loop for expr in '("x = y" "x = y | c" "x_:s, y_:t, x_ = y_")
         do (is (equal expr
                       (->> expr (parse 'axiom-declaration) princ-to-string)))))
