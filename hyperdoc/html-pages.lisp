@@ -48,6 +48,13 @@
   (render-element element 'leibniz.parser:sort-declaration)
   t)
 
+(plump:define-tag-dispatcher (leibniz-subsort-tag *leibniz-tags*) (name)
+  (string-equal name "leibniz-subsort"))
+
+(plump:define-tag-printer leibniz-subsort-tag (element)
+  (render-element element 'leibniz.parser:subsort-declaration)
+  t)
+
 (plump:define-tag-dispatcher (leibniz-operator-tag *leibniz-tags*) (name)
   (string-equal name "leibniz-operator"))
 
