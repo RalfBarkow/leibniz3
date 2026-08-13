@@ -1,0 +1,55 @@
+<h1>Integers</h1>
+
+<leibniz-use-context>Logical truth</leibniz-use-context>
+
+<h4>Sorts</h4>
+
+<p> The sort <leibniz-sort>ℕ</leibniz-sort> describes the natural numbers. It has two subsorts: <leibniz-subsort>zero ⊆ ℕ</leibniz-subsort> for the number 0 and <leibniz-subsort>ℕ.nz ⊆ ℕ</leibniz-subsort> for the non-zero natural numbers. The number 1 has its own subsort as well: <leibniz-subsort>one ⊆ ℕ.nz</leibniz-subsort>.
+</p>
+
+<p> The sort <leibniz-sort>ℤ</leibniz-sort> describes the integers. It also has a subsort for its non-zero elements: <leibniz-subsort>ℤ.nz ⊆ ℤ</leibniz-subsort>.
+</p>
+
+<p> Since the natural numbers are integers as well, we further have <leibniz-subsort>ℕ ⊆ ℤ</leibniz-subsort> and <leibniz-subsort>ℕ.nz ⊆ ℤ.nz</leibniz-subsort>.
+</p>
+
+<h4>Arithmetic</h4>
+
+<h5>Addition</h5>
+
+<p>The sum of two integers is an integer: <br>
+  <leibniz-operator class="tab">ℤ + ℤ : ℤ</leibniz-operator>
+</p>
+
+<p>Several special cases for subsorts deserve specific definitions: <br>
+  <leibniz-operator class="tab">ℕ + ℕ : ℕ</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℕ.nz + ℕ.nz : ℕ.nz</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℕ.nz + ℕ : ℕ.nz</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℕ + ℕ.nz : ℕ.nz</leibniz-operator>
+</p>
+
+<p>Addition is commutative: <br>
+  <leibniz-axiom class="tab">
+    x_:ℤ, y_:ℤ, x_ + y_ = y_ + x_
+  </leibniz-axiom> <br>
+  and associative: <br>
+  <leibniz-axiom class="tab">
+    x_:ℤ, y_:ℤ, z_:ℤ, (x_ + y_) + z_ = x_ + (y_ + z_)
+  </leibniz-axiom>
+</p>
+
+<h6>Rules</h6>
+
+<p>Eliminate zeros: <br>
+  <leibniz-rule class="tab">
+    x_:ℤ + zero_:zero ⇒ x_
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    zero_:zero + x_:ℤ ⇒ x_
+  </leibniz-rule>
+</p>
+
+<p>Evaluation for number terms: <br>
+  <leibniz-rule class="tab">
+    x_:ℤ + y_:ℤ ⇒ Pharo:"x ensureNumber. y ensureNumber. x + y"
+  </leibniz-rule> <br> 
