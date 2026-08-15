@@ -8,9 +8,17 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:export #:name
            #:op-name
+           #:prefix-op-name #:infix-op-name #:noarg-op-name
+           #:bracket-op-name #:subscript-op-name #:superscript-op-name
+           #:tuple-op-name
            #:var-name
-           #:identifier-of
-           #:print-leibniz-syntax
+           #:identifier-of))
+
+(defpackage #:leibniz.unparser
+  (:use #:cl #:leibniz.names)
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:export #:print-leibniz-syntax
            #:insert-commas
            #:syntax-items
            #:*comma*
@@ -25,7 +33,7 @@
            #:*un-superscript*))
 
 (defpackage #:leibniz.declarations
-  (:use #:cl #:leibniz.names)
+  (:use #:cl #:leibniz.names #:leibniz.unparser)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria

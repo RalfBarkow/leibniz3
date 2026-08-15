@@ -19,6 +19,7 @@
                 :serial t
                 :components ((:file "packages")
                              (:file "names")
+                             (:file "unparser")
                              (:file "declarations")
                              (:file "parser")
                              (:file "esrap-views")
