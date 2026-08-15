@@ -125,24 +125,113 @@
   (write-string "(•, •, …)" stream))
 
 ;;
+;; Print as Leibniz syntax
+;;
+
+(defgeneric print-leibniz-syntax (object stream)
+  (:method ((object t) stream)
+    (print-object object stream)))
+
+(defmethod print-leibniz-syntax ((name op-name) stream)
+  (write-string (identifier-of name) stream))
+
+;;
+;; Convert term-like trees into sequences of syntax items
+;; Syntax items are:
+;;  - names
+;;  - *comma*, *space*
+;;  - *left-parenthesis*, *right-parenthesis*
+;;  - *left-bracket*, *right-bracket*
+;;  - *subscript*, *un-subscript*
+;;  - *superscript*, *un-superscript*
+;;  - any element of the ARGS argument to syntax-items
+;;
+
+(defgeneric op-name (arg))
+
+(defgeneric syntax-items (term args))
+
+(defclass syntax-item ()
+  ((string :initarg :string)))
+
+(defmethod print-object ((item syntax-item) stream)
+  (write-string (slot-value item 'string) stream))
+
+(defvar *comma* (make-instance 'syntax-item :string ", "))
+(defvar *space* (make-instance 'syntax-item :string " "))
+(defvar *left-parenthesis* (make-instance 'syntax-item :string "("))
+(defvar *right-parenthesis* (make-instance 'syntax-item :string ")"))
+(defvar *left-bracket* (make-instance 'syntax-item :string "["))
+(defvar *right-bracket* (make-instance 'syntax-item :string "]"))
+(defvar *subscript* (make-instance 'syntax-item :string "\\("))
+(defvar *un-subscript* (make-instance 'syntax-item :string ")"))
+(defvar *superscript* (make-instance 'syntax-item :string "^("))
+(defvar *un-superscript* (make-instance 'syntax-item :string ")"))
+
+(defun insert-commas (items)
+  (loop for rest on items
+        collect (first rest)
+        unless (null (cdr rest))
+          collect *comma*))
+
+(defmethod syntax-items ((name prefix-op-name) args)
+  `(,name
+    ,*left-parenthesis*
+    ,@(insert-commas args)
+    ,*right-parenthesis*))
+
+(defmethod syntax-items ((name noarg-op-name) args )
+  (assert (null args))
+  (list name))
+
+(defmethod syntax-items ((name infix-op-name) args)
+  (assert (equal 2 (length args)))
+  (let* ((left-op-name (op-name (first args)))
+         (left-parenthesize (and (typep left-op-name 'infix-op-name)
+                                 (not (equalp left-op-name name))))
+         (right-op-name (op-name (second args)))
+         (right-parenthesize (typep right-op-name 'infix-op-name)))
+    `(,@(when left-parenthesize `(,*left-parenthesis*))
+      ,(first args)
+      ,@(when left-parenthesize `(,*right-parenthesis*))
+      ,*space* ,name ,*space*
+      ,@(when right-parenthesize `(,*left-parenthesis*))
+      ,(second args)
+      ,@(when right-parenthesize `(,*right-parenthesis*)))))
+
+(defmethod syntax-items ((name bracket-op-name) args)
+  (assert (< 1 (length args)))
+  `(,(first args) ,*left-bracket* ,@(insert-commas (rest args)) ,*right-bracket*))
+
+(defmethod syntax-items ((name subscript-op-name) args)
+  (assert (< 1 (length args)))
+  `(,(first args) ,*subscript* ,@(insert-commas (rest args)) ,*un-subscript*))
+
+(defmethod syntax-items ((name superscript-op-name) args)
+  (assert (< 1 (length args)))
+  `(,(first args) ,*superscript* ,@(insert-commas (rest args)) ,*un-superscript*))
+
+(defmethod syntax-items ((name tuple-op-name) args)
+  (assert (< 1 (length args)))
+  `(,*left-parenthesis*
+    ,@(insert-commas args)
+    ,*right-parenthesis*))
+
+;;
 ;; Support code for printing terms
 ;;
 
-(defgeneric print-op-with-args (op-name args stream))
-
 (defun print-separated-by-commas (items stream)
-  (loop for rest on items
-        do (print-object (first rest) stream)
-        unless (null (cdr rest))
-          do (write-string ", " stream)))
+  (loop for item in (insert-commas items)
+        do (print-object item stream)))
+
+(defgeneric print-op-with-args (op-name args stream))
 
 (defmethod print-op-with-args ((name prefix-op-name) args stream)
   (write-string (identifier-of name) stream)
   (write-string "(" stream)
   (print-separated-by-commas args stream)
   (write-string ")" stream))
-
-(defgeneric op-name (arg))
 
 (defun print-arg-parenthesized (arg parenthesize? stream)
   (when parenthesize?

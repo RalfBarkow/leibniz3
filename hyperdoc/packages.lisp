@@ -9,8 +9,20 @@
   (:export #:name
            #:op-name
            #:var-name
-           #:print-op-with-args
-           #:print-separated-by-commas))
+           #:identifier-of
+           #:print-leibniz-syntax
+           #:insert-commas
+           #:syntax-items
+           #:*comma*
+           #:*space*
+           #:*left-parenthesis*
+           #:*right-parenthesis*
+           #:*left-bracket*
+           #:*right-bracket*
+           #:*subscript*
+           #:*un-subscript*
+           #:*superscript*
+           #:*un-superscript*))
 
 (defpackage #:leibniz.declarations
   (:use #:cl #:leibniz.names)
@@ -18,6 +30,7 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
+  (:local-nicknames (#:views #:html-inspector-views))
   (:import-from #:trivia
                 #:match #:defun-match)
   (:export #:make-op-term #:op-term-op #:op-term-args
