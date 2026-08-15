@@ -21,3 +21,12 @@ leibniz-axiom {
 .parse-error {
   color: #f00;
 }
+.sort {
+  font-style: italic;
+}
+.var {
+  text-decoration-line: underline;
+}
+.var-trailing-underscore {
+  display: none;
+}

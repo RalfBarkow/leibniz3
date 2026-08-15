@@ -145,15 +145,25 @@
 ;; HTML representations for declarations
 ;;
 
+(defmethod views:html-representation ((name op-name) &optional id)
+  (declare (ignore id))
+  (views:html
+    (views:esc (identifier-of name))))
+
 (defmethod views:html-representation ((term op-term) &optional id)
-  (declare (ignore term id))
-  )
+  (loop for item in (syntax-items (op-term-op term) (op-term-args term))
+        do (if id
+               (views:html
+                 (:span :id id
+                        (views:html-representation item)))
+               (views:html
+                 (views:html-representation item)))))
 
 (defmethod views:html-representation ((term var-term) &optional id)
   (let ((name (-> term var-term-name identifier-of)))
     (views:html
-      (:span :class "var" :id id (views:esc (str:substring 0 -1 name)))
-      (:span :class "var-name-suffix" (views:esc "_"))))
+      (:span :class "var" :id id (views:esc name))
+      (:span :class "var-trailing-underscore" (views:esc "_"))))
   (when-let (sort (some-> term var-term-sort identifier-of))
     (views:html
       (views:esc ":")
@@ -178,12 +188,83 @@
              (views:esc " ⊆ ")
              (:span :class "sort" (views:esc supersort))))))
 
+(defclass sort-wrapper ()
+  ((op-name :initarg :op-name)))
+
+(defmethod op-name ((sort sort-wrapper))
+  (op-name (slot-value sort 'op-name)))
+
+(defmethod print-leibniz-syntax ((sort sort-wrapper) stream)
+  (print-leibniz-syntax (slot-value sort 'op-name) stream))
+
+(defun wrap-sorts (op-names)
+  (loop for op-name in op-names
+        collect (make-instance 'sort-wrapper :op-name op-name)))
+
+(defmethod views:html-representation ((sort sort-wrapper) &optional id)
+  (assert (null id))
+  (views:html
+    (:span :class "sort"
+           (views:esc (identifier-of (slot-value sort 'op-name))))))
+
 (defmethod views:html-representation ((decl op-declaration) &optional id)
-  ;; (print-op-with-args (op-declaration-name decl)
-  ;;                     (op-declaration-arg-sort-names decl)
-  ;;                     stream)
   (views:html
     (:span :id id
+           (loop for item in (syntax-items (op-declaration-name decl)
+                                           (wrap-sorts (op-declaration-arg-sort-names decl)))
+                 do (views:html-representation item))
            (views:esc " : ")
-           (loop for item in (-> decl op-declaration-sort-names insert-commas)
+           (loop for item in (-> decl op-declaration-sort-names
+                               wrap-sorts
+                               insert-commas)
                  do (views:html-representation item)))))
+
+(defmethod views:html-representation ((decl rule-declaration) &optional id)
+  (views:html
+    (:span :class "rule" :id id
+           (when-let (label (rule-declaration-label decl))
+             (views:html
+               (:span :class "rule-label"
+                      (views:html-representation (first label))
+                      (views:esc (first label))
+                      (when-let (index (second label))
+                        (views:esc "[")
+                        (views:html-representation (second label))
+                        (views:esc "]"))
+                      (views:esc ": "))))
+           (loop for var in (rule-declaration-var-declarations decl)
+                 do (views:html
+                      (:span :class "var-decl"
+                             (views:html-representation var))
+                      (views:esc ", ")))
+           (views:html
+             (:span :class "rule-pattern"
+                    (views:html-representation (rule-declaration-pattern decl)))
+             (views:esc " ⇒ ")
+             (:span :class "rule-replacement"
+                    (views:html-representation (rule-declaration-replacement decl))))
+           (when-let (condition (rule-declaration-condition decl))
+             (views:html
+               (views:esc " | ")
+               (:span :class "rule-condition"
+                      (views:html-representation condition)))))))
+
+(defmethod views:html-representation ((decl axiom-declaration) &optional id)
+  (views:html
+    (:span :class "axiom" :id id
+           (loop for var in (axiom-declaration-var-declarations decl)
+                 do (views:html
+                      (:span :class "var-decl"
+                             (views:html-representation var))
+                      (views:esc ", ")))
+           (views:html
+             (:span :class "axiom-left-pattern"
+                    (views:html-representation (axiom-declaration-left-pattern decl)))
+             (views:esc " ⇒ ")
+             (:span :class "axiom-right-pattern"
+                    (views:html-representation (axiom-declaration-right-pattern decl))))
+           (when-let (condition (axiom-declaration-condition decl))
+             (views:html
+               (views:esc " | ")
+               (:span :class "axiom-condition"
+                      (views:html-representation condition)))))))
