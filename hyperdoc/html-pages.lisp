@@ -5,6 +5,18 @@
 (in-package :leibniz)
 
 ;;
+;; Page subclass adding a context slot
+;;
+
+(defclass leibniz-html-page (hd:html-page)
+  ((context :accessor context-of :type (or null context)
+            :initform nil :initarg :context)))
+
+(defmethod hd:page-class ((hd leibniz-hyperdoc) (filetype (eql :html)))
+  (declare (ignore hd))
+  (find-class 'leibniz-html-page))
+
+;;
 ;; Customize the content view on HTML pages
 ;;
 
