@@ -21,29 +21,30 @@
 (defstruct (literal-term (:include term))
   (value nil :read-only t :type (or number string)))
 
-;; Can't use "declaration" because it's a symbol in package CL
-(defstruct %declaration)
+;; Can't use "declaration" because the symbol is in package CL
+(defstruct leibniz-declaration
+  (source "" :type string))
 
-(defstruct (sort-declaration (:include %declaration))
+(defstruct (sort-declaration (:include leibniz-declaration))
   (name nil :read-only t :type op-name))
 
-(defstruct (subsort-declaration (:include %declaration))
+(defstruct (subsort-declaration (:include leibniz-declaration))
   (subsort-name nil :read-only t :type op-name)
   (supersort-name nil :read-only t :type op-name))
 
-(defstruct (op-declaration (:include %declaration))
+(defstruct (op-declaration (:include leibniz-declaration))
   (name nil :read-only t :type op-name)
   (arg-sort-names nil :read-only t :type list)
   (sort-names nil :read-only t :type list))
 
-(defstruct (rule-declaration (:include %declaration))
+(defstruct (rule-declaration (:include leibniz-declaration))
   (label nil :read-only t)
   (var-declarations nil :read-only t :type list)
   (pattern nil :read-only t :type term)
   (condition nil :read-only t :type (or null term))
   (replacement nil :read-only t :type term))
 
-(defstruct (axiom-declaration (:include %declaration))
+(defstruct (axiom-declaration (:include leibniz-declaration))
   (var-declarations nil :read-only t :type list)
   (left-pattern nil :read-only t :type term)
   (right-pattern nil :read-only t :type term)
@@ -138,7 +139,7 @@
 ;; print-object is print-leibniz-syntax for all declarations
 ;;
 
-(defmethod print-object ((decl %declaration) stream)
+(defmethod print-object ((decl leibniz-declaration) stream)
   (print-leibniz-syntax decl stream))
 
 ;;
@@ -267,3 +268,14 @@
                (views:esc " | ")
                (:span :class "axiom-condition"
                       (views:html-representation condition)))))))
+
+;;
+;; Add a "copy source to clipboard" button to views
+;;
+
+(defmethod views:title-bar-action-buttons ((decl leibniz-declaration))
+  (let ((source (leibniz.declarations:leibniz-declaration-source decl)))
+    (views:action-button views/standard:*icon-copy*
+                         (views:thunk (trivial-clipboard:text source)
+                           nil)
+                         "Copy source to clipboard")))

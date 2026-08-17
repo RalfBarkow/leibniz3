@@ -38,12 +38,14 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
-  (:local-nicknames (#:views #:html-inspector-views))
+  (:local-nicknames (#:views #:html-inspector-views)
+                    (#:views/standard #:html-inspector-views/standard))
   (:import-from #:trivia
                 #:match #:defun-match)
   (:export #:make-op-term #:op-term-op #:op-term-args
            #:make-var-term #:var-term-name #:var-term-sort
            #:make-literal-term #:literal-term-value
+           #:leibniz-declaration-source
            #:make-sort-declaration #:sort-declaration-name
            #:make-subsort-declaration #:subsort-declaration-subsort-name
                                       #:subsort-declaration-supersort-name
@@ -72,10 +74,11 @@
            #:fp-number
            #:string-literal
            #:term
-           #:sort-declaration #:subsort-declaration
-           #:op-declaration
-           #:rule-declaration
-           #:axiom-declaration))
+           #:sort-declaration #:parse-sort-declaration
+           #:subsort-declaration #:parse-subsort-declaration
+           #:op-declaration #:parse-op-declaration
+           #:rule-declaration #:parse-rule-declaration
+           #:axiom-declaration #:parse-axiom-declaration))
 
 (defpackage #:leibniz
   (:use #:cl)

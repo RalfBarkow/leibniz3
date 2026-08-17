@@ -220,12 +220,30 @@
 (defrule term (or valid-infix-term non-infix-term))
 
 ;;
+;; Macro generating parsing functions that store the source
+;; in the parsed result.
+;;
+
+(defmacro def-parser-function (rule-name)
+  (let ((parser-function-name
+          (->> rule-name
+            symbol-name
+            (str:concat "PARSE-" )
+            intern)))
+    `(defun ,parser-function-name (text)
+       (let ((decl (parse (quote ,rule-name) text)))
+         (setf (leibniz-declaration-source decl) text)
+         decl))))
+
+;;
 ;; Sort declarations
 ;;
 
 (defrule sort-declaration sort-name
   (:lambda (name)
     (make-sort-declaration :name name)))
+
+(def-parser-function sort-declaration)
 
 (defrule subsort-declaration (and sort-name
                                   (? whitespace) "⊆" (? whitespace)
@@ -234,6 +252,8 @@
     (declare (ignore ws1 ws2 subsort-symbol))
     (make-subsort-declaration :subsort-name name1
                               :supersort-name name2)))
+
+(def-parser-function subsort-declaration)
 
 ;;
 ;; Op declarations
@@ -297,6 +317,8 @@
                          :arg-sort-names (rest op-args)
                          :sort-names sorts)))
 
+(def-parser-function op-declaration)
+
 ;;
 ;; Rule and axiom declarations
 ;;
@@ -337,6 +359,8 @@
                            :condition condition
                            :replacement replacement)))
 
+(def-parser-function rule-declaration)
+
 (defrule axiom-declaration (and (? (* var-declaration))
                                 term
                                 (? whitespace) "=" (? whitespace)
@@ -348,3 +372,5 @@
                             :left-pattern left
                             :right-pattern right
                             :condition condition)))
+
+(def-parser-function axiom-declaration)
