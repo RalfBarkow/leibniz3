@@ -24,9 +24,9 @@
   *leibniz-html-page-assets*)
 
 (defun render-element (element parser-rule)
-  (let* ((text (-> element plump:text str:trim))
+  (let* ((source (-> element plump:text str:trim))
          (declaration-or-error
-           (handler-case (esrap:parse parser-rule text)
+           (handler-case (esrap:parse parser-rule source)
              (esrap:esrap-parse-error (c) c)))
 
          (tag (-> element plump:tag-name))
@@ -35,10 +35,11 @@
                       (str:concat classes " parse-error")
                       classes)))
     (views:html
-      (if classes
-          (views:fmt "<~a class=\"~a\">" tag classes)
-          (views:fmt "<~a>" tag))
-      (views:object-ref declaration-or-error :display text)
+      (views:fmt "<~a title=\"~a\"" tag source)
+      (when classes
+        (views:fmt " class=\"~a\"" classes))
+      (views:fmt ">")
+      (views:object-ref declaration-or-error)
       (views:fmt "</~a>" tag))))
 
 (plump:define-tag-dispatcher (leibniz-sort-tag *leibniz-tags*) (name)

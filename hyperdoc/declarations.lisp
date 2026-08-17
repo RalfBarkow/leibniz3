@@ -162,8 +162,7 @@
 (defmethod views:html-representation ((term var-term) &optional id)
   (let ((name (-> term var-term-name identifier-of)))
     (views:html
-      (:span :class "var" :id id (views:esc name))
-      (:span :class "var-trailing-underscore" (views:esc "_"))))
+      (:span :class "var" :id id (views:esc name))))
   (when-let (sort (some-> term var-term-sort identifier-of))
     (views:html
       (views:esc ":")
