@@ -26,7 +26,8 @@
 (defun render-element (element parser-function)
   (let* ((source (-> element plump:text str:trim))
          (origin (make-origin :hyperbook (-> hb:*current-hyperbook* hb:id-of)
-                              :page (-> hb:*current-page* hb:id-of)))
+                              :page (-> hb:*current-page* hb:id-of)
+                              :package hd::*current-package*))
          (declaration-or-error
            (handler-case (funcall parser-function source origin)
              (esrap:esrap-parse-error (c) c)))

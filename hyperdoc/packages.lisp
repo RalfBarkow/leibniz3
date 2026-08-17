@@ -85,6 +85,7 @@
 (defpackage #:leibniz
   (:use #:cl)
   (:local-nicknames (#:hb #:hyperbook)
+                    (#:hd #:hyperdoc)
                     (#:views #:html-inspector-views))
   (:import-from #:leibniz.declarations
                 #:make-origin)

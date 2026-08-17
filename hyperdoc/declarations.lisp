@@ -24,6 +24,7 @@
 (defstruct origin
   (hyperbook nil :read-only t :type string)
   (page nil :read-only t :type string)
+  (package nil :read-only t :type (or null package))
   (imported-from nil :read-only t :type (or null origin)))
 
 ;; Can't use "declaration" because the symbol is in package CL
