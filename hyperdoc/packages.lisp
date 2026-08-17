@@ -38,14 +38,16 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
-  (:local-nicknames (#:views #:html-inspector-views)
+  (:local-nicknames (#:hb #:hyperbook)
+                    (#:views #:html-inspector-views)
                     (#:views/standard #:html-inspector-views/standard))
   (:import-from #:trivia
                 #:match #:defun-match)
   (:export #:make-op-term #:op-term-op #:op-term-args
            #:make-var-term #:var-term-name #:var-term-sort
            #:make-literal-term #:literal-term-value
-           #:leibniz-declaration-source
+           #:make-origin
+           #:leibniz-declaration-source #:leibniz-declaration-origin
            #:make-sort-declaration #:sort-declaration-name
            #:make-subsort-declaration #:subsort-declaration-subsort-name
                                       #:subsort-declaration-supersort-name
@@ -82,7 +84,10 @@
 
 (defpackage #:leibniz
   (:use #:cl)
-  (:local-nicknames (#:views #:html-inspector-views))
+  (:local-nicknames (#:hb #:hyperbook)
+                    (#:views #:html-inspector-views))
+  (:import-from #:leibniz.declarations
+                #:make-origin)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria

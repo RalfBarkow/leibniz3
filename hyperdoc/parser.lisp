@@ -230,9 +230,12 @@
             symbol-name
             (str:concat "PARSE-" )
             intern)))
-    `(defun ,parser-function-name (text)
+    `(defun ,parser-function-name (text &optional origin)
        (let ((decl (parse (quote ,rule-name) text)))
          (setf (leibniz-declaration-source decl) text)
+         (when origin
+           (setf (leibniz-declaration-origin decl) origin))
+         ()
          decl))))
 
 ;;

@@ -21,9 +21,15 @@
 (defstruct (literal-term (:include term))
   (value nil :read-only t :type (or number string)))
 
+(defstruct origin
+  (hyperbook nil :read-only t :type string)
+  (page nil :read-only t :type string)
+  (imported-from nil :read-only t :type (or null origin)))
+
 ;; Can't use "declaration" because the symbol is in package CL
 (defstruct leibniz-declaration
-  (source "" :type string))
+  (origin nil :type (or null origin))
+  (source nil :type (or null string)))
 
 (defstruct (sort-declaration (:include leibniz-declaration))
   (name nil :read-only t :type op-name))
@@ -279,3 +285,14 @@
                          (views:thunk (trivial-clipboard:text source)
                            nil)
                          "Copy source to clipboard")))
+
+;;
+;; Page view on origin objects
+;;
+
+(views:defview views:👀content (origin origin)
+  (when-let (page (hb:find-page (origin-hyperbook origin)
+                                (origin-page origin)))
+
+    (-> (views:👀content page)
+      (views:rename :title "Page content" :priority 1))))
