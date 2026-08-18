@@ -49,6 +49,9 @@
            #:make-origin
            #:leibniz-declaration-source #:leibniz-declaration-origin
            #:make-erroneous-declaration #:erroneous-declaration
+           #:make-import-declaration #:import-declaration-hyperbook
+                                     #:import-declaration-page
+           #:make-builtin-declaration #:builtin-declaration-name
            #:make-sort-declaration #:sort-declaration-name
            #:make-subsort-declaration #:subsort-declaration-subsort-name
                                       #:subsort-declaration-supersort-name

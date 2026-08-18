@@ -1,5 +1,11 @@
 /* CSS for Leibniz elements */
 
+leibniz-builtin {
+  color: #844
+}
+leibniz-import {
+  color: #844
+}
 leibniz-sort {
   color: #080
 }

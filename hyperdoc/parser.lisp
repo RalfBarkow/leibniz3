@@ -239,6 +239,16 @@
          decl))))
 
 ;;
+;; Builtin declarations
+;;
+
+(defrule builtin-declaration noarg-op-term
+  (:lambda (term)
+    (make-builtin-declaration :name (-> term op-term-op identifier-of))))
+
+(def-parser-function builtin-declaration)
+
+;;
 ;; Sort declarations
 ;;
 
@@ -389,9 +399,9 @@
          (package "CL")
          (cdecls (make-context-declarations :hyperbook hb-id :page page-id)))
     (labels ((parse-node (source parser-fn)
-               (let* ((origin (make-origin :hyperbook hb-id
-                                           :page page-id
-                                           :package package)))
+               (let ((origin (make-origin :hyperbook hb-id
+                                          :page page-id
+                                          :package package)))
                  (handler-case
                      (funcall parser-fn source origin)
                    (esrap:esrap-parse-error (c)
@@ -404,6 +414,20 @@
                  (cond
                    ((equal tag "in-package")
                     (setf package text))
+                   ((equal tag "leibniz-import")
+                    (let ((origin (make-origin :hyperbook hb-id
+                                               :page page-id
+                                               :package package))
+                          (page-id* (plump:get-attribute node "page"))
+                          (hb-id* (or (plump:get-attribute node "hyperbook")
+                                      hb-id)))
+                      (push (make-import-declaration :origin origin
+                                                     :hyperbook hb-id*
+                                                     :page page-id*)
+                            (context-declarations-imports cdecls))))
+                   ((equal tag "leibniz-builtin")
+                    (push (parse-node text #'parse-builtin-declaration)
+                          (context-declarations-builtins cdecls)))
                    ((equal tag "leibniz-sort")
                     (push (parse-node text #'parse-sort-declaration)
                           (context-declarations-sorts cdecls)))
@@ -426,16 +450,14 @@
                           (unless (process child)
                             (walk child))))))
       (walk (hb:dom-of page))
-      (setf (context-declarations-sorts cdecls)
-            (nreverse (context-declarations-sorts cdecls)))
-      (setf (context-declarations-subsorts cdecls)
-            (nreverse (context-declarations-subsorts cdecls)))
-      (setf (context-declarations-ops cdecls)
-            (nreverse (context-declarations-ops cdecls)))
-      (setf (context-declarations-rules cdecls)
-            (nreverse (context-declarations-rules cdecls)))
-      (setf (context-declarations-axioms cdecls)
-            (nreverse (context-declarations-axioms cdecls))))
+      (macrolet ((reverse-list (symbol)
+                   `(setf (,symbol cdecls)
+                          (nreverse (,symbol cdecls)))))
+        (reverse-list context-declarations-imports)
+        (reverse-list context-declarations-builtins)
+        (reverse-list context-declarations-sorts)
+        (reverse-list context-declarations-subsorts)
+        (reverse-list context-declarations-ops)
+        (reverse-list context-declarations-rules)
+        (reverse-list context-declarations-axioms)))
     cdecls))
-
-

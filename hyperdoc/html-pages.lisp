@@ -76,3 +76,23 @@
   (render-element element)
   t)
 
+(plump:define-tag-dispatcher (leibniz-import-tag *leibniz-tags*) (name)
+  (string-equal name "leibniz-import"))
+
+(plump:define-tag-printer leibniz-import-tag (element)
+  (let ((page-id (plump:get-attribute element "page"))
+        (hb-id (or (plump:get-attribute element "hyperbook")
+                   (-> hb:*current-hyperbook* hb:id-of))))
+    (views:html
+      (:leibniz-import :title (format nil "Page ~S in hyperbook ~S" page-id hb-id)
+                       (views:object-ref (hb:find-page hb-id page-id)))))
+  t)
+
+(plump:define-tag-dispatcher (leibniz-builtin-tag *leibniz-tags*) (name)
+  (string-equal name "leibniz-builtin"))
+
+(plump:define-tag-printer leibniz-builtin-tag (element)
+  (views:html
+    (:leibniz-builtin (views:esc (-> element plump:text str:trim))))
+  t)
+

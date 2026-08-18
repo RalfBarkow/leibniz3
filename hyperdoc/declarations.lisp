@@ -35,6 +35,13 @@
 (defstruct (erroneous-declaration (:include leibniz-declaration))
   (condition nil :read-only t :type condition))
 
+(defstruct (import-declaration (:include leibniz-declaration))
+  (hyperbook nil :read-only t :type string)
+  (page nil :read-only t :type string))
+
+(defstruct (builtin-declaration (:include leibniz-declaration))
+  (name nil :read-only t :type string))
+
 (defstruct (sort-declaration (:include leibniz-declaration))
   (name nil :read-only t :type op-name))
 
@@ -68,6 +75,8 @@
 (defstruct context-declarations
   (hyperbook nil :read-only t :type string)
   (page nil :read-only t :type string)
+  (imports nil :type list)
+  (builtins nil :type list)
   (sorts nil :type list)
   (subsorts nil :type list)
   (ops nil :type list)
@@ -123,6 +132,19 @@
 
 (defmethod print-leibniz-syntax ((term literal-term) stream)
   (print-object (literal-term-value term) stream))
+
+(defmethod print-object ((decl erroneous-declaration) stream)
+  (format stream "<~S: ~S>"
+          (leibniz-declaration-source decl)
+          (erroneous-declaration-condition decl)))
+
+(defmethod print-object ((decl import-declaration) stream)
+  (format stream "<import ~s from hyperbook ~s>"
+          (import-declaration-page decl)
+          (import-declaration-hyperbook decl)))
+
+(defmethod print-object ((decl builtin-declaration) stream)
+  (format stream "<builtin: ~s>" (builtin-declaration-name decl)))
 
 (defmethod print-leibniz-syntax ((decl sort-declaration) stream)
   (princ (sort-declaration-name decl) stream))
