@@ -377,3 +377,65 @@
                             :condition condition)))
 
 (def-parser-function axiom-declaration)
+
+
+;;
+;; Extract declarations from the DOM of a HTML page
+;;
+
+(defun extract-declarations (page)
+  (let* ((hb-id (-> page hb:hyperbook-of hb:id-of))
+         (page-id (-> page hb:id-of))
+         (package "CL")
+         (cdecls (make-context-declarations :hyperbook hb-id :page page-id)))
+    (labels ((parse-node (source parser-fn)
+               (let* ((origin (make-origin :hyperbook hb-id
+                                           :page page-id
+                                           :package package)))
+                 (handler-case
+                     (funcall parser-fn source origin)
+                   (esrap:esrap-parse-error (c)
+                     (make-erroneous-declaration :source source
+                                                 :origin origin
+                                                 :condition c)))))
+             (process (node)
+               (let ((tag (-> node plump:tag-name))
+                     (text (-> node plump:text str:trim)))
+                 (cond
+                   ((equal tag "in-package")
+                    (setf package text))
+                   ((equal tag "leibniz-sort")
+                    (push (parse-node text #'parse-sort-declaration)
+                          (context-declarations-sorts cdecls)))
+                   ((equal tag "leibniz-subsort")
+                    (push (parse-node text #'parse-subsort-declaration)
+                          (context-declarations-subsorts cdecls)))
+                   ((equal tag "leibniz-operator")
+                    (push (parse-node text #'parse-op-declaration)
+                          (context-declarations-ops cdecls)))
+                   ((equal tag "leibniz-rule")
+                    (push (parse-node text #'parse-rule-declaration)
+                          (context-declarations-rules cdecls)))
+                   ((equal tag "leibniz-axiom")
+                    (push (parse-node text #'parse-axiom-declaration)
+                          (context-declarations-axioms cdecls)))
+                   (t nil))))
+             (walk (node)
+               (loop for child across (plump:children node)
+                     do (when (plump:element-p child)
+                          (unless (process child)
+                            (walk child))))))
+      (walk (hb:dom-of page))
+      (setf (context-declarations-sorts cdecls)
+            (nreverse (context-declarations-sorts cdecls)))
+      (setf (context-declarations-subsorts cdecls)
+            (nreverse (context-declarations-subsorts cdecls)))
+      (setf (context-declarations-ops cdecls)
+            (nreverse (context-declarations-ops cdecls)))
+      (setf (context-declarations-rules cdecls)
+            (nreverse (context-declarations-rules cdecls)))
+      (setf (context-declarations-axioms cdecls)
+            (nreverse (context-declarations-axioms cdecls))))
+    cdecls))
+
+

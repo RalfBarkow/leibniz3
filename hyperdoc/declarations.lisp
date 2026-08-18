@@ -24,13 +24,16 @@
 (defstruct origin
   (hyperbook nil :read-only t :type string)
   (page nil :read-only t :type string)
-  (package nil :read-only t :type (or null package))
+  (package nil :read-only t :type string)
   (imported-from nil :read-only t :type (or null origin)))
 
 ;; Can't use "declaration" because the symbol is in package CL
 (defstruct leibniz-declaration
   (origin nil :type (or null origin))
   (source nil :type (or null string)))
+
+(defstruct (erroneous-declaration (:include leibniz-declaration))
+  (condition nil :read-only t :type condition))
 
 (defstruct (sort-declaration (:include leibniz-declaration))
   (name nil :read-only t :type op-name))
@@ -56,6 +59,30 @@
   (left-pattern nil :read-only t :type term)
   (right-pattern nil :read-only t :type term)
   (condition nil :read-only t :type (or null term)))
+
+;;
+;; Context declarations are collections of all the declarations
+;; retrieved from a HyperDoc page that defines a context.
+;;
+
+(defstruct context-declarations
+  (hyperbook nil :read-only t :type string)
+  (page nil :read-only t :type string)
+  (sorts nil :type list)
+  (subsorts nil :type list)
+  (ops nil :type list)
+  (rules nil :type list)
+  (axioms nil :type list))
+
+(defun assign-code-objects-from-declarations (cdecls code-objects)
+  (loop for decls in (list (context-declarations-sorts cdecls)
+                           (context-declarations-subsorts cdecls)
+                           (context-declarations-ops cdecls)
+                           (context-declarations-rules cdecls)
+                           (context-declarations-axioms cdecls))
+        do (loop for decl in decls
+                 for source = (leibniz-declaration-source decl)
+                 do  (setf (gethash source code-objects) decl))))
 
 ;;
 ;; Text representations for declarations
@@ -141,6 +168,11 @@
   (when-let (condition (axiom-declaration-condition decl))
     (write-string " | " stream)
     (print-leibniz-syntax condition stream)))
+
+(defmethod print-object ((cdecls context-declarations) stream)
+  (format stream "#S(context-declarations :hyperbook ~S :page ~S)"
+          (context-declarations-hyperbook cdecls)
+          (context-declarations-page cdecls)))
 
 ;;
 ;; print-object is print-leibniz-syntax for all declarations
@@ -275,6 +307,13 @@
                (views:esc " | ")
                (:span :class "axiom-condition"
                       (views:html-representation condition)))))))
+
+(defmethod views:html-representation ((cdecls context-declarations) &optional id)
+  (views:html
+    (:span :id id
+           (views:fmt "Declarations from context ~S in hyperbook ~S"
+                      (context-declarations-page cdecls)
+                      (context-declarations-hyperbook cdecls)))))
 
 ;;
 ;; Add a "copy source to clipboard" button to views

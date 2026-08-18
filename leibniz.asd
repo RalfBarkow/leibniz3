@@ -22,9 +22,12 @@
                              (:file "unparser")
                              (:file "declarations")
                              (:file "parser")
+                             ;; The code in esrap-views should be moved
+                             ;; elsewhere; it is not specific to Leibniz.
                              (:file "esrap-views")
-                             (:file "sort-graphs")
                              (:file "hyperdoc")
+                             (:file "sort-graphs")
+                             (:file "contexts")
                              (:file "html-pages"))))
   :in-order-to ((test-op (test-op :leibniz/test))))
 

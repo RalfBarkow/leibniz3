@@ -48,6 +48,7 @@
            #:make-literal-term #:literal-term-value
            #:make-origin
            #:leibniz-declaration-source #:leibniz-declaration-origin
+           #:make-erroneous-declaration #:erroneous-declaration
            #:make-sort-declaration #:sort-declaration-name
            #:make-subsort-declaration #:subsort-declaration-subsort-name
                                       #:subsort-declaration-supersort-name
@@ -60,13 +61,23 @@
                                    #:rule-declaration-replacement
            #:make-axiom-declaration #:axiom-declaration-left-pattern
                                     #:axiom-declaration-right-pattern
-                                    #:axiom-declaration-condition))
+                                    #:axiom-declaration-condition
+           #:make-context-declarations #:context-declarations-imports
+                                       #:context-declarations-builtins
+                                       #:context-declarations-sorts
+                                       #:context-declarations-subsorts
+                                       #:context-declarations-ops
+                                       #:context-declarations-rules
+                                       #:context-declarations-axioms
+          #:assign-code-objects-from-declarations))
 
 (defpackage #:leibniz.parser
   (:use #:cl
         #:leibniz.names #:leibniz.declarations
         #:esrap
         #:cl-unicode)
+  (:local-nicknames (#:hb #:hyperbook)
+                    (#:hd #:hyperdoc))
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:export #:op-identifier
@@ -80,15 +91,27 @@
            #:subsort-declaration #:parse-subsort-declaration
            #:op-declaration #:parse-op-declaration
            #:rule-declaration #:parse-rule-declaration
-           #:axiom-declaration #:parse-axiom-declaration))
+           #:axiom-declaration #:parse-axiom-declaration
+           #:extract-declarations))
+
+(defpackage #:leibniz.contexts
+  (:use #:cl
+        #:leibniz.names #:leibniz.declarations)
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:export #:context))
 
 (defpackage #:leibniz
   (:use #:cl)
   (:local-nicknames (#:hb #:hyperbook)
                     (#:hd #:hyperdoc)
                     (#:views #:html-inspector-views))
+  (:import-from #:leibniz.parser
+                #:extract-declarations)
   (:import-from #:leibniz.declarations
-                #:make-origin)
+                #:assign-code-objects-from-declarations)
+  (:import-from #:leibniz.contexts
+                #:context)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
