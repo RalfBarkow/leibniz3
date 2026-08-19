@@ -18,6 +18,7 @@
   :components ((:module "hyperdoc"
                 :serial t
                 :components ((:file "packages")
+                             (:file "hyperdoc-classes")
                              (:file "names")
                              (:file "unparser")
                              (:file "declarations")

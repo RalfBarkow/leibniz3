@@ -24,8 +24,7 @@
 (defstruct origin
   (hyperbook nil :read-only t :type string)
   (page nil :read-only t :type string)
-  (package nil :read-only t :type string)
-  (imported-from nil :read-only t :type (or null origin)))
+  (origin nil :read-only t :type (or null origin)))
 
 ;; Can't use "declaration" because the symbol is in package CL
 (defstruct leibniz-declaration
@@ -73,8 +72,7 @@
 ;;
 
 (defstruct context-declarations
-  (hyperbook nil :read-only t :type string)
-  (page nil :read-only t :type string)
+  (origin nil :read-only t :type (or origin context-declarations))
   (imports nil :type list)
   (builtins nil :type list)
   (sorts nil :type list)
@@ -138,14 +136,6 @@
           (leibniz-declaration-source decl)
           (erroneous-declaration-condition decl)))
 
-(defmethod print-object ((decl import-declaration) stream)
-  (format stream "<import ~s from hyperbook ~s>"
-          (import-declaration-page decl)
-          (import-declaration-hyperbook decl)))
-
-(defmethod print-object ((decl builtin-declaration) stream)
-  (format stream "<builtin: ~s>" (builtin-declaration-name decl)))
-
 (defmethod print-leibniz-syntax ((decl sort-declaration) stream)
   (princ (sort-declaration-name decl) stream))
 
@@ -192,9 +182,10 @@
     (print-leibniz-syntax condition stream)))
 
 (defmethod print-object ((cdecls context-declarations) stream)
-  (format stream "#S(context-declarations :hyperbook ~S :page ~S)"
-          (context-declarations-hyperbook cdecls)
-          (context-declarations-page cdecls)))
+  (let ((origin (context-declarations-origin cdecls)))
+    (format stream "#<context-declarations :hyperbook ~S :page ~S>"
+            (origin-hyperbook origin)
+            (origin-page origin))))
 
 ;;
 ;; print-object is print-leibniz-syntax for all declarations
@@ -202,6 +193,23 @@
 
 (defmethod print-object ((decl leibniz-declaration) stream)
   (print-leibniz-syntax decl stream))
+
+;; except for "import" and "builtin", which have no syntax:
+
+(defmethod print-object ((decl import-declaration) stream)
+  (format stream "#<import :hyperbook ~s :page ~s>"
+          (import-declaration-hyperbook decl)
+          (import-declaration-page decl)))
+
+;; nicer print representation for origin objects
+
+(defmethod print-object ((origin origin) stream)
+  (format stream "#<origin: :hyperbook ~s :page ~s>"
+          (origin-hyperbook origin)
+          (origin-page origin)))
+
+(defmethod print-object ((decl builtin-declaration) stream)
+  (format stream "#<builtin: ~s>" (builtin-declaration-name decl)))
 
 ;;
 ;; HTML representations for declarations
@@ -331,11 +339,12 @@
                       (views:html-representation condition)))))))
 
 (defmethod views:html-representation ((cdecls context-declarations) &optional id)
-  (views:html
-    (:span :id id
-           (views:fmt "Declarations from context ~S in hyperbook ~S"
-                      (context-declarations-page cdecls)
-                      (context-declarations-hyperbook cdecls)))))
+  (let ((origin (context-declarations-origin cdecls)))
+    (views:html
+      (:span :id id
+             (views:fmt "Declarations from context ~S in hyperbook ~S"
+                        (origin-page origin)
+                        (origin-hyperbook origin))))))
 
 ;;
 ;; Add a "copy source to clipboard" button to views
@@ -364,3 +373,13 @@
                                 (origin-page origin)))
     (-> (views:👀content page)
       (views:rename :title "Page content" :priority 1))))
+
+;;
+;; Declaration view on page objects
+;;
+
+(views:defview 👀declarations (page leibniz:leibniz-html-page)
+  (when-let (cdecls (leibniz:declarations-of page))
+    (-> cdecls
+        views/standard:👀slots
+        (views:rename :title "Declarations" :priority 3))))

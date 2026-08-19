@@ -120,6 +120,7 @@
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
   (:export #:leibniz-hyperdoc #:defhyperdoc/leibniz
+           #:leibniz-html-page #:declarations-of #:context-of #:code-objects-of
            #:*hyperdoc*))
 
 

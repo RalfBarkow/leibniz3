@@ -397,11 +397,11 @@
   (let* ((hb-id (-> page hb:hyperbook-of hb:id-of))
          (page-id (-> page hb:id-of))
          (package "CL")
-         (cdecls (make-context-declarations :hyperbook hb-id :page page-id)))
+         (origin (make-origin :hyperbook hb-id :page page-id))
+         (cdecls (make-context-declarations :origin origin)))
     (labels ((parse-node (source parser-fn)
                (let ((origin (make-origin :hyperbook hb-id
-                                          :page page-id
-                                          :package package)))
+                                          :page page-id)))
                  (handler-case
                      (funcall parser-fn source origin)
                    (esrap:esrap-parse-error (c)
@@ -416,8 +416,7 @@
                     (setf package text))
                    ((equal tag "leibniz-import")
                     (let ((origin (make-origin :hyperbook hb-id
-                                               :page page-id
-                                               :package package))
+                                               :page page-id))
                           (page-id* (plump:get-attribute node "page"))
                           (hb-id* (or (plump:get-attribute node "hyperbook")
                                       hb-id)))
@@ -460,4 +459,11 @@
         (reverse-list context-declarations-ops)
         (reverse-list context-declarations-rules)
         (reverse-list context-declarations-axioms)))
-    cdecls))
+    (when (or (context-declarations-imports cdecls)
+              (context-declarations-builtins cdecls)
+              (context-declarations-sorts cdecls)
+              (context-declarations-subsorts cdecls)
+              (context-declarations-ops cdecls)
+              (context-declarations-rules cdecls)
+              (context-declarations-axioms cdecls))
+      cdecls)))
