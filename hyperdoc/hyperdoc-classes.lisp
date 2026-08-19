@@ -58,4 +58,7 @@ derived from them. They can be declarations, context items, or errors.")))
   (assign-code-objects-from-declarations (declarations-of page)
                                          (code-objects-of page))
   (setf (context-of page)
-        (make-instance 'context :declarations (declarations-of page))))
+        (make-instance 'context
+                       :declarations (-> page
+                                       declarations-of
+                                       preprocess-declarations))))

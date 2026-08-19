@@ -22,6 +22,7 @@
                              (:file "names")
                              (:file "unparser")
                              (:file "declarations")
+                             (:file "declaration-preprocessing")
                              (:file "parser")
                              ;; The code in esrap-views should be moved
                              ;; elsewhere; it is not specific to Leibniz.
@@ -43,8 +44,9 @@
   :components ((:module "tests"
                 :serial t
                 :components ((:file "suite")
+                             (:file "name-tests")
                              (:file "parser-tests")
-                             (:file "name-tests"))))
+                             (:file "declaration-tests"))))
   :perform (test-op (op c)
                     (symbol-call :fiveam :run!
                                  (find-symbol* :all-tests :leibniz.tests))))

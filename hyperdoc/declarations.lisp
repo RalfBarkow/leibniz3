@@ -204,12 +204,12 @@
 ;; nicer print representation for origin objects
 
 (defmethod print-object ((origin origin) stream)
-  (format stream "#<origin: :hyperbook ~s :page ~s>"
+  (format stream "#<origin :hyperbook ~s :page ~s>"
           (origin-hyperbook origin)
           (origin-page origin)))
 
 (defmethod print-object ((decl builtin-declaration) stream)
-  (format stream "#<builtin: ~s>" (builtin-declaration-name decl)))
+  (format stream "#<builtin ~s>" (builtin-declaration-name decl)))
 
 ;;
 ;; HTML representations for declarations

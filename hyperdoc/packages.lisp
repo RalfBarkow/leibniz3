@@ -72,7 +72,8 @@
                                        #:context-declarations-ops
                                        #:context-declarations-rules
                                        #:context-declarations-axioms
-          #:assign-code-objects-from-declarations))
+          #:assign-code-objects-from-declarations
+          #:preprocess-declarations #:normalize))
 
 (defpackage #:leibniz.parser
   (:use #:cl
@@ -112,7 +113,8 @@
   (:import-from #:leibniz.parser
                 #:extract-declarations)
   (:import-from #:leibniz.declarations
-                #:assign-code-objects-from-declarations)
+                #:assign-code-objects-from-declarations
+                #:preprocess-declarations)
   (:import-from #:leibniz.contexts
                 #:context)
   (:import-from #:arrow-macros
