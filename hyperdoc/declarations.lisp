@@ -349,12 +349,18 @@
                          "Copy source to clipboard")))
 
 ;;
+;; Error view on erroneous declarations
+;;
+
+(views:defview views/standard:👀error-message (decl erroneous-declaration)
+  (views/standard:👀error-message (erroneous-declaration-condition decl)))
+
+;;
 ;; Page view on origin objects
 ;;
 
 (views:defview views:👀content (origin origin)
   (when-let (page (hb:find-page (origin-hyperbook origin)
                                 (origin-page origin)))
-
     (-> (views:👀content page)
       (views:rename :title "Page content" :priority 1))))
