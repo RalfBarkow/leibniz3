@@ -102,8 +102,8 @@
     leibniz.declarations::normalize
     (typep <> 'leibniz.declarations::erroneous-declaration)))
 
-(defun axiom-with-bad-var-declarations? (rule)
-  (-<> rule
+(defun axiom-with-bad-var-declarations? (axiom)
+  (-<> axiom
     (parse 'axiom-declaration <>)
     leibniz.declarations::normalize
     (typep <> 'leibniz.declarations::erroneous-declaration)))
@@ -113,3 +113,9 @@
        "x_:a + y_:b ⇒ f(x_:b, y_:a)"))
   (is (axiom-with-bad-var-declarations?
        "x_:a + y_:b = f(x_:b, y_:a)")))
+
+(test missing-var-declarations
+  (is (rule-with-bad-var-declarations?
+       "x_:a + y_ ⇒ f(x_, y_)"))
+  (is (axiom-with-bad-var-declarations?
+       "x_:a + y_ = f(x_, y_)")))
