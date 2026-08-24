@@ -107,9 +107,13 @@
                     (#:views #:html-inspector-views))
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:alexandria
+                #:if-let #:when-let #:compose)
   (:export #:context
            #:declarations-of
-           #:find-context))
+           #:find-context
+           #:forget-context
+           #:*contexts*))
 
 (defpackage #:leibniz
   (:use #:cl)
@@ -123,7 +127,8 @@
                 #:assign-code-objects-from-declarations)
   (:import-from #:leibniz.contexts
                 #:context
-                #:find-context)
+                #:find-context
+                #:forget-context)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria

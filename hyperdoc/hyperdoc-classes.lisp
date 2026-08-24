@@ -35,10 +35,6 @@
                  :type (or null context-declarations)
                  :initform nil
                  :documentation "The declarations extracted from the page.")
-   (context :accessor context-of
-            :type (or null context)
-            :initform nil
-            :documentation "The context built from the page.")
    (code-objects :accessor code-objects-of
                  :type hash-table
                  :initform (make-hash-table :test #'equal)
@@ -54,6 +50,7 @@ derived from them. They can be declarations, context items, or errors.")))
 ;;
 
 (defmethod hd:load-page :after ((page leibniz-html-page))
+  (forget-context (-> page hb:hyperbook-of hb:id-of) (-> page hb:id-of))
   (setf (declarations-of page) (extract-declarations page))
   (assign-code-objects-from-declarations (declarations-of page)
                                          (code-objects-of page)))
@@ -66,5 +63,7 @@ derived from them. They can be declarations, context items, or errors.")))
   (when (declarations-of page)
     (-> (find-context (-> page hb:hyperbook-of hb:id-of)
                       (-> page hb:id-of))
-      views/standard:👀slots
-      (views:rename :title "Context" :priority 4))))
+      views/standard::slot-values
+      views:thunk
+      (views:key-value-table-view :title "Context"
+                                  :priority 4))))
