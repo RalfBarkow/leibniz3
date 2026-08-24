@@ -60,5 +60,4 @@ derived from them. They can be declarations, context items, or errors.")))
   (setf (context-of page)
         (make-instance 'context
                        :declarations (-> page
-                                       declarations-of
-                                       preprocess-declarations))))
+                                       declarations-of))))

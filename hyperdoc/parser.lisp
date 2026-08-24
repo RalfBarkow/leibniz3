@@ -403,8 +403,16 @@
                (let ((origin (make-origin :hyperbook hb-id
                                           :page page-id)))
                  (handler-case
-                     (funcall parser-fn source origin)
+                     (let ((parsed (funcall parser-fn source origin)))
+                       ;; Perform normalization only for the error
+                       ;; checks it includes.
+                       (normalize parsed)
+                       parsed)
                    (esrap:esrap-parse-error (c)
+                     (make-erroneous-declaration :source source
+                                                 :origin origin
+                                                 :condition c))
+                   (normalization-error (c)
                      (make-erroneous-declaration :source source
                                                  :origin origin
                                                  :condition c)))))

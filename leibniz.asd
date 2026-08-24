@@ -22,7 +22,7 @@
                              (:file "names")
                              (:file "unparser")
                              (:file "declarations")
-                             (:file "declaration-preprocessing")
+                             (:file "declaration-normalization")
                              (:file "parser")
                              ;; The code in esrap-views should be moved
                              ;; elsewhere; it is not specific to Leibniz.

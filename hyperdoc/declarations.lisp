@@ -338,6 +338,13 @@
                (:span :class "axiom-condition"
                       (views:html-representation condition)))))))
 
+(defmethod views:html-representation ((decl erroneous-declaration) &optional id)
+  (views:html
+    (:span :id id
+           (views:fmt "Error in \"~a\": ~a"
+                      (leibniz-declaration-source decl)
+                      (erroneous-declaration-condition decl)))))
+
 (defmethod views:html-representation ((cdecls context-declarations) &optional id)
   (let ((origin (context-declarations-origin cdecls)))
     (views:html
@@ -365,12 +372,18 @@
   (views/standard:👀error-message (erroneous-declaration-condition decl)))
 
 ;;
-;; Page view on origin objects
+;; Page view on origin and import objects
 ;;
 
 (views:defview views:👀content (origin origin)
   (when-let (page (hb:find-page (origin-hyperbook origin)
                                 (origin-page origin)))
+    (-> (views:👀content page)
+      (views:rename :title "Page content" :priority 1))))
+
+(views:defview views:👀content (decl import-declaration)
+  (when-let (page (hb:find-page (import-declaration-hyperbook decl)
+                                (import-declaration-page decl)))
     (-> (views:👀content page)
       (views:rename :title "Page content" :priority 1))))
 

@@ -1,25 +1,24 @@
-;;;; Preprocessing declarations before context construction
+;;;; Normalization of declarations
 ;;
 ;;;; Copyright (c) 2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
 (in-package #:leibniz.declarations)
 
 ;;
-;; Preprocessing involves:
-;;  - processing imports
-;;  - deduplication
-;;  - normalizing rule and axiom declarations
+;; Normalization is performed only for rules and axioms. It involves:
+;;  - extracting all var declarations from pattern terms
+;;  - ensuring that all vars have a sort declaration
+;;  - ensuring that no var has conflicting sort declarations
+;;  - ensuring that conditions only contain vars that are also
+;;    referenced in a pattern
+;;  - ensuring that replacement terms in rules contain only vars
+;;    that are also referenced in the matching pattern.
 ;;
 
-(defun preprocess-declarations (cdecls)
-  (let ((preprocessed (copy-context-declarations cdecls)))
-    (setf (context-declarations-rules preprocessed)
-          (mapcar #'normalize (context-declarations-rules cdecls)))
-    (setf (context-declarations-axioms preprocessed)
-          (mapcar #'normalize (context-declarations-axioms cdecls)))
-    preprocessed))
-
-(defgeneric normalize (decl))
+(defgeneric normalize (decl)
+  ;; Default: do nothing
+  (:method ((decl leibniz-declaration))
+    decl))
 
 (defmethod normalize ((rule rule-declaration))
   (let* ((pattern* (-> rule
@@ -38,26 +37,24 @@
                    normalize-var-decls)))
       (cond
         ((not (vars-consistent? vars*))
-         (make-erroneous-declaration
-          :condition (make-condition 'inconsistent-var-declarations
-                                     :origin (-> rule rule-declaration-origin)
-                                     :source (-> rule rule-declaration-source)
-                                     :var-declarations vars*)))
+         (error 'inconsistent-var-declarations
+                :origin (-> rule rule-declaration-origin)
+                :source (-> rule rule-declaration-source)
+                :var-declarations vars*))
         ((find-undeclared-var vars*)
-         (make-erroneous-declaration
-          :condition (make-condition 'missing-var-declaration
-                                     :origin (-> rule rule-declaration-origin)
-                                     :source (-> rule rule-declaration-source)
-                                     :var-name (-> (find-undeclared-var vars*)
-                                                 var-term-name))))
+         (error 'missing-var-declaration
+                :origin (-> rule rule-declaration-origin)
+                :source (-> rule rule-declaration-source)
+                :var-name (-> (find-undeclared-var vars*)
+                            var-term-name)))
         (t
          (make-rule-declaration :origin (-> rule rule-declaration-origin)
-                                 :source (-> rule rule-declaration-source)
-                                 :label (-> rule rule-declaration-label)
-                                 :var-declarations vars*
-                                 :pattern (cdr pattern*)
-                                 :condition (cdr condition*)
-                                 :replacement (cdr replacement*)))))))
+                                :source (-> rule rule-declaration-source)
+                                :label (-> rule rule-declaration-label)
+                                :var-declarations vars*
+                                :pattern (cdr pattern*)
+                                :condition (cdr condition*)
+                                :replacement (cdr replacement*)))))))
 
 (defmethod normalize ((axiom axiom-declaration))
   (let* ((left-pattern* (-> axiom
@@ -76,18 +73,16 @@
                    normalize-var-decls)))
       (cond
         ((not (vars-consistent? vars*))
-         (make-erroneous-declaration
-          :condition (make-condition 'inconsistent-var-declarations
-                                     :origin (-> axiom axiom-declaration-origin)
-                                     :source (-> axiom axiom-declaration-source)
-                                     :var-declarations vars*)))
+         (error 'inconsistent-var-declarations
+                :origin (-> axiom axiom-declaration-origin)
+                :source (-> axiom axiom-declaration-source)
+                :var-declarations vars*))
         ((find-undeclared-var vars*)
-         (make-erroneous-declaration
-          :condition (make-condition 'missing-var-declaration
-                                     :origin (-> axiom axiom-declaration-origin)
-                                     :source (-> axiom axiom-declaration-source)
-                                     :var-name (-> (find-undeclared-var vars*)
-                                                 var-term-name))))
+         (error 'missing-var-declaration
+                :origin (-> axiom axiom-declaration-origin)
+                :source (-> axiom axiom-declaration-source)
+                :var-name (-> (find-undeclared-var vars*)
+                            var-term-name)))
         (t
          (make-axiom-declaration :origin (-> axiom axiom-declaration-origin)
                                   :source (-> axiom axiom-declaration-source)
@@ -155,8 +150,18 @@
 (defun find-undeclared-var (var-decls)
   (find-if #'(lambda (v) (-> v var-term-sort null)) var-decls))
 
-(define-condition inconsistent-var-declarations ()
+(define-condition normalization-error () ())
+
+(define-condition inconsistent-var-declarations (normalization-error)
   ((var-declarations :initarg :var-declarations :type list)))
 
-(define-condition missing-var-declaration ()
+(defmethod print-object ((c inconsistent-var-declarations) stream)
+  (format stream "Inconsistent var declarations: ~a"
+          (slot-value c 'var-declarations)))
+
+(define-condition missing-var-declaration (normalization-error)
   ((var-name :initarg :var-name :type var-name)))
+
+(defmethod print-object ((c missing-var-declaration) stream)
+  (format stream "Missing sort declaration for ~a"
+          (slot-value c 'var-name)))
