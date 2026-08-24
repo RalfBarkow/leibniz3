@@ -56,8 +56,15 @@ derived from them. They can be declarations, context items, or errors.")))
 (defmethod hd:load-page :after ((page leibniz-html-page))
   (setf (declarations-of page) (extract-declarations page))
   (assign-code-objects-from-declarations (declarations-of page)
-                                         (code-objects-of page))
-  (setf (context-of page)
-        (make-instance 'context
-                       :declarations (-> page
-                                       declarations-of))))
+                                         (code-objects-of page)))
+
+;;
+;; Context view on pages
+;;
+
+(views:defview 👀context (page leibniz-html-page)
+  (when (declarations-of page)
+    (-> (find-context (-> page hb:hyperbook-of hb:id-of)
+                      (-> page hb:id-of))
+      views/standard:👀slots
+      (views:rename :title "Context" :priority 4))))

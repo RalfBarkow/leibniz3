@@ -65,6 +65,7 @@
            #:make-axiom-declaration #:axiom-declaration-left-pattern
                                     #:axiom-declaration-right-pattern
                                     #:axiom-declaration-condition
+           #:context-declarations #:copy-context-declarations
            #:make-context-declarations #:context-declarations-imports
                                        #:context-declarations-builtins
                                        #:context-declarations-sorts
@@ -101,22 +102,28 @@
 (defpackage #:leibniz.contexts
   (:use #:cl
         #:leibniz.names #:leibniz.declarations)
+  (:local-nicknames (#:hb #:hyperbook)
+                    (#:hd #:hyperdoc)
+                    (#:views #:html-inspector-views))
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:export #:context
-           #:declarations-of))
+           #:declarations-of
+           #:find-context))
 
 (defpackage #:leibniz
   (:use #:cl)
   (:local-nicknames (#:hb #:hyperbook)
                     (#:hd #:hyperdoc)
-                    (#:views #:html-inspector-views))
+                    (#:views #:html-inspector-views)
+                    (#:views/standard #:html-inspector-views/standard))
   (:import-from #:leibniz.parser
                 #:extract-declarations)
   (:import-from #:leibniz.declarations
                 #:assign-code-objects-from-declarations)
   (:import-from #:leibniz.contexts
-                #:context)
+                #:context
+                #:find-context)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria

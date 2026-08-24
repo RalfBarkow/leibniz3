@@ -349,7 +349,7 @@
   (let ((origin (context-declarations-origin cdecls)))
     (views:html
       (:span :id id
-             (views:fmt "Declarations from context ~S in hyperbook ~S"
+             (views:fmt "Declarations from page ~S in hyperbook ~S"
                         (origin-page origin)
                         (origin-hyperbook origin))))))
 
