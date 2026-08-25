@@ -66,7 +66,8 @@
                                     #:axiom-declaration-right-pattern
                                     #:axiom-declaration-condition
            #:context-declarations #:copy-context-declarations
-           #:make-context-declarations #:context-declarations-imports
+           #:make-context-declarations #:context-declarations-origin
+                                       #:context-declarations-imports
                                        #:context-declarations-builtins
                                        #:context-declarations-sorts
                                        #:context-declarations-subsorts

@@ -72,7 +72,7 @@
 ;;
 
 (defstruct context-declarations
-  (origin nil :read-only t :type (or origin context-declarations))
+  (origin nil :type (or null origin context-declarations))
   (imports nil :type list)
   (builtins nil :type list)
   (sorts nil :type list)
@@ -347,6 +347,8 @@
 
 (defmethod views:html-representation ((cdecls context-declarations) &optional id)
   (let ((origin (context-declarations-origin cdecls)))
+    (loop until (typep origin 'origin)
+          do (setf origin (context-declarations-origin origin)))
     (views:html
       (:span :id id
              (views:fmt "Declarations from page ~S in hyperbook ~S"

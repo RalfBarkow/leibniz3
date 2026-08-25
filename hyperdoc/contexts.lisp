@@ -44,21 +44,19 @@
 
 (defun make-context (hyperbook-id page-id)
   (let* ((page (hb:find-page hyperbook-id page-id))
+         (cdecls (-> page
+                     leibniz:declarations-of
+                     copy-context-declarations))
          (context (make-instance 'context
                                  :hyperbook-id hyperbook-id
                                  :page-id page-id
-                                 :declarations (-> page
-                                                 leibniz:declarations-of
-                                                 copy-context-declarations))))
-    (normalize-declarations (declarations-of context))
+                                 :declarations cdecls)))
     (update-dependency-graph context)
+    (setf (context-declarations-origin cdecls)
+          (leibniz:declarations-of page))
+    (normalize-declarations cdecls)
+    (process-imports cdecls)
     context))
-
-(defun normalize-declarations (cdecls)
-  (setf (context-declarations-rules cdecls)
-        (mapcar #'normalize (context-declarations-rules cdecls)))
-  (setf (context-declarations-axioms cdecls)
-        (mapcar #'normalize (context-declarations-axioms cdecls))))
 
 (defun update-dependency-graph (context)
   (loop for import in (-> context declarations-of context-declarations-imports)
@@ -78,3 +76,34 @@
                    (delete context (dependees-of dependency))))
     (loop for dependee in (dependees-of context)
           do (forget-context (hyperbook-id-of dependee) (page-id-of dependee)))))
+
+(defun normalize-declarations (cdecls)
+  (setf (context-declarations-rules cdecls)
+        (mapcar #'normalize (context-declarations-rules cdecls)))
+  (setf (context-declarations-axioms cdecls)
+        (mapcar #'normalize (context-declarations-axioms cdecls))))
+
+(defun process-imports (cdecls)
+  (loop for import in (-> cdecls context-declarations-imports)
+        for hb-id = (import-declaration-hyperbook import)
+        for page-id = (import-declaration-page import)
+        for imported-context = (find-context hb-id page-id)
+        for import-cdecls = (declarations-of imported-context)
+        do (loop for builtin in (context-declarations-builtins import-cdecls)
+                 do (pushnew builtin (context-declarations-builtins cdecls)
+                             :test #'equalp))
+           (loop for sort in (context-declarations-sorts import-cdecls)
+                 do (pushnew sort (context-declarations-sorts cdecls)
+                             :test #'equalp))
+           (loop for subsort in (context-declarations-subsorts import-cdecls)
+                 do (pushnew subsort (context-declarations-subsorts cdecls)
+                             :test #'equalp))
+           (loop for op in (context-declarations-ops import-cdecls)
+                 do (pushnew op (context-declarations-ops cdecls)
+                             :test #'equalp))
+           (loop for rule in (context-declarations-rules import-cdecls)
+                 do (pushnew rule (context-declarations-rules cdecls)
+                             :test #'equalp))
+           (loop for axiom in (context-declarations-axioms import-cdecls)
+                 do (pushnew axiom (context-declarations-axioms cdecls)
+                             :test #'equalp))))
