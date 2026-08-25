@@ -109,13 +109,37 @@
     (typep <> 'leibniz.declarations::erroneous-declaration)))
 
 (test inconsistent-var-declarations
-  (is (rule-with-bad-var-declarations?
-       "x_:a + y_:b ⇒ f(x_:b, y_:a)"))
-  (is (axiom-with-bad-var-declarations?
-       "x_:a + y_:b = f(x_:b, y_:a)")))
+  (signals normalization-error
+    (normalize
+     (parse 'rule-declaration
+            "x_:a + y_:b ⇒ f(x_:b, y_:a)")))
+  (signals normalization-error
+    (normalize
+     (parse 'axiom-declaration
+            "x_:a + y_:b = f(x_:b, y_:a)"))))
 
 (test missing-var-declarations
-  (is (rule-with-bad-var-declarations?
-       "x_:a + y_ ⇒ f(x_, y_)"))
-  (is (axiom-with-bad-var-declarations?
-       "x_:a + y_ = f(x_, y_)")))
+  (signals normalization-error
+    (normalize
+     (parse 'rule-declaration
+            "x_:a + y_ ⇒ f(x_, y_)")))
+  (signals normalization-error
+    (normalize
+     (parse 'axiom-declaration
+            "x_:a + y_ = f(x_, y_)"))))
+
+(test condition-with-undefined-vars
+  (signals normalization-error
+    (normalize
+     (parse 'rule-declaration
+      "x_:a + y_ ⇒ f(x_, y_) | z_:a > 0")))
+  (signals normalization-error
+    (normalize
+     (parse 'axiom-declaration
+      "x_:a + y_ = f(x_, y_) | z_:a > 0"))))
+
+(test replacement-term-with-undefined-vars
+  (signals normalization-error
+    (normalize
+     (parse 'rule-declaration
+      "x_:a + y_ ⇒ f(x_, y_, z_:b)"))))
