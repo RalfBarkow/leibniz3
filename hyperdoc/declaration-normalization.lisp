@@ -35,10 +35,12 @@
            (condition-vars (normalize-var-decls (car condition*)))
            (replacement-vars (normalize-var-decls (car replacement*)))
            (vars* (normalize-var-decls
-                   (append pattern-vars
+                   ;; The last argument of append can be modified
+                   ;; by the sort operation in normalize-var-decls!
+                   (append (-> rule rule-declaration-var-declarations)
+                           pattern-vars
                            condition-vars
-                           replacement-vars
-                           (-> rule rule-declaration-var-declarations))))
+                           replacement-vars)))
            (undefined-condition-vars
              (set-difference (mapcar #'var-term-name condition-vars)
                              (mapcar #'var-term-name pattern-vars)))
@@ -78,11 +80,11 @@
 
 (defmethod normalize ((axiom axiom-declaration))
   (let* ((left-pattern* (-> axiom
-                            axiom-declaration-left-pattern
-                            extract-var-terms))
+                          axiom-declaration-left-pattern
+                          extract-var-terms))
          (right-pattern* (-> axiom
-                             axiom-declaration-right-pattern
-                             extract-var-terms))
+                           axiom-declaration-right-pattern
+                           extract-var-terms))
          (condition* (some-> axiom
                        axiom-declaration-condition
                        extract-var-terms)))
@@ -94,11 +96,13 @@
               (set-difference (mapcar #'var-term-name condition-vars)
                               (mapcar #'var-term-name left-pattern-vars))
               (mapcar #'var-term-name right-pattern-vars)))
-           (vars* (-> (append left-pattern-vars
-                              right-pattern-vars
-                              condition-vars
-                              (-> axiom axiom-declaration-var-declarations))
-                      normalize-var-decls)))
+           (vars* (normalize-var-decls
+                   ;; The last argument of append can be modified
+                   ;; by the sort operation in normalize-var-decls!
+                   (append (-> axiom axiom-declaration-var-declarations)
+                           left-pattern-vars
+                           right-pattern-vars
+                           condition-vars))))
       (cond
         ((not (vars-consistent? vars*))
          (error 'inconsistent-var-declarations
@@ -110,7 +114,7 @@
                 :origin (-> axiom axiom-declaration-origin)
                 :source (-> axiom axiom-declaration-source)
                 :var-name (-> (find-undeclared-var vars*)
-                              var-term-name)))
+                            var-term-name)))
         (undefined-condition-vars
          (error 'vars-in-condition-not-in-pattern
                 :origin (-> axiom axiom-declaration-origin)
@@ -141,30 +145,31 @@
 (defun normalize-var-decls (var-decls)
   ;; Sort alphabetically by var name and put vars without
   ;; declarations before their declarations.
-  (sort var-decls
-        #'(lambda (v1 v2)
-            (let ((n1 (-> v1 var-term-name))
-                  (n2 (-> v2 var-term-name)))
-              (if (eq n1 n2)
-                  ;; for equal names, put sort=nil first
-                  (and (null (-> v1 var-term-sort))
-                       (-> v2 var-term-sort))
-                  ;; for different names, compare alphabetically
-                  (string< (-> n1 identifier-of)
-                           (-> n2 identifier-of))))))
-  ;; Deduplicate and remove declaration-less var terms if followed
-  ;; by a declaration with the same name. Remaining declaration-less
-  ;; terms are an error that will be checked for later.
-  (loop for vs on var-decls
-        for v = (car vs)
-        for v-next = (cadr vs)
-        unless (and v-next
-                    (eq (-> v var-term-name)
-                        (-> v-next var-term-name))
-                    (or (eq (-> v var-term-sort)
-                            (-> v-next var-term-sort))
-                        (null (-> v var-term-sort))))
-          collect v))
+  (let ((sorted-vars
+          (sort var-decls
+                #'(lambda (v1 v2)
+                    (let ((n1 (-> v1 var-term-name))
+                          (n2 (-> v2 var-term-name)))
+                      (if (eq n1 n2)
+                          ;; for equal names, put sort=nil first
+                          (and (null (-> v1 var-term-sort))
+                               (-> v2 var-term-sort))
+                          ;; for different names, compare alphabetically
+                          (string< (-> n1 identifier-of)
+                                   (-> n2 identifier-of))))))))
+    ;; Deduplicate and remove declaration-less var terms if followed
+    ;; by a declaration with the same name. Remaining declaration-less
+    ;; terms are an error that will be checked for later.
+    (loop for vs on sorted-vars
+          for v = (car vs)
+          for v-next = (cadr vs)
+          unless (and v-next
+                      (eq (-> v var-term-name)
+                          (-> v-next var-term-name))
+                      (or (eq (-> v var-term-sort)
+                              (-> v-next var-term-sort))
+                          (null (-> v var-term-sort))))
+            collect v)))
 
 (defun vars-consistent? (var-decls)
   (loop for vs on var-decls
