@@ -143,3 +143,27 @@
     (normalize
      (parse 'rule-declaration
       "x_:a + y_ ⇒ f(x_, y_, z_:b)"))))
+
+;;
+;; Equality
+;;
+
+(test declaration-equality
+  (is (decl= (parse-sort-declaration "a")
+             (parse-sort-declaration "a")))
+  (is (not (decl= (parse-sort-declaration "a")
+                  (parse-sort-declaration "b"))))
+  (is (decl= (parse-subsort-declaration "A ⊆ B")
+             (parse-subsort-declaration "A  ⊆  B")))
+  (is (not (decl= (parse-subsort-declaration "A ⊆ B")
+                  (parse-subsort-declaration "B ⊆ A"))))
+  (is (not (decl= (parse-subsort-declaration "A ⊆ B")
+                  (parse-sort-declaration "B"))))
+  (is (decl= (parse-op-declaration "op(A, B) : X, Y")
+             (parse-op-declaration "op(A , B) : X , Y")))
+  (is (not (decl= (parse-op-declaration "op(A, B) : X, Y")
+                  (parse-op-declaration "op(A, B) : X"))))
+  (is (not (decl= (parse-rule-declaration "x_:a + y_:a ⇒ y_")
+                  (parse-rule-declaration "x_:a, y_:a, x_ + y_ ⇒ y_"))))
+  (is (decl= (normalize (parse-rule-declaration "x_:a + y_:a ⇒ y_"))
+             (normalize (parse-rule-declaration "x_:a, y_:a, x_ + y_ ⇒ y_")))))

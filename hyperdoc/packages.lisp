@@ -48,6 +48,7 @@
            #:make-literal-term #:literal-term-value
            #:make-origin
            #:leibniz-declaration-source #:leibniz-declaration-origin
+           #:decl=
            #:make-erroneous-declaration #:erroneous-declaration
            #:make-import-declaration #:import-declaration-hyperbook
                                      #:import-declaration-page

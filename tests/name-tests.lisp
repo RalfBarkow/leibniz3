@@ -15,6 +15,10 @@
 (test name-equality
   (is (eq (name :noarg "x")
           (name :noarg "x")))
+  (is (equal (name :noarg "x")
+             (name :noarg "x")))
+  (is (equalp (name :noarg "x")
+              (name :noarg "x")))
   (is (eq (name :prefix "x")
           (name :prefix "x")))
   (is (eq (name :infix "x")
