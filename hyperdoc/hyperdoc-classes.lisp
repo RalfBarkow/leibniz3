@@ -61,9 +61,13 @@ derived from them. They can be declarations, context items, or errors.")))
 
 (views:defview 👀context (page leibniz-html-page)
   (when (declarations-of page)
-    (-> (find-context (-> page hb:hyperbook-of hb:id-of)
-                      (-> page hb:id-of))
-      views/standard::slot-values
-      views:thunk
-      (views:key-value-table-view :title "Context"
+    (let ((context-slots-thunk
+            (views:thunk
+              (handler-case
+                  (-> (find-context (-> page hb:hyperbook-of hb:id-of)
+                                    (-> page hb:id-of))
+                    views/standard::slot-values)
+                (error (c) (list (cons "error" c)))))))
+      (views:key-value-table-view context-slots-thunk
+                                  :title "Context"
                                   :priority 4))))

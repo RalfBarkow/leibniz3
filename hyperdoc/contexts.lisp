@@ -38,9 +38,16 @@
 (defvar *contexts* (make-hash-table :test #'equal))
 
 (defun find-context (hyperbook-id page-id)
-  (or (gethash (cons hyperbook-id page-id) *contexts*)
-      (setf (gethash (cons hyperbook-id page-id) *contexts*)
-            (make-context hyperbook-id page-id))))
+  (let ((context (gethash (cons hyperbook-id page-id) *contexts*)))
+    (cond
+      ((eq context :under-construction)
+       (remhash (cons hyperbook-id page-id) *contexts*)
+       (error "Circular import of ~s/~s" hyperbook-id page-id))
+      (context context)
+      (t (setf (gethash (cons hyperbook-id page-id) *contexts*)
+               :under-construction)
+         (setf (gethash (cons hyperbook-id page-id) *contexts*)
+               (make-context hyperbook-id page-id))))))
 
 (defun make-context (hyperbook-id page-id)
   (let* ((page (hb:find-page hyperbook-id page-id))
