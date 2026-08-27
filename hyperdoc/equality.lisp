@@ -31,3 +31,13 @@ objects for which no specific method is defined."))
 (defmethod equal? ((a number) (b number))
   (= a b))
 
+;; Class instances: compare slotwise
+
+(defmethod equal? ((a standard-object) (b standard-object))
+  (and (eq (class-of a) (class-of b))
+       (loop for slot in (c2mop:class-slots (class-of a))
+             for slot-name = (c2mop:slot-definition-name slot)
+             unless (equal? (slot-value a slot-name)
+                            (slot-value b slot-name))
+               do (return nil)
+             finally (return t))))

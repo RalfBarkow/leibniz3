@@ -46,6 +46,7 @@
   :components ((:module "tests"
                 :serial t
                 :components ((:file "suite")
+                             (:file "equality-tests")
                              (:file "name-tests")
                              (:file "parser-tests")
                              (:file "declaration-tests"))))
