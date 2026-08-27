@@ -183,11 +183,11 @@
 ;;
 
 (test parse-sort-declarations
-  (is (equal? (make-sort-declaration :name (name :noarg "A"))
+  (is (equal? (make-instance 'sort-declaration :name (name :noarg "A"))
               (parse 'sort-declaration "A")))
-  (is (equal? (make-subsort-declaration
-               :subsort-name (name :noarg "A")
-               :supersort-name (name :noarg "B"))
+  (is (equal? (make-instance 'subsort-declaration
+                             :subsort (name :noarg "A")
+                             :supersort (name :noarg "B"))
               (parse 'subsort-declaration "A ⊆ B")))
   (is (equal? (parse 'subsort-declaration "A⊆B")
               (parse 'subsort-declaration "A ⊆ B")))
@@ -199,40 +199,40 @@
                       (->> expr (parse 'subsort-declaration) princ-to-string)))))
 
 (test parse-op-declarations
-  (is (equal? (make-op-declaration
-               :name (name :prefix "op")
-               :arg-sort-names (list (name :noarg "A")
-                                     (name :noarg "B"))
-               :sort-names (list (name :noarg "X")
-                                 (name :noarg "Y")))
+  (is (equal? (make-instance 'op-declaration
+                             :name (name :prefix "op")
+                             :args (list (name :noarg "A")
+                                         (name :noarg "B"))
+                             :sorts (list (name :noarg "X")
+                                          (name :noarg "Y")))
               (parse 'op-declaration "op(A, B) : X, Y")))
-  (is (equal? (make-op-declaration
-               :name (name :infix "+")
-               :arg-sort-names (list (name :noarg "A")
-                                     (name :noarg "B"))
-               :sort-names (list (name :noarg "X")
-                                 (name :noarg "Y")))
+  (is (equal? (make-instance 'op-declaration
+                             :name (name :infix "+")
+                             :args (list (name :noarg "A")
+                                         (name :noarg "B"))
+                             :sorts (list (name :noarg "X")
+                                          (name :noarg "Y")))
               (parse 'op-declaration "A + B : X, Y")))
-  (is (equal? (make-op-declaration
-               :name (name :bracket)
-               :arg-sort-names (list (name :noarg "A")
-                                     (name :noarg "B"))
-               :sort-names (list (name :noarg "X")
-                                 (name :noarg "Y")))
+  (is (equal? (make-instance 'op-declaration
+                             :name (name :bracket)
+                             :args (list (name :noarg "A")
+                                         (name :noarg "B"))
+                             :sorts (list (name :noarg "X")
+                                          (name :noarg "Y")))
               (parse 'op-declaration "A[B] : X, Y")))
-  (is (equal? (make-op-declaration
-               :name (name :subscript)
-               :arg-sort-names (list (name :noarg "A")
-                                     (name :noarg "B"))
-               :sort-names (list (name :noarg "X")
-                                 (name :noarg "Y")))
+  (is (equal? (make-instance 'op-declaration
+                             :name (name :subscript)
+                             :args (list (name :noarg "A")
+                                         (name :noarg "B"))
+                             :sorts (list (name :noarg "X")
+                                          (name :noarg "Y")))
               (parse 'op-declaration "A\\(B) : X, Y")))
-  (is (equal? (make-op-declaration
-               :name (name :superscript)
-               :arg-sort-names (list (name :noarg "A")
-                                     (name :noarg "B"))
-               :sort-names (list (name :noarg "X")
-                                 (name :noarg "Y")))
+  (is (equal? (make-instance 'op-declaration
+                             :name (name :superscript)
+                             :args (list (name :noarg "A")
+                                         (name :noarg "B"))
+                             :sorts (list (name :noarg "X")
+                                          (name :noarg "Y")))
               (parse 'op-declaration "A^(B) : X, Y")))
   (loop for expr in '("A : X" "op(A, B) : X, Y" "A + B : X"
                       "A\\(B) : X, Y" "A^(B) : X, Y" "A[B] : X, Y")
@@ -247,29 +247,29 @@
                       (->> expr (parse 'term) princ-to-string)))))
 
 (test parse-rule-declarations
-  (is (equal? (make-rule-declaration
-               :label nil
-               :pattern (parse 'term "x")
-               :condition nil
-               :replacement (parse 'term "y"))
+  (is (equal? (make-instance 'rule-declaration
+                             :label nil
+                             :pattern (parse 'term "x")
+                             :condition nil
+                             :replacement (parse 'term "y"))
               (parse 'rule-declaration "x ⇒ y")))
-  (is (equal? (make-rule-declaration
-               :label nil
-               :pattern (parse 'term "x")
-               :condition (parse 'term "c")
-               :replacement (parse 'term "y"))
+  (is (equal? (make-instance 'rule-declaration
+                             :label nil
+                             :pattern (parse 'term "x")
+                             :condition (parse 'term "c")
+                             :replacement (parse 'term "y"))
               (parse 'rule-declaration "x ⇒ y | c")))
-  (is (equal? (make-rule-declaration
-               :label '("foo" nil)
-               :pattern (parse 'term "x")
-               :condition nil
-               :replacement (parse 'term "y"))
+  (is (equal? (make-instance 'rule-declaration
+                             :label '("foo" nil)
+                             :pattern (parse 'term "x")
+                             :condition nil
+                             :replacement (parse 'term "y"))
               (parse 'rule-declaration "foo: x ⇒ y")))
-  (is (equal? (make-rule-declaration
-               :label '("foo" 1)
-               :pattern (parse 'term "x")
-               :condition nil
-               :replacement (parse 'term "y"))
+  (is (equal? (make-instance 'rule-declaration
+                             :label '("foo" 1)
+                             :pattern (parse 'term "x")
+                             :condition nil
+                             :replacement (parse 'term "y"))
               (parse 'rule-declaration "foo[1]: x ⇒ y")))
   (loop for expr in '("x ⇒ y" "x ⇒ y | c" "foo: x ⇒ y" "foo[1]: x ⇒ y"
                       "x_:s, x_ ⇒ y | x_ > 0")
@@ -288,15 +288,15 @@
     (parse 'rule-declaration "foo[ 1 ]: x ⇒ y")))
 
 (test parse-axiom-declarations
-  (is (equal? (make-axiom-declaration
-               :left-pattern (parse 'term "x")
-               :right-pattern (parse 'term "y")
-               :condition nil)
+  (is (equal? (make-instance 'axiom-declaration
+                             :left-pattern (parse 'term "x")
+                             :right-pattern (parse 'term "y")
+                             :condition nil)
               (parse 'axiom-declaration "x = y")))
-  (is (equal? (make-axiom-declaration
-               :left-pattern (parse 'term "x")
-               :right-pattern (parse 'term "y")
-               :condition (parse 'term "c"))
+  (is (equal? (make-instance 'axiom-declaration
+                             :left-pattern (parse 'term "x")
+                             :right-pattern (parse 'term "y")
+                             :condition (parse 'term "c"))
               (parse 'axiom-declaration "x = y | c")))
   (loop for expr in '("x = y" "x = y | c" "x_:s, y_:t, x_ = y_")
         do (is (equal expr

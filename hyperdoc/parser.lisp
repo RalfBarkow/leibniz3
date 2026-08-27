@@ -233,10 +233,9 @@
             intern)))
     `(defun ,parser-function-name (text &optional origin)
        (let ((decl (parse (quote ,rule-name) text)))
-         (setf (leibniz-declaration-source decl) text)
+         (setf (source-of decl) text)
          (when origin
-           (setf (leibniz-declaration-origin decl) origin))
-         ()
+           (setf (origin-of decl) origin))
          decl))))
 
 ;;
@@ -245,7 +244,7 @@
 
 (defrule builtin-declaration noarg-op-term
   (:lambda (term)
-    (make-builtin-declaration :name (-> term op-of identifier-of))))
+    (make-instance 'builtin-declaration :name (-> term op-of identifier-of))))
 
 (def-parser-function builtin-declaration)
 
@@ -255,7 +254,7 @@
 
 (defrule sort-declaration sort-name
   (:lambda (name)
-    (make-sort-declaration :name name)))
+    (make-instance 'sort-declaration :name name)))
 
 (def-parser-function sort-declaration)
 
@@ -264,8 +263,9 @@
                                   sort-name)
   (:destructure (name1 ws1 subsort-symbol ws2 name2)
     (declare (ignore ws1 ws2 subsort-symbol))
-    (make-subsort-declaration :subsort-name name1
-                              :supersort-name name2)))
+    (make-instance 'subsort-declaration
+                   :subsort name1
+                   :supersort name2)))
 
 (def-parser-function subsort-declaration)
 
@@ -327,9 +327,10 @@
                              sort-names)
   (:destructure (op-args ws1 colon ws2 sorts)
     (declare (ignore ws1 ws2 colon))
-    (make-op-declaration :name (first op-args)
-                         :arg-sort-names (rest op-args)
-                         :sort-names sorts)))
+    (make-instance 'op-declaration
+                   :name (first op-args)
+                   :args (rest op-args)
+                   :sorts sorts)))
 
 (def-parser-function op-declaration)
 
@@ -368,11 +369,12 @@
                                (? condition-clause))
   (:destructure (label vars pattern ws1 arrow ws2 replacement condition)
     (declare (ignore ws1 ws2 arrow))
-    (make-rule-declaration :label label
-                           :var-declarations vars
-                           :pattern pattern
-                           :condition condition
-                           :replacement replacement)))
+    (make-instance 'rule-declaration
+                   :label label
+                   :vars vars
+                   :pattern pattern
+                   :condition condition
+                   :replacement replacement)))
 
 (def-parser-function rule-declaration)
 
@@ -383,10 +385,11 @@
                                 (? condition-clause))
   (:destructure (vars left ws1 arrow ws2 right condition)
     (declare (ignore ws1 ws2 arrow))
-    (make-axiom-declaration :var-declarations vars
-                            :left-pattern left
-                            :right-pattern right
-                            :condition condition)))
+    (make-instance 'axiom-declaration
+                   :vars vars
+                   :left-pattern left
+                   :right-pattern right
+                   :condition condition)))
 
 (def-parser-function axiom-declaration)
 
@@ -399,11 +402,12 @@
   (let* ((hb-id (-> page hb:hyperbook-of hb:id-of))
          (page-id (-> page hb:id-of))
          (package "CL")
-         (origin (make-origin :hyperbook hb-id :page page-id))
+         (origin (make-instance 'origin :hyperbook hb-id :page page-id))
          (cdecls (make-context-declarations :origin origin)))
     (labels ((parse-node (source parser-fn)
-               (let ((origin (make-origin :hyperbook hb-id
-                                          :page page-id)))
+               (let ((origin (make-instance 'origin
+                                            :hyperbook hb-id
+                                            :page page-id)))
                  (handler-case
                      (let ((parsed (funcall parser-fn source origin)))
                        ;; Perform normalization only for the error
@@ -411,13 +415,15 @@
                        (normalize parsed)
                        parsed)
                    (esrap:esrap-parse-error (c)
-                     (make-erroneous-declaration :source source
-                                                 :origin origin
-                                                 :condition c))
+                     (make-instance 'erroneous-declaration
+                                    :source source
+                                    :origin origin
+                                    :condition c))
                    (normalization-error (c)
-                     (make-erroneous-declaration :source source
-                                                 :origin origin
-                                                 :condition c)))))
+                     (make-instance 'erroneous-declaration
+                                    :source source
+                                    :origin origin
+                                    :condition c)))))
              (process (node)
                (let ((tag (-> node plump:tag-name))
                      (text (-> node plump:text str:trim)))
@@ -425,14 +431,16 @@
                    ((equal tag "in-package")
                     (setf package text))
                    ((equal tag "leibniz-import")
-                    (let ((origin (make-origin :hyperbook hb-id
-                                               :page page-id))
+                    (let ((origin (make-instance 'origin
+                                                 :hyperbook hb-id
+                                                 :page page-id))
                           (page-id* (plump:get-attribute node "page"))
                           (hb-id* (or (plump:get-attribute node "hyperbook")
                                       hb-id)))
-                      (push (make-import-declaration :origin origin
-                                                     :hyperbook hb-id*
-                                                     :page page-id*)
+                      (push (make-instance 'import-declaration
+                                           :origin origin
+                                           :hyperbook hb-id*
+                                           :page page-id*)
                             (context-declarations-imports cdecls))))
                    ((equal tag "leibniz-builtin")
                     (push (parse-node text #'parse-builtin-declaration)

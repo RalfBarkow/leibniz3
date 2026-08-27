@@ -4,7 +4,8 @@
 
 (defpackage #:leibniz.infrastructure
   (:use #:cl)
-  (:export #:equal?))
+  (:export #:equal?
+           #:clone-instance))
 
 (defpackage #:leibniz.names
   (:use #:cl
@@ -53,29 +54,20 @@
                     (#:views/standard #:html-inspector-views/standard))
   (:import-from #:trivia
                 #:match #:defun-match)
-  (:export #:op-term #:op-of #:args-of
-           #:var-term #:name-of #:sort-of
-           #:literal-term #:value-of
-           #:make-origin
-           #:leibniz-declaration-source #:leibniz-declaration-origin
-           #:decl=
-           #:make-erroneous-declaration #:erroneous-declaration
-           #:make-import-declaration #:import-declaration-hyperbook
-                                     #:import-declaration-page
-           #:make-builtin-declaration #:builtin-declaration-name
-           #:make-sort-declaration #:sort-declaration-name
-           #:make-subsort-declaration #:subsort-declaration-subsort-name
-                                      #:subsort-declaration-supersort-name
-           #:make-op-declaration #:op-declaration-name
-                                 #:op-declaration-arg-sort-names
-                                 #:op-declaration-sort-names
-           #:make-rule-declaration #:rule-declaration-label
-                                   #:rule-declaration-pattern
-                                   #:rule-declaration-condition
-                                   #:rule-declaration-replacement
-           #:make-axiom-declaration #:axiom-declaration-left-pattern
-                                    #:axiom-declaration-right-pattern
-                                    #:axiom-declaration-condition
+  (:export ;; classes
+           #:origin
+           #:erroneous-declaration
+           #:import-declaration
+           #:builtin-declaration
+           #:sort-declaration
+           #:subsort-declaration
+           #:op-declaration
+           #:op-term
+           #:var-term
+           #:literal-term
+           #:rule-declaration
+           #:axiom-declaration
+           ;; structures
            #:context-declarations #:copy-context-declarations
            #:make-context-declarations #:context-declarations-origin
                                        #:context-declarations-imports
@@ -85,6 +77,14 @@
                                        #:context-declarations-ops
                                        #:context-declarations-rules
                                        #:context-declarations-axioms
+          ;; accessors
+          #:hyperbook-of #:page-of #:origin-of #:source-of
+          #:condition-of #:name-of #:subsort-of #:supersort-of
+          #:op-of #:args-of #:sorts-of #:sort-of #:value-of
+          #:label-of :vars-of #:pattern-of #:replacement-of
+          #:left-of #:right-of
+          ;; functions
+          #:add-origin
           #:assign-code-objects-from-declarations
           #:normalize #:normalization-error))
 

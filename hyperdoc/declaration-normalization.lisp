@@ -23,13 +23,13 @@
 
 (defmethod normalize ((rule rule-declaration))
   (let* ((pattern* (-> rule
-                     rule-declaration-pattern
+                     pattern-of
                      extract-var-terms))
          (condition* (some-> rule
-                       rule-declaration-condition
+                       condition-of
                        extract-var-terms))
          (replacement* (-> rule
-                         rule-declaration-replacement
+                         replacement-of
                          extract-var-terms)))
     (let* ((pattern-vars (normalize-var-decls (car pattern*)))
            (condition-vars (normalize-var-decls (car condition*)))
@@ -37,7 +37,7 @@
            (vars* (normalize-var-decls
                    ;; The last argument of append can be modified
                    ;; by the sort operation in normalize-var-decls!
-                   (append (-> rule rule-declaration-var-declarations)
+                   (append (-> rule vars-of)
                            pattern-vars
                            condition-vars
                            replacement-vars)))
@@ -50,43 +50,44 @@
       (cond
         ((not (vars-consistent? vars*))
          (error 'inconsistent-var-declarations
-                :origin (-> rule rule-declaration-origin)
-                :source (-> rule rule-declaration-source)
-                :var-declarations vars*))
+                :origin (-> rule origin-of)
+                :source (-> rule source-of)
+                :vars vars*))
         ((find-undeclared-var vars*)
          (error 'missing-var-declaration
-                :origin (-> rule rule-declaration-origin)
-                :source (-> rule rule-declaration-source)
+                :origin (-> rule origin-of)
+                :source (-> rule source-of)
                 :var-name (-> (find-undeclared-var vars*)
                             name-of)))
         (undefined-condition-vars
          (error 'vars-in-condition-not-in-pattern
-                :origin (-> rule rule-declaration-origin)
-                :source (-> rule rule-declaration-source)
+                :origin (-> rule origin-of)
+                :source (-> rule source-of)
                 :vars undefined-condition-vars)) 
         (undefined-replacement-vars
          (error 'vars-in-replacement-not-in-pattern
-                :origin (-> rule rule-declaration-origin)
-                :source (-> rule rule-declaration-source)
+                :origin (-> rule origin-of)
+                :source (-> rule source-of)
                 :vars undefined-replacement-vars))
         (t
-         (make-rule-declaration :origin (-> rule rule-declaration-origin)
-                                :source (-> rule rule-declaration-source)
-                                :label (-> rule rule-declaration-label)
-                                :var-declarations vars*
-                                :pattern (cdr pattern*)
-                                :condition (cdr condition*)
-                                :replacement (cdr replacement*)))))))
+         (make-instance 'rule-declaration
+                        :origin (-> rule origin-of)
+                        :source (-> rule source-of)
+                        :label (-> rule label-of)
+                        :vars vars*
+                        :pattern (cdr pattern*)
+                        :condition (cdr condition*)
+                        :replacement (cdr replacement*)))))))
 
 (defmethod normalize ((axiom axiom-declaration))
   (let* ((left-pattern* (-> axiom
-                          axiom-declaration-left-pattern
+                          left-pattern-of
                           extract-var-terms))
          (right-pattern* (-> axiom
-                           axiom-declaration-right-pattern
+                           right-pattern-of
                            extract-var-terms))
          (condition* (some-> axiom
-                       axiom-declaration-condition
+                       condition-of
                        extract-var-terms)))
     (let* ((left-pattern-vars (normalize-var-decls (car left-pattern*)))
            (right-pattern-vars (normalize-var-decls (car right-pattern*)))
@@ -99,34 +100,35 @@
            (vars* (normalize-var-decls
                    ;; The last argument of append can be modified
                    ;; by the sort operation in normalize-var-decls!
-                   (append (-> axiom axiom-declaration-var-declarations)
+                   (append (-> axiom vars-of)
                            left-pattern-vars
                            right-pattern-vars
                            condition-vars))))
       (cond
         ((not (vars-consistent? vars*))
          (error 'inconsistent-var-declarations
-                :origin (-> axiom axiom-declaration-origin)
-                :source (-> axiom axiom-declaration-source)
-                :var-declarations vars*))
+                :origin (-> axiom origin-of)
+                :source (-> axiom source-of)
+                :vars vars*))
         ((find-undeclared-var vars*)
          (error 'missing-var-declaration
-                :origin (-> axiom axiom-declaration-origin)
-                :source (-> axiom axiom-declaration-source)
+                :origin (-> axiom origin-of)
+                :source (-> axiom source-of)
                 :var-name (-> (find-undeclared-var vars*)
                             name-of)))
         (undefined-condition-vars
          (error 'vars-in-condition-not-in-pattern
-                :origin (-> axiom axiom-declaration-origin)
-                :source (-> axiom axiom-declaration-source)
+                :origin (-> axiom origin-of)
+                :source (-> axiom source-of)
                 :vars undefined-condition-vars)) 
         (t
-         (make-axiom-declaration :origin (-> axiom axiom-declaration-origin)
-                                 :source (-> axiom axiom-declaration-source)
-                                 :var-declarations vars*
-                                 :left-pattern (cdr left-pattern*)
-                                 :right-pattern (cdr right-pattern*)
-                                 :condition (cdr condition*)))))))
+         (make-instance 'axiom-declaration
+                        :origin (-> axiom origin-of)
+                        :source (-> axiom source-of)
+                        :vars vars*
+                        :left-pattern (cdr left-pattern*)
+                        :right-pattern (cdr right-pattern*)
+                        :condition (cdr condition*)))))))
 
 (defun-match extract-var-terms (term)
   ((op-term :op op :args args)
@@ -190,11 +192,11 @@
 (define-condition normalization-error () ())
 
 (define-condition inconsistent-var-declarations (normalization-error)
-  ((var-declarations :initarg :var-declarations :type list)))
+  ((vars :initarg :vars :type list)))
 
 (defmethod print-object ((c inconsistent-var-declarations) stream)
   (format stream "Inconsistent var declarations: ~a"
-          (slot-value c 'var-declarations)))
+          (slot-value c 'vars)))
 
 (define-condition missing-var-declaration (normalization-error)
   ((var-name :initarg :var-name :type var-name)))

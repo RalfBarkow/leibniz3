@@ -19,6 +19,7 @@
                 :serial t
                 :components ((:file "packages")
                              (:file "equality")
+                             (:file "cloning")
                              (:file "hyperdoc-classes")
                              (:file "names")
                              (:file "unparser")

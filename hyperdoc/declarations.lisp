@@ -8,6 +8,79 @@
 ;; Structures for representing declarations
 ;;
 
+;; Each declaration has a reference to its page of origin.
+;; For an imported declaration, it points to the page
+;; containing the import, and the origin slot points to
+;; the origin of the imported declaration.
+
+(defclass origin ()
+  ((hyperbook :reader hyperbook-of :initarg :hyperbook
+              :type string)
+   (page :reader page-of :initarg :page
+         :type string)
+   (origin :reader origin-of :initarg :origin :initform nil
+           :type (or null origin))))
+
+(defmethod equal? ((a origin) (b origin))
+  (and (equal (hyperbook-of a) (hyperbook-of b))
+       (equal (page-of a) (page-of b))
+       (equal? (origin-of a) (origin-of b))))
+
+;; Can't use "declaration" because the symbol is in package CL
+(defclass leibniz-declaration ()
+  ((origin :accessor origin-of :initarg :origin :initform nil
+           :type (or null origin))
+   (source :accessor source-of :initarg :source :initform nil
+           :type (or null string))))
+
+;; Compare two declarations irrespective of the
+;; slots "origin" and "source".
+
+(defmethod equal? ((a leibniz-declaration) (b leibniz-declaration))
+  (and (eq (class-of a) (class-of b))
+       (loop for slot in (-> a class-of c2mop:class-slots)
+             for slot-name = (c2mop:slot-definition-name slot)
+             unless (or (member slot-name '(origin source))
+                        (equal? (slot-value a slot-name)
+                                (slot-value b slot-name)))
+                 do (return nil)
+             finally (return t))))
+
+;; Add an origin object to the origin chain
+
+(defun add-origin (declaration hyperbook-id page-id)
+  (let ((new-origin (make-instance 'origin
+                                   :hyperbook hyperbook-id
+                                   :page page-id
+                                   :origin (origin-of declaration))))
+    (clone-instance declaration :origin new-origin)))
+
+;; The concrete declaration classes
+
+(defclass erroneous-declaration (leibniz-declaration)
+  ((condition :reader condition-of :initarg :condition :type condition)))
+
+(defclass import-declaration (leibniz-declaration)
+  ((hyperbook :reader hyperbook-of :initarg :hyperbook :type string)
+   (page :reader page-of :initarg :page :type string)))
+
+(defclass builtin-declaration (leibniz-declaration)
+  ((name :reader name-of :initarg :name :type string)))
+
+(defclass sort-declaration (leibniz-declaration)
+  ((name :reader name-of :initarg :name :type op-name)))
+
+(defclass subsort-declaration (leibniz-declaration)
+  ((subsort :reader subsort-of :initarg :subsort :type op-name)
+   (supersort :reader supersort-of :initarg :supersort :type op-name)))
+
+(defclass op-declaration (leibniz-declaration)
+  ((name :reader name-of :initarg :name :type op-name)
+   (args :reader args-of :initarg :args :type list)
+   (sorts :reader sorts-of :initarg :sorts :type list)))
+
+;; Rules and axioms can contain arbitrary terms.
+
 (defclass term () ())
 
 (defclass op-term (term)
@@ -32,65 +105,18 @@
 (defmethod equal? ((a literal-term) (b literal-term))
   (equal? (value-of a) (value-of b)))
 
-(defstruct origin
-  (hyperbook nil :read-only t :type string)
-  (page nil :read-only t :type string)
-  (origin nil :read-only t :type (or null origin)))
+(defclass rule-declaration (leibniz-declaration)
+  ((label :reader label-of :initarg :label)
+   (vars :reader vars-of :initarg :vars :initform nil :type list)
+   (pattern :reader pattern-of :initarg :pattern :type term)
+   (condition :reader condition-of :initarg :condition :type (or null term))
+   (replacement :reader replacement-of :initarg :replacement :type term)))
 
-;; Can't use "declaration" because the symbol is in package CL
-(defstruct leibniz-declaration
-  (origin nil :type (or null origin))
-  (source nil :type (or null string)))
-
-(defstruct (erroneous-declaration (:include leibniz-declaration))
-  (condition nil :read-only t :type condition))
-
-(defstruct (import-declaration (:include leibniz-declaration))
-  (hyperbook nil :read-only t :type string)
-  (page nil :read-only t :type string))
-
-(defstruct (builtin-declaration (:include leibniz-declaration))
-  (name nil :read-only t :type string))
-
-(defstruct (sort-declaration (:include leibniz-declaration))
-  (name nil :read-only t :type op-name))
-
-(defstruct (subsort-declaration (:include leibniz-declaration))
-  (subsort-name nil :read-only t :type op-name)
-  (supersort-name nil :read-only t :type op-name))
-
-(defstruct (op-declaration (:include leibniz-declaration))
-  (name nil :read-only t :type op-name)
-  (arg-sort-names nil :read-only t :type list)
-  (sort-names nil :read-only t :type list))
-
-(defstruct (rule-declaration (:include leibniz-declaration))
-  (label nil :read-only t)
-  (var-declarations nil :read-only t :type list)
-  (pattern nil :read-only t :type term)
-  (condition nil :read-only t :type (or null term))
-  (replacement nil :read-only t :type term))
-
-(defstruct (axiom-declaration (:include leibniz-declaration))
-  (var-declarations nil :read-only t :type list)
-  (left-pattern nil :read-only t :type term)
-  (right-pattern nil :read-only t :type term)
-  (condition nil :read-only t :type (or null term)))
-
-;;
-;; Compare two declarations irrespective of the
-;; slots "origin" and "source".
-;;
-
-(defmethod equal? ((a leibniz-declaration) (b leibniz-declaration))
-  (and (eq (class-of a) (class-of b))
-       (loop for slot in (-> a class-of c2mop:class-slots)
-             for slot-name = (c2mop:slot-definition-name slot)
-             unless (or (member slot-name '(origin source))
-                        (equal? (slot-value a slot-name)
-                                (slot-value b slot-name)))
-                 do (return nil)
-             finally (return t))))
+(defclass axiom-declaration (leibniz-declaration)
+  ((vars :reader vars-of :initarg :vars :initform nil :type list)
+   (left-pattern :reader left-pattern-of :initarg :left-pattern :type term)
+   (right-pattern :reader right-pattern-of :initarg :right-pattern :type term)
+   (condition :reader condition-of :initarg :condition :type (or null term))))
 
 ;;
 ;; Context declarations are collections of all the declarations
@@ -114,7 +140,7 @@
                            (context-declarations-rules cdecls)
                            (context-declarations-axioms cdecls))
         do (loop for decl in decls
-                 for source = (leibniz-declaration-source decl)
+                 for source = (source-of decl)
                  do  (setf (gethash source code-objects) decl))))
 
 ;;
@@ -159,59 +185,58 @@
 
 (defmethod print-object ((decl erroneous-declaration) stream)
   (format stream "<~S: ~S>"
-          (leibniz-declaration-source decl)
-          (erroneous-declaration-condition decl)))
+          (source-of decl)
+          (condition-of decl)))
 
 (defmethod print-leibniz-syntax ((decl sort-declaration) stream)
-  (princ (sort-declaration-name decl) stream))
+  (princ (name-of decl) stream))
 
 (defmethod print-leibniz-syntax ((decl subsort-declaration) stream)
-  (princ (subsort-declaration-subsort-name decl) stream)
+  (princ (subsort-of decl) stream)
   (write-string " ⊆ " stream)
-  (princ (subsort-declaration-supersort-name decl) stream))
+  (princ (supersort-of decl) stream))
 
 (defmethod print-leibniz-syntax ((decl op-declaration) stream)
-  (loop for item in (syntax-items (op-declaration-name decl)
-                                  (op-declaration-arg-sort-names decl))
+  (loop for item in (syntax-items (name-of decl) (args-of decl))
         do (print-leibniz-syntax item stream))
   (write-string " : " stream)
-  (loop for item in (insert-commas (op-declaration-sort-names decl))
+  (loop for item in (insert-commas (sorts-of decl))
         do (print-leibniz-syntax item stream)))
 
 (defmethod print-leibniz-syntax ((decl rule-declaration) stream)
-  (when-let (label (rule-declaration-label decl))
+  (when-let (label (label-of decl))
     (print-object (first label) stream)
     (when-let (index (second label))
       (write-string "[" stream)
       (print-object (second label) stream)
       (write-string "]" stream))
     (write-string ": " stream))
-  (loop for var in (rule-declaration-var-declarations decl)
+  (loop for var in (vars-of decl)
         do (print-leibniz-syntax var stream)
            (write-string ", " stream))
-  (print-leibniz-syntax (rule-declaration-pattern decl) stream)
+  (print-leibniz-syntax (pattern-of decl) stream)
   (write-string " ⇒ " stream)
-  (print-leibniz-syntax (rule-declaration-replacement decl) stream)
-  (when-let (condition (rule-declaration-condition decl))
+  (print-leibniz-syntax (replacement-of decl) stream)
+  (when-let (condition (condition-of decl))
     (write-string " | " stream)
     (print-leibniz-syntax condition stream)))
 
 (defmethod print-leibniz-syntax ((decl axiom-declaration) stream)
-  (loop for var in (axiom-declaration-var-declarations decl)
+  (loop for var in (vars-of decl)
         do (print-leibniz-syntax var stream)
            (write-string ", " stream))
-  (print-leibniz-syntax (axiom-declaration-left-pattern decl) stream)
+  (print-leibniz-syntax (left-pattern-of decl) stream)
   (write-string " = " stream)
-  (print-leibniz-syntax (axiom-declaration-right-pattern decl) stream)
-  (when-let (condition (axiom-declaration-condition decl))
+  (print-leibniz-syntax (right-pattern-of decl) stream)
+  (when-let (condition (condition-of decl))
     (write-string " | " stream)
     (print-leibniz-syntax condition stream)))
 
 (defmethod print-object ((cdecls context-declarations) stream)
   (let ((origin (context-declarations-origin cdecls)))
     (format stream "#<context-declarations :hyperbook ~S :page ~S>"
-            (origin-hyperbook origin)
-            (origin-page origin))))
+            (hyperbook-of origin)
+            (page-of origin))))
 
 ;;
 ;; print-object is print-leibniz-syntax for all declarations
@@ -224,18 +249,18 @@
 
 (defmethod print-object ((decl import-declaration) stream)
   (format stream "#<import :hyperbook ~s :page ~s>"
-          (import-declaration-hyperbook decl)
-          (import-declaration-page decl)))
+          (hyperbook-of decl)
+          (page-of decl)))
 
 ;; nicer print representation for origin objects
 
 (defmethod print-object ((origin origin) stream)
   (format stream "#<origin :hyperbook ~s :page ~s>"
-          (origin-hyperbook origin)
-          (origin-page origin)))
+          (hyperbook-of origin)
+          (page-of origin)))
 
 (defmethod print-object ((decl builtin-declaration) stream)
-  (format stream "#<builtin ~s>" (builtin-declaration-name decl)))
+  (format stream "#<builtin ~s>" (name-of decl)))
 
 ;;
 ;; HTML representations for declarations
@@ -270,13 +295,13 @@
       (:span :class "literal" :id id (views:esc value-str)))))
 
 (defmethod views:html-representation ((decl sort-declaration) &optional id)
-  (let ((sort (-> decl sort-declaration-name identifier-of)))
+  (let ((sort (-> decl name-of identifier-of)))
     (views:html
       (:span :class "sort" :id id (views:esc sort)))))
 
 (defmethod views:html-representation ((decl subsort-declaration) &optional id)
-  (let ((subsort (-> decl subsort-declaration-subsort-name identifier-of))
-        (supersort (-> decl subsort-declaration-supersort-name identifier-of)))
+  (let ((subsort (-> decl subsort-of identifier-of))
+        (supersort (-> decl supersort-of identifier-of)))
     (views:html
       (:span :class "subsort" :id id
              (:span :class "sort" (views:esc subsort))
@@ -305,11 +330,11 @@
 (defmethod views:html-representation ((decl op-declaration) &optional id)
   (views:html
     (:span :id id
-           (loop for item in (syntax-items (op-declaration-name decl)
-                                           (wrap-sorts (op-declaration-arg-sort-names decl)))
+           (loop for item in (syntax-items (name-of decl)
+                                           (wrap-sorts (args-of decl)))
                  do (views:html-representation item))
            (views:esc " : ")
-           (loop for item in (-> decl op-declaration-sort-names
+           (loop for item in (-> decl sorts-of
                                wrap-sorts
                                insert-commas)
                  do (views:html-representation item)))))
@@ -317,7 +342,7 @@
 (defmethod views:html-representation ((decl rule-declaration) &optional id)
   (views:html
     (:span :class "rule" :id id
-           (when-let (label (rule-declaration-label decl))
+           (when-let (label (label-of decl))
              (views:html
                (:span :class "rule-label"
                       (views:html-representation (first label))
@@ -327,18 +352,18 @@
                         (views:html-representation (second label))
                         (views:esc "]"))
                       (views:esc ": "))))
-           (loop for var in (rule-declaration-var-declarations decl)
+           (loop for var in (vars-of decl)
                  do (views:html
                       (:span :class "var-decl"
                              (views:html-representation var))
                       (views:esc ", ")))
            (views:html
              (:span :class "rule-pattern"
-                    (views:html-representation (rule-declaration-pattern decl)))
+                    (views:html-representation (pattern-of decl)))
              (views:esc " ⇒ ")
              (:span :class "rule-replacement"
-                    (views:html-representation (rule-declaration-replacement decl))))
-           (when-let (condition (rule-declaration-condition decl))
+                    (views:html-representation (replacement-of decl))))
+           (when-let (condition (condition-of decl))
              (views:html
                (views:esc " | ")
                (:span :class "rule-condition"
@@ -347,18 +372,18 @@
 (defmethod views:html-representation ((decl axiom-declaration) &optional id)
   (views:html
     (:span :class "axiom" :id id
-           (loop for var in (axiom-declaration-var-declarations decl)
+           (loop for var in (vars-of decl)
                  do (views:html
                       (:span :class "var-decl"
                              (views:html-representation var))
                       (views:esc ", ")))
            (views:html
              (:span :class "axiom-left-pattern"
-                    (views:html-representation (axiom-declaration-left-pattern decl)))
+                    (views:html-representation (left-pattern-of decl)))
              (views:esc " ⇒ ")
              (:span :class "axiom-right-pattern"
-                    (views:html-representation (axiom-declaration-right-pattern decl))))
-           (when-let (condition (axiom-declaration-condition decl))
+                    (views:html-representation (right-pattern-of decl))))
+           (when-let (condition (condition-of decl))
              (views:html
                (views:esc " | ")
                (:span :class "axiom-condition"
@@ -368,8 +393,8 @@
   (views:html
     (:span :id id
            (views:fmt "Error in \"~a\": ~a"
-                      (leibniz-declaration-source decl)
-                      (erroneous-declaration-condition decl)))))
+                      (source-of decl)
+                      (condition-of decl)))))
 
 (defmethod views:html-representation ((cdecls context-declarations) &optional id)
   (let ((origin (context-declarations-origin cdecls)))
@@ -378,15 +403,15 @@
     (views:html
       (:span :id id
              (views:fmt "Declarations from page ~S in hyperbook ~S"
-                        (origin-page origin)
-                        (origin-hyperbook origin))))))
+                        (page-of origin)
+                        (hyperbook-of origin))))))
 
 ;;
 ;; Add a "copy source to clipboard" button to views
 ;;
 
 (defmethod views:title-bar-action-buttons ((decl leibniz-declaration))
-  (let ((source (leibniz.declarations:leibniz-declaration-source decl)))
+  (let ((source (leibniz.declarations:source-of decl)))
     (views:action-button views/standard:*icon-copy*
                          (views:thunk (trivial-clipboard:text source)
                            nil)
@@ -397,21 +422,21 @@
 ;;
 
 (views:defview views/standard:👀error-message (decl erroneous-declaration)
-  (views/standard:👀error-message (erroneous-declaration-condition decl)))
+  (views/standard:👀error-message (condition-of decl)))
 
 ;;
 ;; Page view on origin and import objects
 ;;
 
 (views:defview views:👀content (origin origin)
-  (when-let (page (hb:find-page (origin-hyperbook origin)
-                                (origin-page origin)))
+  (when-let (page (hb:find-page (hyperbook-of origin)
+                                (page-of origin)))
     (-> (views:👀content page)
       (views:rename :title "Page content" :priority 1))))
 
 (views:defview views:👀content (decl import-declaration)
-  (when-let (page (hb:find-page (import-declaration-hyperbook decl)
-                                (import-declaration-page decl)))
+  (when-let (page (hb:find-page (hyperbook-of decl)
+                                (page-of decl)))
     (-> (views:👀content page)
       (views:rename :title "Page content" :priority 1))))
 
