@@ -1,10 +1,11 @@
 ;;;; Parser tests
 ;;
-;;;; Copyright (c) 2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
+;;;; Copyright (c) 2025-2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
 (defpackage leibniz.parser.tests
   (:use #:cl
         #:esrap
+        #:leibniz.infrastructure
         #:leibniz.names
         #:leibniz.declarations
         #:leibniz.parser
@@ -60,13 +61,13 @@
 ;;
 
 (test parse-integers
-  (is (equalp (make-literal-term :value 0)
+  (is (equal? (make-instance 'literal-term :value 0)
               (parse 'integer-number "0")))
-  (is (equalp (make-literal-term :value 42)
+  (is (equal? (make-instance 'literal-term :value 42)
               (parse 'integer-number "42")))
-  (is (equalp (make-literal-term :value -1)
+  (is (equal? (make-instance 'literal-term :value -1)
               (parse 'integer-number "-1")))
-  (is (equalp (make-literal-term :value 0)
+  (is (equal? (make-instance 'literal-term :value 0)
               (parse 'integer-number "-0"))))
 
 (test parse-invalid-integers
@@ -78,13 +79,13 @@
     (parse 'integer-number "1e-2")))
 
 (test parse-rationals
-  (is (equalp (make-literal-term :value 1/3)
+  (is (equal? (make-instance 'literal-term :value 1/3)
               (parse 'rational-number "1/3")))
-  (is (equalp (make-literal-term :value -1/3)
+  (is (equal? (make-instance 'literal-term :value -1/3)
               (parse 'rational-number "-1/3")))
-  (is (equalp (make-literal-term :value 0)
+  (is (equal? (make-instance 'literal-term :value 0)
               (parse 'rational-number "0/2")))
-  (is (equalp (make-literal-term :value 21/17)
+  (is (equal? (make-instance 'literal-term :value 21/17)
               (parse 'rational-number "21/17"))))
 
 (test parse-invalid-rationals
@@ -96,17 +97,17 @@
     (parse 'rational-number "1/-2")))
 
 (test parse-floats
-  (is (equalp (make-literal-term :value 1.0d0)
+  (is (equal? (make-instance 'literal-term :value 1.0d0)
               (parse 'fp-number "1.0")))
-  (is (equalp (make-literal-term :value -2.0d0)
+  (is (equal? (make-instance 'literal-term :value -2.0d0)
               (parse 'fp-number "-2.0")))
-  (is (equalp (make-literal-term :value 1.5d0)
+  (is (equal? (make-instance 'literal-term :value 1.5d0)
               (parse 'fp-number "1.5")))
-  (is (equalp (make-literal-term :value 100.0d0)
+  (is (equal? (make-instance 'literal-term :value 100.0d0)
               (parse 'fp-number "1e2")))
-  (is (equalp (make-literal-term :value -150.0d0)
+  (is (equal? (make-instance 'literal-term :value -150.0d0)
               (parse 'fp-number "-1.5e2")))
-  (is (equalp (make-literal-term :value 0.5d0)
+  (is (equal? (make-instance 'literal-term :value 0.5d0)
               (parse 'fp-number "5e-1"))))
 
 (test parse-invalid-floats
@@ -122,11 +123,11 @@
 ;;
 
 (test parse-strings
-  (is (equalp (make-literal-term :value "abc")
+  (is (equal? (make-instance 'literal-term :value "abc")
               (parse 'string-literal (prin1-to-string "abc"))))
-  (is (equalp (make-literal-term :value "")
+  (is (equal? (make-instance 'literal-term :value "")
               (parse 'string-literal (prin1-to-string ""))))
-  (is (equalp (make-literal-term :value "x\"y")
+  (is (equal? (make-instance 'literal-term :value "x\"y")
               (parse 'string-literal (prin1-to-string "x\"y")))))
 
 ;;
@@ -134,34 +135,41 @@
 ;;
 
 (test parse-terms
-  (is (equalp (make-op-term :op (name :noarg "x") :args nil)
+  (is (equal? (make-instance 'op-term :op (name :noarg "x") :args nil)
               (parse 'term "x")))
-  (is (equalp (make-var-term :name (name :var "x"))
+  (is (equal? (make-instance 'var-term :name (name :var "x"))
               (parse 'term "x_")))
-  (is (equalp (make-op-term :op (name :prefix "f")
-                            :args (list (make-op-term :op (name :noarg "x"))))
+  (is (equal? (make-instance 'op-term
+                             :op (name :prefix "f")
+                             :args (list (make-instance 'op-term
+                                                        :op (name :noarg "x"))))
               (parse 'term "f(x)")))
-  (is (equalp (let ((x (make-op-term :op (name :noarg "x")))
-                    (y (make-op-term :op (name :noarg "y"))))
-                (make-op-term :op (name :prefix "f")
-                              :args (list x y)))
+  (is (equal? (let ((x (make-instance 'op-term :op (name :noarg "x")))
+                    (y (make-instance 'op-term :op (name :noarg "y"))))
+                (make-instance 'op-term
+                               :op (name :prefix "f")
+                               :args (list x y)))
               (parse 'term "f(x, y)")))
-  (is (equalp (let ((a (make-op-term :op (name :noarg "a")))
-                    (b (make-op-term :op (name :noarg "b"))))
-                (make-op-term :op (name :infix "+")
-                              :args (list a b)))
+  (is (equal? (let ((a (make-instance 'op-term :op (name :noarg "a")))
+                    (b (make-instance 'op-term :op (name :noarg "b"))))
+                (make-instance 'op-term
+                               :op (name :infix "+")
+                               :args (list a b)))
               (parse 'term "a + b")))
-  (is (equalp (let* ((x (make-op-term :op (name :noarg "x")))
-                     (one (make-literal-term :value 1))
-                     (two (make-literal-term :value 2))
-                     (arg1 (make-op-term :op (name :bracket)
-                                         :args (list x one)))
-                     (arg2 (make-op-term :op (name :bracket)
-                                         :args (list x two))))
-                (make-op-term :op (name :infix "+")
-                              :args (list arg1 arg2)))
+  (is (equal? (let* ((x (make-instance 'op-term :op (name :noarg "x")))
+                     (one (make-instance 'literal-term :value 1))
+                     (two (make-instance 'literal-term :value 2))
+                     (arg1 (make-instance 'op-term
+                                          :op (name :bracket)
+                                          :args (list x one)))
+                     (arg2 (make-instance 'op-term
+                                          :op (name :bracket)
+                                          :args (list x two))))
+                (make-instance 'op-term
+                               :op (name :infix "+")
+                               :args (list arg1 arg2)))
               (parse 'term "x[1] + x[2]")))
-  (is (equalp (parse 'term "2 + 4 + 6 + 8")
+  (is (equal? (parse 'term "2 + 4 + 6 + 8")
               (parse 'term "((2 + 4) + 6) + 8"))))
 
 (test parse-invalid-terms
@@ -175,13 +183,13 @@
 ;;
 
 (test parse-sort-declarations
-  (is (equalp (make-sort-declaration :name (name :noarg "A"))
+  (is (equal? (make-sort-declaration :name (name :noarg "A"))
               (parse 'sort-declaration "A")))
-  (is (equalp (make-subsort-declaration
+  (is (equal? (make-subsort-declaration
                :subsort-name (name :noarg "A")
                :supersort-name (name :noarg "B"))
               (parse 'subsort-declaration "A ⊆ B")))
-  (is (equalp (parse 'subsort-declaration "A⊆B")
+  (is (equal? (parse 'subsort-declaration "A⊆B")
               (parse 'subsort-declaration "A ⊆ B")))
   (loop for expr in '("Foo" "Bar" "ℤ")
         do (is (equal expr
@@ -191,35 +199,35 @@
                       (->> expr (parse 'subsort-declaration) princ-to-string)))))
 
 (test parse-op-declarations
-  (is (equalp (make-op-declaration
+  (is (equal? (make-op-declaration
                :name (name :prefix "op")
                :arg-sort-names (list (name :noarg "A")
                                      (name :noarg "B"))
                :sort-names (list (name :noarg "X")
                                  (name :noarg "Y")))
               (parse 'op-declaration "op(A, B) : X, Y")))
-  (is (equalp (make-op-declaration
+  (is (equal? (make-op-declaration
                :name (name :infix "+")
                :arg-sort-names (list (name :noarg "A")
                                      (name :noarg "B"))
                :sort-names (list (name :noarg "X")
                                  (name :noarg "Y")))
               (parse 'op-declaration "A + B : X, Y")))
-  (is (equalp (make-op-declaration
+  (is (equal? (make-op-declaration
                :name (name :bracket)
                :arg-sort-names (list (name :noarg "A")
                                      (name :noarg "B"))
                :sort-names (list (name :noarg "X")
                                  (name :noarg "Y")))
               (parse 'op-declaration "A[B] : X, Y")))
-  (is (equalp (make-op-declaration
+  (is (equal? (make-op-declaration
                :name (name :subscript)
                :arg-sort-names (list (name :noarg "A")
                                      (name :noarg "B"))
                :sort-names (list (name :noarg "X")
                                  (name :noarg "Y")))
               (parse 'op-declaration "A\\(B) : X, Y")))
-  (is (equalp (make-op-declaration
+  (is (equal? (make-op-declaration
                :name (name :superscript)
                :arg-sort-names (list (name :noarg "A")
                                      (name :noarg "B"))
@@ -239,25 +247,25 @@
                       (->> expr (parse 'term) princ-to-string)))))
 
 (test parse-rule-declarations
-  (is (equalp (make-rule-declaration
+  (is (equal? (make-rule-declaration
                :label nil
                :pattern (parse 'term "x")
                :condition nil
                :replacement (parse 'term "y"))
               (parse 'rule-declaration "x ⇒ y")))
-  (is (equalp (make-rule-declaration
+  (is (equal? (make-rule-declaration
                :label nil
                :pattern (parse 'term "x")
                :condition (parse 'term "c")
                :replacement (parse 'term "y"))
               (parse 'rule-declaration "x ⇒ y | c")))
-  (is (equalp (make-rule-declaration
+  (is (equal? (make-rule-declaration
                :label '("foo" nil)
                :pattern (parse 'term "x")
                :condition nil
                :replacement (parse 'term "y"))
               (parse 'rule-declaration "foo: x ⇒ y")))
-  (is (equalp (make-rule-declaration
+  (is (equal? (make-rule-declaration
                :label '("foo" 1)
                :pattern (parse 'term "x")
                :condition nil
@@ -280,12 +288,12 @@
     (parse 'rule-declaration "foo[ 1 ]: x ⇒ y")))
 
 (test parse-axiom-declarations
-  (is (equalp (make-axiom-declaration
+  (is (equal? (make-axiom-declaration
                :left-pattern (parse 'term "x")
                :right-pattern (parse 'term "y")
                :condition nil)
               (parse 'axiom-declaration "x = y")))
-  (is (equalp (make-axiom-declaration
+  (is (equal? (make-axiom-declaration
                :left-pattern (parse 'term "x")
                :right-pattern (parse 'term "y")
                :condition (parse 'term "c"))

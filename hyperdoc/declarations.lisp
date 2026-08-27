@@ -8,18 +8,29 @@
 ;; Structures for representing declarations
 ;;
 
-(defstruct term)
+(defclass term () ())
 
-(defstruct (op-term (:include term))
-  (op nil :read-only t :type op-name)
-  (args nil :read-only t :type list))
+(defclass op-term (term)
+  ((op :reader op-of :initarg :op :type op-name)
+   (args :reader args-of :initarg :args :initform nil :type list)))
 
-(defstruct (var-term (:include term))
-  (name nil :read-only t :type var-name)
-  (sort nil :read-only t :type (or null op-name)))
+(defmethod equal? ((a op-term) (b op-term))
+  (and (eq (op-of a) (op-of b))
+       (equal? (args-of a) (args-of b))))
 
-(defstruct (literal-term (:include term))
-  (value nil :read-only t :type (or number string)))
+(defclass var-term (term)
+  ((name :reader name-of :initarg :name :type var-name)
+   (sort :reader sort-of :initarg :sort :initform nil :type (or null op-name))))
+
+(defmethod equal? ((a var-term) (b var-term))
+  (and (eq (name-of a) (name-of b))
+       (eq (sort-of a) (sort-of b))))
+
+(defclass literal-term (term)
+  ((value :reader value-of :initarg :value :type (or number string))))
+
+(defmethod equal? ((a literal-term) (b literal-term))
+  (equal? (value-of a) (value-of b)))
 
 (defstruct origin
   (hyperbook nil :read-only t :type string)
@@ -111,7 +122,7 @@
 ;;
 
 (defmethod op-name ((term op-term))
-  (op-term-op term))
+  (op-of term))
 
 (defmethod op-name ((term var-term))
   (declare (ignore term))
@@ -128,15 +139,15 @@
   (print-leibniz-syntax term stream))
 
 (defmethod print-leibniz-syntax ((term op-term) stream)
-  (loop for item in (syntax-items (op-term-op term) (op-term-args term))
+  (loop for item in (syntax-items (op-of term) (args-of term))
         do (print-leibniz-syntax item stream)))
 
 (defmethod print-object ((term var-term) stream)
   (print-leibniz-syntax term stream))
 
 (defmethod print-leibniz-syntax ((term var-term) stream)
-  (print-leibniz-syntax (var-term-name term) stream)
-  (when-let (sort (var-term-sort term))
+  (print-leibniz-syntax (name-of term) stream)
+  (when-let (sort (sort-of term))
     (write-string ":" stream)
     (print-leibniz-syntax sort stream)))
 
@@ -144,7 +155,7 @@
   (print-leibniz-syntax term stream))
 
 (defmethod print-leibniz-syntax ((term literal-term) stream)
-  (print-object (literal-term-value term) stream))
+  (print-object (value-of term) stream))
 
 (defmethod print-object ((decl erroneous-declaration) stream)
   (format stream "<~S: ~S>"
@@ -236,7 +247,7 @@
     (views:esc (identifier-of name))))
 
 (defmethod views:html-representation ((term op-term) &optional id)
-  (loop for item in (syntax-items (op-term-op term) (op-term-args term))
+  (loop for item in (syntax-items (op-of term) (args-of term))
         do (if id
                (views:html
                  (:span :id id
@@ -245,16 +256,16 @@
                  (views:html-representation item)))))
 
 (defmethod views:html-representation ((term var-term) &optional id)
-  (let ((name (-> term var-term-name identifier-of)))
+  (let ((name (-> term name-of identifier-of)))
     (views:html
       (:span :class "var" :id id (views:esc name))))
-  (when-let (sort (some-> term var-term-sort identifier-of))
+  (when-let (sort (some-> term sort-of identifier-of))
     (views:html
       (views:esc ":")
       (:span :class "sort" (views:esc sort)))))
 
 (defmethod views:html-representation ((term literal-term) &optional id)
-  (let ((value-str (-> term literal-term-value princ-to-string)))
+  (let ((value-str (-> term value-of princ-to-string)))
     (views:html
       (:span :class "literal" :id id (views:esc value-str)))))
 

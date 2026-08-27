@@ -42,11 +42,11 @@
                            condition-vars
                            replacement-vars)))
            (undefined-condition-vars
-             (set-difference (mapcar #'var-term-name condition-vars)
-                             (mapcar #'var-term-name pattern-vars)))
+             (set-difference (mapcar #'name-of condition-vars)
+                             (mapcar #'name-of pattern-vars)))
            (undefined-replacement-vars
-             (set-difference (mapcar #'var-term-name replacement-vars)
-                             (mapcar #'var-term-name pattern-vars))))
+             (set-difference (mapcar #'name-of replacement-vars)
+                             (mapcar #'name-of pattern-vars))))
       (cond
         ((not (vars-consistent? vars*))
          (error 'inconsistent-var-declarations
@@ -58,7 +58,7 @@
                 :origin (-> rule rule-declaration-origin)
                 :source (-> rule rule-declaration-source)
                 :var-name (-> (find-undeclared-var vars*)
-                            var-term-name)))
+                            name-of)))
         (undefined-condition-vars
          (error 'vars-in-condition-not-in-pattern
                 :origin (-> rule rule-declaration-origin)
@@ -93,9 +93,9 @@
            (condition-vars (normalize-var-decls (car condition*)))
            (undefined-condition-vars
              (set-difference
-              (set-difference (mapcar #'var-term-name condition-vars)
-                              (mapcar #'var-term-name left-pattern-vars))
-              (mapcar #'var-term-name right-pattern-vars)))
+              (set-difference (mapcar #'name-of condition-vars)
+                              (mapcar #'name-of left-pattern-vars))
+              (mapcar #'name-of right-pattern-vars)))
            (vars* (normalize-var-decls
                    ;; The last argument of append can be modified
                    ;; by the sort operation in normalize-var-decls!
@@ -114,7 +114,7 @@
                 :origin (-> axiom axiom-declaration-origin)
                 :source (-> axiom axiom-declaration-source)
                 :var-name (-> (find-undeclared-var vars*)
-                            var-term-name)))
+                            name-of)))
         (undefined-condition-vars
          (error 'vars-in-condition-not-in-pattern
                 :origin (-> axiom axiom-declaration-origin)
@@ -132,13 +132,12 @@
   ((op-term :op op :args args)
    (let ((args* (mapcar #'extract-var-terms args)))
      (cons (apply #'append (mapcar #'car args*))
-           (make-op-term :op op
-                         :args (mapcar #'cdr args*)))))
-  ;; For (var-term :name name :sort sort), trivia says
-  ;;  "Multiple candidates of the accessor function: VAR-TERM-NAME, NAME"
-  ((var-term (var-term-name name) (var-term-sort _))
+           (make-instance 'op-term
+                          :op op
+                          :args (mapcar #'cdr args*)))))
+  ((var-term :name name :sort _)
    (cons (list term)
-         (make-var-term :name name)))
+         (make-instance 'var-term :name name)))
   ;; All other terms are literals
   (other (cons nil other)))
 
@@ -148,12 +147,12 @@
   (let ((sorted-vars
           (sort var-decls
                 #'(lambda (v1 v2)
-                    (let ((n1 (-> v1 var-term-name))
-                          (n2 (-> v2 var-term-name)))
+                    (let ((n1 (-> v1 name-of))
+                          (n2 (-> v2 name-of)))
                       (if (eq n1 n2)
                           ;; for equal names, put sort=nil first
-                          (and (null (-> v1 var-term-sort))
-                               (-> v2 var-term-sort))
+                          (and (null (-> v1 sort-of))
+                               (-> v2 sort-of))
                           ;; for different names, compare alphabetically
                           (string< (-> n1 identifier-of)
                                    (-> n2 identifier-of))))))))
@@ -164,11 +163,11 @@
           for v = (car vs)
           for v-next = (cadr vs)
           unless (and v-next
-                      (eq (-> v var-term-name)
-                          (-> v-next var-term-name))
-                      (or (eq (-> v var-term-sort)
-                              (-> v-next var-term-sort))
-                          (null (-> v var-term-sort))))
+                      (eq (-> v name-of)
+                          (-> v-next name-of))
+                      (or (eq (-> v sort-of)
+                              (-> v-next sort-of))
+                          (null (-> v sort-of))))
             collect v)))
 
 (defun vars-consistent? (var-decls)
@@ -178,15 +177,15 @@
         ;; Test if two neighboring declarations have the same var name
         ;; but different sorts.
         when (and v-next
-                  (eq (-> v var-term-name)
-                      (-> v-next var-term-name))
-                  (not (eq (-> v var-term-sort)
-                           (-> v-next var-term-sort))))
+                  (eq (-> v name-of)
+                      (-> v-next name-of))
+                  (not (eq (-> v sort-of)
+                           (-> v-next sort-of))))
           do (return nil)
         finally (return t)))
 
 (defun find-undeclared-var (var-decls)
-  (find-if #'(lambda (v) (-> v var-term-sort null)) var-decls))
+  (find-if #'(lambda (v) (-> v sort-of null)) var-decls))
 
 (define-condition normalization-error () ())
 

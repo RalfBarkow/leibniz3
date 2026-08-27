@@ -53,9 +53,9 @@
                     (#:views/standard #:html-inspector-views/standard))
   (:import-from #:trivia
                 #:match #:defun-match)
-  (:export #:make-op-term #:op-term-op #:op-term-args
-           #:make-var-term #:var-term-name #:var-term-sort
-           #:make-literal-term #:literal-term-value
+  (:export #:op-term #:op-of #:args-of
+           #:var-term #:name-of #:sort-of
+           #:literal-term #:value-of
            #:make-origin
            #:leibniz-declaration-source #:leibniz-declaration-origin
            #:decl=

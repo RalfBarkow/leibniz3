@@ -4,6 +4,7 @@
 
 (defpackage leibniz.declarations.tests
   (:use #:cl
+        #:leibniz.infrastructure
         #:leibniz.names
         #:leibniz.declarations
         #:leibniz.parser
@@ -25,7 +26,7 @@
 ;;
 
 (defun normalized-rule (expected actual)
-  (equalp (->> actual
+  (equal? (->> actual
             (parse 'rule-declaration)
             leibniz.declarations::normalize)
           (->> expected
@@ -61,7 +62,7 @@
        "y_:b, x_:a, x_:a, x_ + y_ ⇒ f(x_, y_) | y_ == 0")))
 
 (defun normalized-axiom (expected actual)
-  (equalp (->> actual
+  (equal? (->> actual
             (parse 'axiom-declaration)
             leibniz.declarations::normalize)
           (->> expected
@@ -149,21 +150,21 @@
 ;;
 
 (test declaration-equality
-  (is (decl= (parse-sort-declaration "a")
-             (parse-sort-declaration "a")))
-  (is (not (decl= (parse-sort-declaration "a")
-                  (parse-sort-declaration "b"))))
-  (is (decl= (parse-subsort-declaration "A ⊆ B")
-             (parse-subsort-declaration "A  ⊆  B")))
-  (is (not (decl= (parse-subsort-declaration "A ⊆ B")
-                  (parse-subsort-declaration "B ⊆ A"))))
-  (is (not (decl= (parse-subsort-declaration "A ⊆ B")
-                  (parse-sort-declaration "B"))))
-  (is (decl= (parse-op-declaration "op(A, B) : X, Y")
-             (parse-op-declaration "op(A , B) : X , Y")))
-  (is (not (decl= (parse-op-declaration "op(A, B) : X, Y")
-                  (parse-op-declaration "op(A, B) : X"))))
-  (is (not (decl= (parse-rule-declaration "x_:a + y_:a ⇒ y_")
-                  (parse-rule-declaration "x_:a, y_:a, x_ + y_ ⇒ y_"))))
-  (is (decl= (normalize (parse-rule-declaration "x_:a + y_:a ⇒ y_"))
-             (normalize (parse-rule-declaration "x_:a, y_:a, x_ + y_ ⇒ y_")))))
+  (is (equal? (parse-sort-declaration "a")
+              (parse-sort-declaration "a")))
+  (is (not (equal? (parse-sort-declaration "a")
+                   (parse-sort-declaration "b"))))
+  (is (equal? (parse-subsort-declaration "A ⊆ B")
+              (parse-subsort-declaration "A  ⊆  B")))
+  (is (not (equal? (parse-subsort-declaration "A ⊆ B")
+                   (parse-subsort-declaration "B ⊆ A"))))
+  (is (not (equal? (parse-subsort-declaration "A ⊆ B")
+                   (parse-sort-declaration "B"))))
+  (is (equal? (parse-op-declaration "op(A, B) : X, Y")
+              (parse-op-declaration "op(A , B) : X , Y")))
+  (is (not (equal? (parse-op-declaration "op(A, B) : X, Y")
+                   (parse-op-declaration "op(A, B) : X"))))
+  (is (not (equal? (parse-rule-declaration "x_:a + y_:a ⇒ y_")
+                   (parse-rule-declaration "x_:a, y_:a, x_ + y_ ⇒ y_"))))
+  (is (equal? (normalize (parse-rule-declaration "x_:a + y_:a ⇒ y_"))
+              (normalize (parse-rule-declaration "x_:a, y_:a, x_ + y_ ⇒ y_")))))
