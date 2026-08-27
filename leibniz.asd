@@ -1,6 +1,6 @@
 ;;;; System definitions
 ;;
-;;;; Copyright (c) 2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
+;;;; Copyright (c) 2025-2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
 (defsystem :leibniz
   :description "A Digital Scientific Notation"
@@ -18,6 +18,7 @@
   :components ((:module "hyperdoc"
                 :serial t
                 :components ((:file "packages")
+                             (:file "equality")
                              (:file "hyperdoc-classes")
                              (:file "names")
                              (:file "unparser")

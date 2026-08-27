@@ -15,6 +15,9 @@
 
 (defclass op-name () ())
 
+(defmethod equal? ((a op-name) (b op-name))
+  (eq a b))
+
 (defclass identifier-op-name (op-name)
   ((identifier :reader identifier-of :initarg :identifier
                :type string)))

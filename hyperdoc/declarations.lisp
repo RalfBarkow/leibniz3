@@ -67,18 +67,16 @@
   (condition nil :read-only t :type (or null term)))
 
 ;;
-;; Comparing two declarations irrespective of the
+;; Compare two declarations irrespective of the
 ;; slots "origin" and "source".
 ;;
 
-(defgeneric decl= (a b))
-
-(defmethod decl= ((a leibniz-declaration) (b leibniz-declaration))
+(defmethod equal? ((a leibniz-declaration) (b leibniz-declaration))
   (and (eq (class-of a) (class-of b))
        (loop for slot in (-> a class-of c2mop:class-slots)
              for slot-name = (c2mop:slot-definition-name slot)
              unless (or (member slot-name '(origin source))
-                        (equalp (slot-value a slot-name)
+                        (equal? (slot-value a slot-name)
                                 (slot-value b slot-name)))
                  do (return nil)
              finally (return t))))

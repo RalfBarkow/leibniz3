@@ -2,8 +2,13 @@
 ;;
 ;;;; Copyright (c) 2025-2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(defpackage #:leibniz.names
+(defpackage #:leibniz.infrastructure
   (:use #:cl)
+  (:export #:equal?))
+
+(defpackage #:leibniz.names
+  (:use #:cl
+        #:leibniz.infrastructure)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:export #:name
@@ -15,7 +20,9 @@
            #:identifier-of))
 
 (defpackage #:leibniz.unparser
-  (:use #:cl #:leibniz.names)
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.names)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:export #:print-leibniz-syntax
@@ -33,7 +40,10 @@
            #:*un-superscript*))
 
 (defpackage #:leibniz.declarations
-  (:use #:cl #:leibniz.names #:leibniz.unparser)
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.names
+        #:leibniz.unparser)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
@@ -80,7 +90,9 @@
 
 (defpackage #:leibniz.parser
   (:use #:cl
-        #:leibniz.names #:leibniz.declarations
+        #:leibniz.infrastructure
+        #:leibniz.names
+        #:leibniz.declarations
         #:esrap
         #:cl-unicode)
   (:local-nicknames (#:hb #:hyperbook)
@@ -103,7 +115,9 @@
 
 (defpackage #:leibniz.contexts
   (:use #:cl
-        #:leibniz.names #:leibniz.declarations)
+        #:leibniz.infrastructure
+        #:leibniz.names
+        #:leibniz.declarations)
   (:local-nicknames (#:hb #:hyperbook)
                     (#:hd #:hyperdoc)
                     (#:views #:html-inspector-views))
@@ -118,7 +132,8 @@
            #:*contexts*))
 
 (defpackage #:leibniz
-  (:use #:cl)
+  (:use #:cl
+        #:leibniz.infrastructure)
   (:local-nicknames (#:hb #:hyperbook)
                     (#:hd #:hyperdoc)
                     (#:views #:html-inspector-views)

@@ -3,7 +3,10 @@
 ;;;; Copyright (c) 2025-2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
 (defpackage leibniz.names.tests
-  (:use #:cl #:leibniz.names #:fiveam)
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.names
+        #:fiveam)
   (:shadowing-import-from #:fiveam #:!))
 
 (in-package :leibniz.names.tests)
@@ -19,6 +22,8 @@
              (name :noarg "x")))
   (is (equalp (name :noarg "x")
               (name :noarg "x")))
+  (is (equal? (name :noarg "x")
+              (name :noarg "x")))
   (is (eq (name :prefix "x")
           (name :prefix "x")))
   (is (eq (name :infix "x")
@@ -31,15 +36,15 @@
           (name :subscript)))
   (is (eq (name :superscript)
           (name :superscript)))
-  (is (not (equalp (name :noarg "x")
+  (is (not (equal? (name :noarg "x")
                    (name :var "x"))))
-  (is (not (equalp (name :noarg "x")
+  (is (not (equal? (name :noarg "x")
                    (name :prefix "x"))))
-  (is (not (equalp (name :noarg "x")
+  (is (not (equal? (name :noarg "x")
                    (name :infix "x"))))
-  (is (not (equalp (name :var "x")
+  (is (not (equal? (name :var "x")
                    (name :prefix "x"))))
-  (is (not (equalp (name :var "x")
+  (is (not (equal? (name :var "x")
                    (name :infix "x"))))
-  (is (not (equalp (name :prefix "x")
+  (is (not (equal? (name :prefix "x")
                    (name :infix "x")))))
