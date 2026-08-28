@@ -403,27 +403,24 @@
          (page-id (-> page hb:id-of))
          (package "CL")
          (origin (make-instance 'origin :hyperbook hb-id :page page-id))
-         (cdecls (make-context-declarations :origin origin)))
+         (cdecls (make-instance 'context-declarations :origin (list page))))
     (labels ((parse-node (source parser-fn)
-               (let ((origin (make-instance 'origin
-                                            :hyperbook hb-id
-                                            :page page-id)))
-                 (handler-case
-                     (let ((parsed (funcall parser-fn source origin)))
-                       ;; Perform normalization only for the error
-                       ;; checks it includes.
-                       (normalize parsed)
-                       parsed)
-                   (esrap:esrap-parse-error (c)
-                     (make-instance 'erroneous-declaration
-                                    :source source
-                                    :origin origin
-                                    :condition c))
-                   (normalization-error (c)
-                     (make-instance 'erroneous-declaration
-                                    :source source
-                                    :origin origin
-                                    :condition c)))))
+               (handler-case
+                   (let ((parsed (funcall parser-fn source origin)))
+                     ;; Perform normalization only for the error
+                     ;; checks it includes.
+                     (normalize parsed)
+                     parsed)
+                 (esrap:esrap-parse-error (c)
+                   (make-instance 'erroneous-declaration
+                                  :source source
+                                  :origin origin
+                                  :condition c))
+                 (normalization-error (c)
+                   (make-instance 'erroneous-declaration
+                                  :source source
+                                  :origin origin
+                                  :condition c))))
              (process (node)
                (let ((tag (-> node plump:tag-name))
                      (text (-> node plump:text str:trim)))
@@ -441,25 +438,25 @@
                                            :origin origin
                                            :hyperbook hb-id*
                                            :page page-id*)
-                            (context-declarations-imports cdecls))))
+                            (imports-of cdecls))))
                    ((equal tag "leibniz-builtin")
                     (push (parse-node text #'parse-builtin-declaration)
-                          (context-declarations-builtins cdecls)))
+                          (builtins-of cdecls)))
                    ((equal tag "leibniz-sort")
                     (push (parse-node text #'parse-sort-declaration)
-                          (context-declarations-sorts cdecls)))
+                          (sorts-of cdecls)))
                    ((equal tag "leibniz-subsort")
                     (push (parse-node text #'parse-subsort-declaration)
-                          (context-declarations-subsorts cdecls)))
+                          (subsorts-of cdecls)))
                    ((equal tag "leibniz-operator")
                     (push (parse-node text #'parse-op-declaration)
-                          (context-declarations-ops cdecls)))
+                          (ops-of cdecls)))
                    ((equal tag "leibniz-rule")
                     (push (parse-node text #'parse-rule-declaration)
-                          (context-declarations-rules cdecls)))
+                          (rules-of cdecls)))
                    ((equal tag "leibniz-axiom")
                     (push (parse-node text #'parse-axiom-declaration)
-                          (context-declarations-axioms cdecls)))
+                          (axioms-of cdecls)))
                    (t nil))))
              (walk (node)
                (loop for child across (plump:children node)
@@ -470,18 +467,19 @@
       (macrolet ((reverse-list (symbol)
                    `(setf (,symbol cdecls)
                           (nreverse (,symbol cdecls)))))
-        (reverse-list context-declarations-imports)
-        (reverse-list context-declarations-builtins)
-        (reverse-list context-declarations-sorts)
-        (reverse-list context-declarations-subsorts)
-        (reverse-list context-declarations-ops)
-        (reverse-list context-declarations-rules)
-        (reverse-list context-declarations-axioms)))
-    (when (or (context-declarations-imports cdecls)
-              (context-declarations-builtins cdecls)
-              (context-declarations-sorts cdecls)
-              (context-declarations-subsorts cdecls)
-              (context-declarations-ops cdecls)
-              (context-declarations-rules cdecls)
-              (context-declarations-axioms cdecls))
+        (reverse-list imports-of)
+        (reverse-list builtins-of)
+        (reverse-list sorts-of)
+        (reverse-list subsorts-of)
+        (reverse-list ops-of)
+        (reverse-list rules-of)
+        (reverse-list axioms-of)))
+    ;; If there are no declarations at all, return nil
+    (when (or (imports-of cdecls)
+              (builtins-of cdecls)
+              (sorts-of cdecls)
+              (subsorts-of cdecls)
+              (ops-of cdecls)
+              (rules-of cdecls)
+              (axioms-of cdecls))
       cdecls)))

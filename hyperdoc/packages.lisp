@@ -67,22 +67,15 @@
            #:literal-term
            #:rule-declaration
            #:axiom-declaration
-           ;; structures
-           #:context-declarations #:copy-context-declarations
-           #:make-context-declarations #:context-declarations-origin
-                                       #:context-declarations-imports
-                                       #:context-declarations-builtins
-                                       #:context-declarations-sorts
-                                       #:context-declarations-subsorts
-                                       #:context-declarations-ops
-                                       #:context-declarations-rules
-                                       #:context-declarations-axioms
+           #:context-declarations
           ;; accessors
           #:hyperbook-of #:page-of #:origin-of #:source-of
           #:condition-of #:name-of #:subsort-of #:supersort-of
           #:op-of #:args-of #:sorts-of #:sort-of #:value-of
           #:label-of :vars-of #:pattern-of #:replacement-of
           #:left-of #:right-of
+          #:imports-of #:builtins-of #:subsorts-of #:ops-of
+          #:rules-of #:axioms-of
           ;; functions
           #:add-origin
           #:assign-code-objects-from-declarations

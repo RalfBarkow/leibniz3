@@ -123,22 +123,30 @@
 ;; retrieved from a HyperDoc page that defines a context.
 ;;
 
-(defstruct context-declarations
-  (origin nil :type (or null origin context-declarations))
-  (imports nil :type list)
-  (builtins nil :type list)
-  (sorts nil :type list)
-  (subsorts nil :type list)
-  (ops nil :type list)
-  (rules nil :type list)
-  (axioms nil :type list))
+(defclass context-declarations ()
+  ((origin :accessor origin-of :initarg :origin :initform nil
+           :type list)
+   (imports :accessor imports-of :initarg :imports :initform nil
+            :type list)
+   (builtins :accessor builtins-of :initarg :builtins :initform nil
+             :type list)
+   (sorts :accessor sorts-of :initarg :sorts :initform nil
+          :type list)
+   (subsorts :accessor subsorts-of :initarg :subsorts :initform nil
+             :type list)
+   (ops :accessor ops-of :initarg :ops :initform nil
+        :type list)
+   (rules :accessor rules-of :initarg :rules :initform nil
+          :type list)
+   (axioms :accessor axioms-of :initarg :axioms :initform nil
+           :type list)))
 
 (defun assign-code-objects-from-declarations (cdecls code-objects)
-  (loop for decls in (list (context-declarations-sorts cdecls)
-                           (context-declarations-subsorts cdecls)
-                           (context-declarations-ops cdecls)
-                           (context-declarations-rules cdecls)
-                           (context-declarations-axioms cdecls))
+  (loop for decls in (list (sorts-of cdecls)
+                           (subsorts-of cdecls)
+                           (ops-of cdecls)
+                           (rules-of cdecls)
+                           (axioms-of cdecls))
         do (loop for decl in decls
                  for source = (source-of decl)
                  do  (setf (gethash source code-objects) decl))))
@@ -233,10 +241,10 @@
     (print-leibniz-syntax condition stream)))
 
 (defmethod print-object ((cdecls context-declarations) stream)
-  (let ((origin (context-declarations-origin cdecls)))
+  (let ((origin-page (alexandria:lastcar (origin-of cdecls))))
     (format stream "#<context-declarations :hyperbook ~S :page ~S>"
-            (hyperbook-of origin)
-            (page-of origin))))
+            (-> origin-page hb:hyperbook-of hb:id-of)
+            (-> origin-page hb:id-of))))
 
 ;;
 ;; print-object is print-leibniz-syntax for all declarations
@@ -397,14 +405,11 @@
                       (condition-of decl)))))
 
 (defmethod views:html-representation ((cdecls context-declarations) &optional id)
-  (let ((origin (context-declarations-origin cdecls)))
-    (loop until (typep origin 'origin)
-          do (setf origin (context-declarations-origin origin)))
+  (let ((origin-page (alexandria:lastcar (origin-of cdecls))))
     (views:html
       (:span :id id
-             (views:fmt "Declarations from page ~S in hyperbook ~S"
-                        (page-of origin)
-                        (hyperbook-of origin))))))
+             (views:fmt "Declarations from page ~s"
+                        (-> origin-page hb:title-of))))))
 
 ;;
 ;; Add a "copy source to clipboard" button to views
