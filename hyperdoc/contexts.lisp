@@ -14,7 +14,8 @@
    (declarations :reader declarations-of :type context-declarations
                  :initarg :declarations)
    (dependencies :accessor dependencies-of :type list :initform nil)
-   (dependees :accessor dependees-of :type list :initform nil)))
+   (dependees :accessor dependees-of :type list :initform nil)
+   (sort-graph :accessor sort-graph-of :type sort-graph)))
 
 (defmethod print-object ((context context) stream)
   (format stream "#<context ~s from ~s>"
@@ -62,6 +63,8 @@
     (push (-> page leibniz:declarations-of) (origin-of cdecls) )
     (normalize-declarations cdecls)
     (process-imports cdecls)
+    (setf (sort-graph-of context)
+          (make-sort-graph (sorts-of cdecls) (subsorts-of cdecls)))
     context))
 
 (defun update-dependency-graph (context)

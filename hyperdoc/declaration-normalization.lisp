@@ -147,17 +147,17 @@
   ;; Sort alphabetically by var name and put vars without
   ;; declarations before their declarations.
   (let ((sorted-vars
-          (sort var-decls
-                #'(lambda (v1 v2)
-                    (let ((n1 (-> v1 name-of))
-                          (n2 (-> v2 name-of)))
-                      (if (eq n1 n2)
-                          ;; for equal names, put sort=nil first
-                          (and (null (-> v1 sort-of))
-                               (-> v2 sort-of))
-                          ;; for different names, compare alphabetically
-                          (string< (-> n1 identifier-of)
-                                   (-> n2 identifier-of))))))))
+          (cl:sort var-decls
+                   #'(lambda (v1 v2)
+                       (let ((n1 (-> v1 name-of))
+                             (n2 (-> v2 name-of)))
+                         (if (eq n1 n2)
+                             ;; for equal names, put sort=nil first
+                             (and (null (-> v1 sort-of))
+                                  (-> v2 sort-of))
+                             ;; for different names, compare alphabetically
+                             (string< (-> n1 identifier-of)
+                                      (-> n2 identifier-of))))))))
     ;; Deduplicate and remove declaration-less var terms if followed
     ;; by a declaration with the same name. Remaining declaration-less
     ;; terms are an error that will be checked for later.

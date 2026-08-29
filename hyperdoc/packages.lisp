@@ -106,11 +106,30 @@
            #:axiom-declaration #:parse-axiom-declaration
            #:extract-declarations))
 
-(defpackage #:leibniz.contexts
+(defpackage #:leibniz.sorts
   (:use #:cl
         #:leibniz.infrastructure
         #:leibniz.names
         #:leibniz.declarations)
+  (:shadow #:sort)
+  (:local-nicknames (#:views #:html-inspector-views))
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:alexandria
+                #:if-let #:when-let #:compose)
+  (:export #:sort #:name-of
+           #:kind #:elements-of
+           #:sort-graph
+           #:make-sort-graph))
+
+(defpackage #:leibniz.contexts
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.names
+        #:leibniz.declarations
+        #:leibniz.sorts)
+  (:shadowing-import-from #:leibniz.sorts
+                          #:sort)
   (:local-nicknames (#:hb #:hyperbook)
                     (#:hd #:hyperdoc)
                     (#:views #:html-inspector-views))
