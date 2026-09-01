@@ -41,3 +41,17 @@ objects for which no specific method is defined."))
                             (slot-value b slot-name))
                do (return nil)
              finally (return t))))
+
+;; Hash tables: same size, same test, same key/value pairs
+
+(defmethod equal? ((a hash-table) (b hash-table))
+  (and (= (hash-table-count a) (hash-table-count b))
+       (eq (hash-table-test a) (hash-table-test b))
+       (loop for k being the hash-key
+               using (hash-value v) of a
+             do (multiple-value-bind (vb tb)
+                    (gethash k b)
+                  (unless (and tb
+                               (equal? v vb))
+                    (return nil)))
+             finally (return t))))

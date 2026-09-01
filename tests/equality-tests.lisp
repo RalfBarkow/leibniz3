@@ -6,7 +6,8 @@
   (:use #:cl
         #:leibniz.infrastructure
         #:fiveam)
-  (:shadowing-import-from #:fiveam #:!))
+  (:shadowing-import-from #:fiveam #:!)
+  (:import-from #:serapeum #:dict))
 
 (in-package :leibniz.equality.tests)
 
@@ -45,3 +46,15 @@
                    (make-instance 'class2 :slot1 1 :slot2 2))))
   (is (not (equal? (make-instance 'class1 :slot1 1 :slot2 2)
                    (make-instance 'class1 :slot1 2 :slot2 1)))))
+
+(test hash-table-equality
+  (is (equal? (dict :a 1 :b 2)
+              (dict :a 1 :b 2)))
+  (is (not (equal? (dict :a 1 :b 2)
+                   (dict :a 1 :b 2 :c 3))))
+  (is (not (equal? (dict :a 1 :b 2 :c 3)
+                   (dict :a 1 :b 2))))
+  (is (not (equal? (dict 'eq    :a 1 :b 2)
+                   (dict 'equal :a 1 :b 2))))
+  (is (not (equal? (dict :a 1 :b 2)
+                   (dict :a 1 :b 3)))))

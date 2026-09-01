@@ -14,6 +14,8 @@
                :cl-unicode            ;; used by the parser
                :esrap
                :trivia
+               :alexandria
+               :serapeum
                :arrow-macros)
   :components ((:module "hyperdoc"
                 :serial t
