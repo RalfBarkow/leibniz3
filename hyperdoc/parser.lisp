@@ -252,6 +252,11 @@
 ;; Sort declarations
 ;;
 
+(defrule sort-name (and (? whitespace) op-identifier)
+  (:function second)
+  (:lambda (string)
+    (name :sort string)))
+
 (defrule sort-declaration sort-name
   (:lambda (name)
     (make-instance 'sort-declaration :name name)))
@@ -272,10 +277,6 @@
 ;;
 ;; Op declarations
 ;;
-
-(defrule sort-name (and (? whitespace) noarg-op-term)
-  (:function second)
-  (:function op-of))
 
 (defrule sort-names (and sort-name
                          (* (and (? whitespace) "," sort-name)))

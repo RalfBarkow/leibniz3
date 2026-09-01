@@ -31,6 +31,8 @@
 
 (defclass noarg-op-name (identifier-op-name) ())
 
+(defclass sort-name (identifier-op-name) ())
+
 (defclass bracket-op-name (op-name) ())
 
 (defclass subscript-op-name (op-name) ())
@@ -70,7 +72,8 @@
         (make-hash-table :test #'equal))
   (setf (gethash :noarg *names*)
         (make-hash-table :test #'equal))
-  ;; Variable names are kept separate from :noarg names for terms.
+  (setf (gethash :sort *names*)
+        (make-hash-table :test #'equal))
   (setf (gethash :var *names*)
         (make-hash-table :test #'equal)))
 
@@ -93,6 +96,7 @@
     (:prefix 'prefix-op-name)
     (:infix 'infix-op-name)
     (:noarg 'noarg-op-name)
+    (:sort 'sort-name)
     (:var 'var-name)))
 
 ;;
@@ -109,6 +113,9 @@
   (write-string "•" stream))
 
 (defmethod print-object ((name noarg-op-name) stream)
+  (write-string (-> name identifier-of) stream))
+
+(defmethod print-object ((name sort-name) stream)
   (write-string (-> name identifier-of) stream))
 
 (defmethod print-object ((name var-name) stream)

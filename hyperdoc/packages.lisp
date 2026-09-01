@@ -14,7 +14,7 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:export #:name
            #:op-name
-           #:prefix-op-name #:infix-op-name #:noarg-op-name
+           #:prefix-op-name #:infix-op-name #:noarg-op-name #:sort-name
            #:bracket-op-name #:subscript-op-name #:superscript-op-name
            #:tuple-op-name
            #:var-name

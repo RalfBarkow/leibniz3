@@ -4,43 +4,54 @@
 
 (in-package #:leibniz.sorts)
 
-(defclass sort ()
-  ((name :reader name-of :initarg :name :type noarg-op-name)))
-
-(defmethod equal? ((a sort) (b sort))
-  (eq (name-of a) (name-of b)))
+;;
+;; Sorts are represented by instances of leibniz.names:sort-name,
+;; which are interned and can therefore be compared using #'eq.
+;;
+;; Kinds are sets of sorts that are the nodes of a connected
+;; component of the sort graph.
+;;
+;; Sort graphs combine data precomputed from sort and subsort
+;; declarations for efficient lookup.
+;;
 
 (defclass kind ()
   ((elements :accessor elements-of :initarg :elements :type list)))
 
 (defmethod equal? ((a kind) (b kind))
-  (null (set-exclusive-or (elements-of a) (elements-of b)
-                          :key #'name-of :test #'eq)))
+  ;; Two sets are equal if no element is a member of
+  ;; only one of them.
+  (null (set-exclusive-or (elements-of a)
+                          (elements-of b)
+                          :test #'eq)))
+
+(defmethod print-object ((k kind) stream)
+  (print-object (elements-of k) stream))
 
 (defclass sort-graph ()
-  ((subsorts :reader subsorts-of :initform (make-hash-table)
+  ;; The two maps "subsorts" and "supersorts" are equivalent and
+  ;; any one can be derived from the other. Both are stored for
+  ;; lookup efficiency.
+  ((subsorts :reader subsorts-of :initform (make-hash-table :test #'eq)
              :documentation "Maps sorts to their direct subsorts.")
-   (supersorts :reader supersorts-of :initform (make-hash-table)
+   (supersorts :reader supersorts-of :initform (make-hash-table :test #'eq)
                :documentation "Maps sorts to their direct supersorts.")
-   (kinds :reader kinds-of :initform (make-hash-table)
+   ;; The map "kinds" can be derived from "subsorts" or "supersorts"
+   ;; as well.
+   (kinds :reader kinds-of :initform (make-hash-table :test #'eq)
           :documentation "Maps sorts to their kinds.")))
 
 (defmethod equal? ((a sort-graph) (b sort-graph))
-  ;; Both supersorts and kinds can be reconstructed from subsorts, so
-  ;; there is no need to test them, assuming the sort graph is
-  ;; correctly constructed.
-  (equal? (subsorts-of a) (subsorts-of b)))
+  ;; Assuming the sort graph has been correctly constructed, comparing
+  ;; "subsorts" is sufficient.
+  (equalp (subsorts-of a) (subsorts-of b)))
 
-(defun has-sort? (sg sort)
-  (declare (type sort-graph sg) (type sort sort))
-  (nth-value 1 (gethash sort (subsorts-of sg))))
-
-(defun assert-has-sort (sg sort)
-  (declare (type sort-graph sg) (type sort sort))
-  (assert (has-sort? sg sort)))
+;;
+;; Sort graph construction
+;;
 
 (defun add-sort (sg sort)
-  (declare (type sort-graph sg) (type sort sort))
+  (declare (type sort-graph sg) (type sort-name sort))
   (unless (has-sort? sg sort)
     (setf (gethash sort (subsorts-of sg))
           nil)
@@ -53,41 +64,53 @@
   (declare (type kind a b))
   (let ((el-a (elements-of a))
         (el-b (elements-of b)))
-    (make-instance 'kind :elements (union el-a el-b))))
+    (make-instance 'kind :elements (union el-a el-b :test #'eq))))
 
 (defun add-subsort-relation (sg sub super)
-  (declare (type sort-graph sg) (type sort sub super))
-  (unless (equal? sub super)
+  (declare (type sort-graph sg) (type sort-name sub super))
+  (unless (eq sub super)
     (when (is-subsort? sg super sub)
       (error "cycle in subsort relation ~a ⊆ ~a" sub super))
     (pushnew sub (gethash super (subsorts-of sg))
-             :test #'equal?)
+             :test #'eq)
     (pushnew super (gethash sub (supersorts-of sg))
-             :test #'equal?)
+             :test #'eq)
     (let ((merged-kind (merge-kinds (gethash sub (kinds-of sg))
                                     (gethash super (kinds-of sg)))))
       (setf (gethash sub (kinds-of sg)) merged-kind)
       (setf (gethash super (kinds-of sg)) merged-kind))))
 
+(defun make-sort-graph (sort-declarations subsort-declarations)
+  (let ((sg (make-instance 'sort-graph)))
+    (loop for sort-decl in sort-declarations
+          for sort = (name-of sort-decl)
+          do (add-sort sg sort))
+    (loop for subsort-decl in subsort-declarations
+          for subsort = (subsort-of subsort-decl)
+          for supersort = (supersort-of subsort-decl)
+          do (add-sort sg subsort)
+             (add-sort sg supersort)
+             (add-subsort-relation sg subsort supersort))
+    sg))
+
+;;
+;; Lookup functions
+;;
+
+(defun has-sort? (sg sort)
+  (declare (type sort-graph sg) (type sort-name sort))
+  (nth-value 1 (gethash sort (subsorts-of sg))))
+
+(defun assert-has-sort (sg sort)
+  (declare (type sort-graph sg) (type sort-name sort))
+  (assert (has-sort? sg sort)))
+
 (defun is-subsort? (sg sub super)
-  (declare (type sort-graph sg) (type sort sub super))
-  (or (equal? sub super)
+  (declare (type sort-graph sg) (type sort-name sub super))
+  (or (eq sub super)
       (let ((ss (gethash super (subsorts-of sg))))
         (or (member sub ss)
             (loop for s in ss
                   when (is-subsort? sg sub s)
                     return t
                   finally (return nil))))))
-
-(defun make-sort-graph (sort-declarations subsort-declarations)
-  (let ((sg (make-instance 'sort-graph)))
-    (loop for sort-decl in sort-declarations
-          for sort = (make-instance 'sort :name (name-of sort-decl))
-          do (add-sort sg sort))
-    (loop for subsort-decl in subsort-declarations
-          for subsort = (make-instance 'sort :name (subsort-of subsort-decl))
-          for supersort = (make-instance 'sort :name (supersort-of subsort-decl))
-          do (add-sort sg subsort)
-             (add-sort sg supersort)
-             (add-subsort-relation sg subsort supersort))
-    sg))
