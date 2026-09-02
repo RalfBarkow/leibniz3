@@ -57,6 +57,14 @@
                  (subsorts (make-example) (s "B"))))
   (is (set-equal (mapcar #'s '("B" "B.1" "B.2"))
                  (supersorts (make-example) (s "B.b"))))
+  (is (set-equal (mapcar #'s '("A" "B"))
+                 (topsorts (make-example))))
+  (is (set-equal (mapcar #'s '("A"))
+                 (let ((sg (make-example)))
+                   (topsorts sg (kind sg (s "A"))))))
+  (is (set-equal (mapcar #'s '("B"))
+                 (let ((sg (make-example)))
+                   (topsorts sg (kind sg (s "B"))))))
   (signals cycle-in-subsort-relations
     (add-subsort-relation (make-example) (s "B") (s "B.1")))
   (signals cycle-in-subsort-relations

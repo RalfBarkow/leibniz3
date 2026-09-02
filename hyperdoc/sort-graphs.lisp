@@ -16,7 +16,8 @@
 ;;
 
 (defclass kind ()
-  ((elements :accessor elements-of :initarg :elements :type list)))
+  ((sort-graph :reader sort-graph-of :initarg :sort-graph)
+   (elements :accessor elements-of :initarg :elements :type list)))
 
 (defmethod equal? ((a kind) (b kind))
   ;; Two sets are equal if no element is a member of
@@ -26,7 +27,7 @@
                           :test #'eq)))
 
 (defmethod print-object ((k kind) stream)
-  (print-object (elements-of k) stream))
+  (format stream "#<kind ~{~a~^, ~}>" (topsorts (sort-graph-of k) k)))
 
 (defclass sort-graph ()
   ;; The two maps "subsorts" and "supersorts" are equivalent and
@@ -58,14 +59,18 @@
     (setf (gethash sort (supersorts-of sg))
           nil)
     (setf (gethash sort (kinds-of sg))
-          (make-instance 'kind :elements (list sort))))
+          (make-instance 'kind :sort-graph sg :elements (list sort))))
   sg)
 
 (defun merge-kinds (a b)
   (declare (type kind a b))
   (let ((el-a (elements-of a))
-        (el-b (elements-of b)))
-    (make-instance 'kind :elements (union el-a el-b :test #'eq))))
+        (el-b (elements-of b))
+        (sg-a (sort-graph-of a))
+        (sg-b (sort-graph-of b)))
+    (assert (eq sg-a sg-b))
+    (make-instance 'kind :sort-graph sg-a
+                         :elements (union el-a el-b :test #'eq))))
 
 (defun add-subsort-relation (sg sub super)
   (declare (type sort-graph sg) (type sort-name sub super))
@@ -160,11 +165,79 @@
                   finally (return nil))))))
 
 (defun subsorts (sg sort)
+  (declare (type sort-graph sg) (type sort-name sort))
   (loop for ss in (direct-subsorts sg sort)
         append (cons ss (subsorts sg ss))))
 
 (defun supersorts (sg sort)
+  (declare (type sort-graph sg) (type sort-name sort))
   (loop for ss in (direct-supersorts sg sort)
         append (cons ss (supersorts sg ss))))
 
+(defun topsorts (sg &optional kind)
+  (declare (type sort-graph sg) (type (or null kind) kind))
+  (let ((sorts (if kind
+                   (elements-of kind)
+                   (sorts sg))))
+    (remove-if #'(lambda (s)
+                   (direct-supersorts sg s))
+               sorts)))
+
 ;;
+;; Graphviz view
+;;
+
+(views:defview 👀sort-graph (sg sort-graph)
+  (views:graphviz-view (views:thunk (dot-graph sg))
+                       :engine "dot"
+                       :title "Graph"
+                       :priority 1))
+
+(defun dot-graph (sg)
+  (let* ((nodes (alexandria:hash-table-keys (subsorts-of sg)))
+         (layers (dependency-layers nodes #'(lambda (node) (subsorts sg node)))))
+    layers))
+
+(defun dependency-layers (nodes subsort-fn)
+  (let ((layers (fset:empty-map nil)))
+    (labels ((find-layer (node)
+               (or (fset:@ layers node)
+                   (let ((layer (compute-layer node)))
+                     (fset:includef layers node layer)
+                     layer)))
+             (compute-layer (node)
+               (+ 1
+                  (reduce #'max
+                          (funcall subsort-fn node)
+                          :key #'find-layer
+                          :initial-value 0))))
+      (dolist (node nodes)
+        (find-layer node))
+      layers)))
+
+;; (defun dot-graph-from-edges (edges)
+;;   (let* ((ids (node-ids edges))
+;;          (layers (image-system-layer *image*))
+;;          (used-layers (->> ids fset:domain (fset:image layers))))
+;;     (flet ((subgraph (layer)
+;;              (let ((cluster (fset:filter #'(lambda (s-i)
+;;                                              (= layer (fset:lookup layers
+;;                                                                    (car s-i))))
+;;                                          (fset:convert 'fset:set ids))))
+;;                `(:subgraph ,(format nil "cluster_~d" layer)
+;;                            (= :color :white)
+;;                            ,@(fset:convert 'list
+;;                                            (fset:image #'(lambda (s-i)
+;;                                                            `(,(cdr s-i)
+;;                                                              (:label ,(component-name (car s-i)))
+;;                                                              (:shape :box)))
+;;                                                        cluster))))))
+;;       `(:digraph nil
+;;                  ,@(fset:convert 'list
+;;                                  (fset:image #'subgraph used-layers))
+;;                  ,@(fset:convert 'list
+;;                                  (fset:image #'(lambda (e)
+;;                                                  `(:-> ()
+;;                                                       ,(fset:lookup ids (first e))
+;;                                                       ,(fset:lookup ids (second e))))
+;;                                              edges))))))

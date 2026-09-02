@@ -126,7 +126,8 @@
            #:has-sort? #:assert-has-sort
            #:traverse-subsorts-depth-first #:traverse-subsorts-upwards
            #:subsorts #:supersorts #:is-subsort?
-           #:cycle-in-subsort-relations))
+           #:cycle-in-subsort-relations
+           #:topsorts))
 
 (defpackage #:leibniz.contexts
   (:use #:cl
