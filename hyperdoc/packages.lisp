@@ -120,7 +120,13 @@
   (:export #:sort #:name-of
            #:kind #:elements-of
            #:sort-graph
-           #:make-sort-graph))
+           #:make-sort-graph
+           #:add-sort #:add-subsort-relation
+           #:sorts #:direct-subsorts #:direct-supersorts
+           #:has-sort? #:assert-has-sort
+           #:traverse-subsorts-downwards #:traverse-subsorts-upwards
+           #:subsorts #:supersorts
+           #:cycle-in-subsort-relations))
 
 (defpackage #:leibniz.contexts
   (:use #:cl

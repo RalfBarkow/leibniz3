@@ -58,7 +58,8 @@
     (setf (gethash sort (supersorts-of sg))
           nil)
     (setf (gethash sort (kinds-of sg))
-          (make-instance 'kind :elements (list sort)))))
+          (make-instance 'kind :elements (list sort))))
+  sg)
 
 (defun merge-kinds (a b)
   (declare (type kind a b))
@@ -68,17 +69,24 @@
 
 (defun add-subsort-relation (sg sub super)
   (declare (type sort-graph sg) (type sort-name sub super))
+  (add-sort sg sub)
   (unless (eq sub super)
+    (add-sort sg super)
     (when (is-subsort? sg super sub)
-      (error "cycle in subsort relation ~a ⊆ ~a" sub super))
+      (error 'cycle-in-subsort-relations :subsort sub :supersort super))
     (pushnew sub (gethash super (subsorts-of sg))
              :test #'eq)
     (pushnew super (gethash sub (supersorts-of sg))
              :test #'eq)
     (let ((merged-kind (merge-kinds (gethash sub (kinds-of sg))
                                     (gethash super (kinds-of sg)))))
-      (setf (gethash sub (kinds-of sg)) merged-kind)
-      (setf (gethash super (kinds-of sg)) merged-kind))))
+      (loop for s in (elements-of merged-kind)
+            do (setf (gethash s (kinds-of sg)) merged-kind))))
+  sg)
+
+(define-condition cycle-in-subsort-relations (error)
+  ((subsort :reader subsort-of :initarg subsort :type sort-name)
+   (supersort :reader supersort-of :initarg supersort :type sort-name)))
 
 (defun make-sort-graph (sort-declarations subsort-declarations)
   (let ((sg (make-instance 'sort-graph)))
@@ -97,6 +105,18 @@
 ;; Lookup functions
 ;;
 
+(defun sorts (sg)
+  (alexandria:hash-table-keys (subsorts-of sg)))
+
+(defun direct-subsorts (sg sort)
+  (gethash sort (subsorts-of sg)))
+
+(defun direct-supersorts (sg sort)
+  (gethash sort (supersorts-of sg)))
+
+(defun kind (sg sort)
+  (gethash sort (kinds-of sg)))
+
 (defun has-sort? (sg sort)
   (declare (type sort-graph sg) (type sort-name sort))
   (nth-value 1 (gethash sort (subsorts-of sg))))
@@ -104,6 +124,20 @@
 (defun assert-has-sort (sg sort)
   (declare (type sort-graph sg) (type sort-name sort))
   (assert (has-sort? sg sort)))
+
+;;
+;; Graph traversal
+;;
+
+(defun traverse-subsorts-downwards (sg sort fn)
+  (loop for ss in (direct-subsorts sg sort)
+        do (funcall fn ss)
+           (traverse-subsorts-downwards sg ss fn)))
+
+(defun traverse-subsorts-upwards (sg sort fn)
+  (loop for ss in (direct-subsorts sg sort)
+        do (traverse-subsorts-upwards sg ss fn)
+           (funcall fn ss)))
 
 (defun is-subsort? (sg sub super)
   (declare (type sort-graph sg) (type sort-name sub super))
@@ -114,3 +148,13 @@
                   when (is-subsort? sg sub s)
                     return t
                   finally (return nil))))))
+
+(defun subsorts (sg sort)
+  (loop for ss in (direct-subsorts sg sort)
+        append (cons ss (subsorts sg ss))))
+
+(defun supersorts (sg sort)
+  (loop for ss in (direct-supersorts sg sort)
+        append (cons ss (supersorts sg ss))))
+
+;;

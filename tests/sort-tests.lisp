@@ -1,0 +1,64 @@
+;;;; Sort graph tests
+;;
+;;;; Copyright (c) 2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
+
+(defpackage leibniz.sorts.tests
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.sorts
+        #:fiveam)
+  (:shadowing-import-from #:fiveam #:!)
+  (:shadowing-import-from #:leibniz.sorts #:sort)
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:serapeum #:dict))
+
+(in-package :leibniz.sorts.tests)
+
+(def-suite sort-graphs :in leibniz.tests:all-tests)
+
+(in-suite sort-graphs)
+
+(defun s (string)
+  (leibniz.names:name :sort string))
+
+(defun set-equal (a b)
+  (null (set-exclusive-or a b)))
+
+(defun make-example ()
+  (-> (make-instance 'sort-graph)
+    (add-sort (s "A"))
+    (add-subsort-relation (s "A.1") (s "A"))
+    (add-subsort-relation (s "A.1.1") (s "A.1"))
+    (add-subsort-relation (s "A.2") (s "A"))
+    (add-sort (s "B"))
+    (add-subsort-relation (s "B.1") (s "B"))
+    (add-subsort-relation (s "B.2") (s "B"))
+    (add-subsort-relation (s "B.b") (s "B.1"))
+    (add-subsort-relation (s "B.b") (s "B.2"))))
+
+(test example
+  (is (set-equal (mapcar #'s '("A" "A.1" "A.1.1" "A.2"
+                               "B" "B.1" "B.2" "B.b"))
+                 (sorts (make-example))))
+  (is (set-equal (mapcar #'s '("A.1" "A.2"))
+                 (direct-subsorts (make-example) (s "A"))))
+  (is (set-equal (mapcar #'s '("A.1.1"))
+                 (direct-subsorts (make-example) (s "A.1"))))
+  (is (set-equal (mapcar #'s '("A.1" "A.1.1" "A.2"))
+                 (subsorts (make-example) (s "A"))))
+  (is (set-equal (mapcar #'s '("A" "A.1"))
+                 (supersorts (make-example) (s "A.1.1"))))
+  (is (set-equal (mapcar #'s '("A" "A.1" "A.1.1" "A.2"))
+                 (elements-of (kind (make-example) (s "A")))))
+  (is (set-equal (mapcar #'s '("B.1" "B.2"))
+                 (direct-subsorts (make-example) (s "B"))))
+  (is (set-equal (mapcar #'s '("B.1" "B.2" "B.b"))
+                 (subsorts (make-example) (s "B"))))
+  (is (set-equal (mapcar #'s '("B" "B.1" "B.2"))
+                 (supersorts (make-example) (s "B.b"))))
+  (signals cycle-in-subsort-relations
+    (add-subsort-relation (make-example) (s "B") (s "B.1")))
+  (signals cycle-in-subsort-relations
+    (add-subsort-relation (make-example) (s "B") (s "B.b"))))
+

@@ -51,7 +51,8 @@
                              (:file "equality-tests")
                              (:file "name-tests")
                              (:file "parser-tests")
-                             (:file "declaration-tests"))))
+                             (:file "declaration-tests")
+                             (:file "sort-tests"))))
   :perform (test-op (op c)
                     (symbol-call :fiveam :run!
                                  (find-symbol* :all-tests :leibniz.tests))))
