@@ -124,8 +124,8 @@
            #:add-sort #:add-subsort-relation
            #:sorts #:direct-subsorts #:direct-supersorts
            #:has-sort? #:assert-has-sort
-           #:traverse-subsorts-downwards #:traverse-subsorts-upwards
-           #:subsorts #:supersorts
+           #:traverse-subsorts-depth-first #:traverse-subsorts-upwards
+           #:subsorts #:supersorts #:is-subsort?
            #:cycle-in-subsort-relations))
 
 (defpackage #:leibniz.contexts

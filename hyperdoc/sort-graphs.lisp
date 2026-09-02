@@ -129,15 +129,25 @@
 ;; Graph traversal
 ;;
 
-(defun traverse-subsorts-downwards (sg sort fn)
-  (loop for ss in (direct-subsorts sg sort)
-        do (funcall fn ss)
-           (traverse-subsorts-downwards sg ss fn)))
+(defun traverse-subsorts-depth-first (sg sort fn)
+  (let (done)
+    (labels ((traverse (s)
+               (loop for ss in (direct-subsorts sg s)
+                     unless (member ss done)
+                       do (funcall fn ss)
+                          (push ss done)
+                          (traverse ss))))
+      (traverse sort))))
 
 (defun traverse-subsorts-upwards (sg sort fn)
-  (loop for ss in (direct-subsorts sg sort)
-        do (traverse-subsorts-upwards sg ss fn)
-           (funcall fn ss)))
+  (let (done)
+    (labels ((traverse (s)
+               (loop for ss in (direct-subsorts sg s)
+                     do (traverse ss)
+                        (unless (member ss done)
+                          (funcall fn ss)
+                          (push ss done)))))
+      (traverse sort))))
 
 (defun is-subsort? (sg sub super)
   (declare (type sort-graph sg) (type sort-name sub super))

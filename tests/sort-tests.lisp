@@ -62,3 +62,29 @@
   (signals cycle-in-subsort-relations
     (add-subsort-relation (make-example) (s "B") (s "B.b"))))
 
+(test traversal
+  ;; Compute subsorts by depth-first traversal
+  (is (set-equal (subsorts (make-example) (s "B"))
+                 (let (subsorts*)
+                   (traverse-subsorts-depth-first (make-example) (s "B")
+                                                  #'(lambda (sort) (push sort subsorts*)))
+                   subsorts*)))
+  ;; Compute subsorts by upwards traversal
+  (is (set-equal (subsorts (make-example) (s "B"))
+                 (let (subsorts*)
+                   (traverse-subsorts-upwards (make-example) (s "B")
+                                              #'(lambda (sort) (push sort subsorts*)))
+                   subsorts*)))
+  ;; Verify that upwards traversal respects topoligical order
+  (is (let ((sg (make-example))
+            sorts)
+        (traverse-subsorts-upwards sg (s "B")
+                                   #'(lambda (sort)
+                                       (push sort sorts)))
+        (loop for s on sorts
+              while (cdr s)
+              when (is-subsort? sg (car s) (cadr s))
+                return nil
+              finally (return t)))))
+
+
