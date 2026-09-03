@@ -125,6 +125,7 @@
            #:sorts #:direct-subsorts #:direct-supersorts
            #:has-sort? #:assert-has-sort
            #:traverse-subsorts-depth-first #:traverse-subsorts-upwards
+           #:traverse-sorts-upwards
            #:subsorts #:supersorts #:is-subsort?
            #:cycle-in-subsort-relations
            #:topsorts))

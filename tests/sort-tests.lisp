@@ -70,6 +70,13 @@
   (signals cycle-in-subsort-relations
     (add-subsort-relation (make-example) (s "B") (s "B.b"))))
 
+(defun in-topological-order? (sg sorts)
+  (loop for s on sorts
+        while (cdr s)
+        when (is-subsort? sg (car s) (cadr s))
+          return nil
+        finally (return t)))
+
 (test traversal
   ;; Compute subsorts by depth-first traversal
   (is (set-equal (subsorts (make-example) (s "B"))
@@ -83,16 +90,19 @@
                    (traverse-subsorts-upwards (make-example) (s "B")
                                               #'(lambda (sort) (push sort subsorts*)))
                    subsorts*)))
-  ;; Verify that upwards traversal respects topoligical order
+  ;; Verify that upwards traversal respects topological order
   (is (let ((sg (make-example))
             sorts)
         (traverse-subsorts-upwards sg (s "B")
                                    #'(lambda (sort)
                                        (push sort sorts)))
-        (loop for s on sorts
-              while (cdr s)
-              when (is-subsort? sg (car s) (cadr s))
-                return nil
-              finally (return t)))))
+        (in-topological-order? sg sorts)))
+  ;; Verify that topological traversal respects topological order
+  (is (let ((sg (make-example))
+            sorts)
+        (traverse-sorts-upwards sg
+                                #'(lambda (sort)
+                                    (push sort sorts)))
+        (in-topological-order? sg sorts))))
 
 
