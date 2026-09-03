@@ -123,12 +123,14 @@
            #:make-sort-graph
            #:add-sort #:add-subsort-relation
            #:sorts #:direct-subsorts #:direct-supersorts
+           #:subsort-relations
            #:has-sort? #:assert-has-sort
            #:traverse-subsorts-depth-first #:traverse-subsorts-upwards
            #:traverse-sorts-upwards
            #:subsorts #:supersorts #:is-subsort?
            #:cycle-in-subsort-relations
-           #:topsorts))
+           #:topsorts
+           #:👀sort-graph))
 
 (defpackage #:leibniz.contexts
   (:use #:cl
@@ -146,7 +148,10 @@
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
   (:export #:context
+           #:hyperbook-id-of #:page-id-of
            #:declarations-of
+           #:dependencies-of #:dependees-of
+           #:sort-graph-of
            #:find-context
            #:forget-context
            #:*contexts*))
@@ -162,10 +167,13 @@
                 #:extract-declarations)
   (:import-from #:leibniz.declarations
                 #:assign-code-objects-from-declarations)
+  (:import-from #:leibniz.sorts
+                👀sort-graph)
   (:import-from #:leibniz.contexts
                 #:context
                 #:find-context
-                #:forget-context)
+                #:forget-context
+                #:sort-graph-of)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria

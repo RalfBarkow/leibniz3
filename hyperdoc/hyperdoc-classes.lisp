@@ -56,6 +56,18 @@ derived from them. They can be declarations, context items, or errors.")))
                                          (code-objects-of page)))
 
 ;;
+;; Sort graph view on pages
+;;
+
+(views:defview 👀sort-graph (page leibniz-html-page)
+  (when (declarations-of page)
+    (-> (find-context (-> page hb:hyperbook-of hb:id-of)
+                      (-> page hb:id-of))
+      sort-graph-of
+      👀sort-graph
+      (views:rename :title "Sorts" :priority 4))))
+
+;;
 ;; Context view on pages
 ;;
 
@@ -70,4 +82,4 @@ derived from them. They can be declarations, context items, or errors.")))
                 (error (c) (list (cons "error" c)))))))
       (views:key-value-table-view context-slots-thunk
                                   :title "Context"
-                                  :priority 4))))
+                                  :priority 7))))

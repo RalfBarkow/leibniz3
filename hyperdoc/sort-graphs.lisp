@@ -119,6 +119,11 @@
 (defun direct-supersorts (sg sort)
   (gethash sort (supersorts-of sg)))
 
+(defun subsort-relations (sg)
+  (loop for sub being the hash-keys 
+          using (hash-value supers) of (supersorts-of sg)
+        append (mapcar #'(lambda (s) (cons sub s)) supers)))
+
 (defun kind (sg sort)
   (gethash sort (kinds-of sg)))
 
@@ -209,50 +214,45 @@
                        :priority 1))
 
 (defun dot-graph (sg)
-  (let* ((nodes (alexandria:hash-table-keys (subsorts-of sg)))
-         (layers (dependency-layers nodes #'(lambda (node) (subsorts sg node)))))
-    layers))
+  (let* ((nodes (sorts sg))
+         (edges (subsort-relations sg))
+         (ids (html-id-table nodes))
+         (layers (sort-layers sg))
+         (n-layers (loop for n being the hash-key of layers
+                         maximize n)))
+    (flet ((subgraph (layer nodes)
+             `(:subgraph ,(format nil "cluster_~d" layer)
+                         (= :color :white)
+                         ,@(loop for node in nodes
+                                 collect `(,(gethash node ids)
+                                           (:label ,(princ-to-string node))
+                                           (:shape :box)))))
+           (edge (e)
+             `(:-> ()
+                ,(gethash (car e) ids)
+                ,(gethash (cdr e) ids))))
+      `(:digraph nil
+                 (= :rankdir "BT")
+                 ,@(loop for l from 1 to n-layers
+                         collect (subgraph l (gethash l layers)))
+                 ,@(mapcar #'edge edges)))))
 
-(defun dependency-layers (nodes subsort-fn)
-  (let ((layers (fset:empty-map nil)))
-    (labels ((find-layer (node)
-               (or (fset:@ layers node)
-                   (let ((layer (compute-layer node)))
-                     (fset:includef layers node layer)
-                     layer)))
-             (compute-layer (node)
-               (+ 1
-                  (reduce #'max
-                          (funcall subsort-fn node)
-                          :key #'find-layer
-                          :initial-value 0))))
-      (dolist (node nodes)
-        (find-layer node))
-      layers)))
+(defun sort-layers (sg)
+  (let ((layer (make-hash-table :test #'eq))
+        (nodes (make-hash-table :test #'eql)))
+    (flet ((compute-layer (s)
+             (setf (gethash s layer)
+                   (1+ (loop for ss in (direct-subsorts sg s)
+                             maximize (gethash ss layer))))))
+      (traverse-sorts-upwards sg #'compute-layer))
+    (loop for node in (sorts sg)
+          do (let ((l (gethash node layer)))
+               (push node (gethash l nodes))))
+    nodes))
 
-;; (defun dot-graph-from-edges (edges)
-;;   (let* ((ids (node-ids edges))
-;;          (layers (image-system-layer *image*))
-;;          (used-layers (->> ids fset:domain (fset:image layers))))
-;;     (flet ((subgraph (layer)
-;;              (let ((cluster (fset:filter #'(lambda (s-i)
-;;                                              (= layer (fset:lookup layers
-;;                                                                    (car s-i))))
-;;                                          (fset:convert 'fset:set ids))))
-;;                `(:subgraph ,(format nil "cluster_~d" layer)
-;;                            (= :color :white)
-;;                            ,@(fset:convert 'list
-;;                                            (fset:image #'(lambda (s-i)
-;;                                                            `(,(cdr s-i)
-;;                                                              (:label ,(component-name (car s-i)))
-;;                                                              (:shape :box)))
-;;                                                        cluster))))))
-;;       `(:digraph nil
-;;                  ,@(fset:convert 'list
-;;                                  (fset:image #'subgraph used-layers))
-;;                  ,@(fset:convert 'list
-;;                                  (fset:image #'(lambda (e)
-;;                                                  `(:-> ()
-;;                                                       ,(fset:lookup ids (first e))
-;;                                                       ,(fset:lookup ids (second e))))
-;;                                              edges))))))
+(defun html-id-table (nodes)
+  (let ((ids (make-hash-table :test #'eq)))
+    (loop for node in nodes
+          do (setf (gethash node ids)
+                   (views:inspect-id node)))
+    ids))
