@@ -25,7 +25,7 @@
   (eq a b))
 
 (defmethod print-object ((k kind) stream)
-  (format stream "#<kind ~{~a~^, ~}>" (topsorts (sort-graph-of k) k)))
+  (format stream "[~{~a~^, ~}]" (topsorts (sort-graph-of k) k)))
 
 (defclass sort-graph ()
   ;; The two maps "subsorts" and "supersorts" are equivalent and
