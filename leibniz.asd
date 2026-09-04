@@ -32,7 +32,7 @@
                              ;; elsewhere; it is not specific to Leibniz.
                              (:file "esrap-views")
                              (:file "hyperdoc")
-                             (:file "sort-graphs")
+                             (:file "sorts")
                              (:file "contexts")
                              (:file "html-pages"))))
   :in-order-to ((test-op (test-op :leibniz/test))))
