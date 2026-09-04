@@ -20,11 +20,9 @@
    (elements :accessor elements-of :initarg :elements :type list)))
 
 (defmethod equal? ((a kind) (b kind))
-  ;; Two sets are equal if no element is a member of
-  ;; only one of them.
-  (null (set-exclusive-or (elements-of a)
-                          (elements-of b)
-                          :test #'eq)))
+  ;; Within a sort graph, there cannot be two kind objects
+  ;; with the same elements, by construction.
+  (eq a b))
 
 (defmethod print-object ((k kind) stream)
   (format stream "#<kind ~{~a~^, ~}>" (topsorts (sort-graph-of k) k)))
