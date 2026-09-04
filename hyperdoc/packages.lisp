@@ -132,12 +132,29 @@
            #:topsorts
            #:👀sort-graph))
 
+(defpackage #:leibniz.operators
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.names
+        #:leibniz.unparser
+        #:leibniz.declarations
+        #:leibniz.sorts)
+  (:shadowing-import-from #:leibniz.sorts #:sort)
+  (:local-nicknames (#:views #:html-inspector-views))
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:alexandria
+                #:if-let #:when-let #:compose)
+  (:export #:signature
+           #:make-signature))
+
 (defpackage #:leibniz.contexts
   (:use #:cl
         #:leibniz.infrastructure
         #:leibniz.names
         #:leibniz.declarations
-        #:leibniz.sorts)
+        #:leibniz.sorts
+        #:leibniz.operators)
   (:shadowing-import-from #:leibniz.sorts
                           #:sort)
   (:local-nicknames (#:hb #:hyperbook)

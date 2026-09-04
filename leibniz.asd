@@ -33,6 +33,7 @@
                              (:file "esrap-views")
                              (:file "hyperdoc")
                              (:file "sorts")
+                             (:file "operators")
                              (:file "contexts")
                              (:file "html-pages"))))
   :in-order-to ((test-op (test-op :leibniz/test))))

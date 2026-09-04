@@ -15,7 +15,8 @@
                  :initarg :declarations)
    (dependencies :accessor dependencies-of :type list :initform nil)
    (dependees :accessor dependees-of :type list :initform nil)
-   (sort-graph :accessor sort-graph-of :type sort-graph)))
+   (sort-graph :accessor sort-graph-of :type sort-graph)
+   (signature :accessor signature-of :type signature)))
 
 (defmethod print-object ((context context) stream)
   (format stream "#<context ~s from ~s>"
@@ -65,6 +66,8 @@
     (process-imports cdecls)
     (setf (sort-graph-of context)
           (make-sort-graph (sorts-of cdecls) (subsorts-of cdecls)))
+    (setf (signature-of context)
+          (make-signature (sort-graph-of context) (ops-of cdecls)))
     context))
 
 (defun update-dependency-graph (context)
