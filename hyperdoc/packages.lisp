@@ -146,7 +146,12 @@
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
   (:export #:signature
-           #:make-signature))
+           #:make-signature
+           #:add-op
+           #:ops
+           #:operator-not-monotonic
+           #:sorts-in-same-kind
+           #:value-kind-mismatch))
 
 (defpackage #:leibniz.contexts
   (:use #:cl
