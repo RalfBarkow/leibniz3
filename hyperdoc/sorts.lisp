@@ -111,6 +111,9 @@
 (defun sorts (sg)
   (alexandria:hash-table-keys (subsorts-of sg)))
 
+(defun kinds (sg)
+  (-> sg kinds-of alexandria:hash-table-values remove-duplicates))
+
 (defun direct-subsorts (sg sort)
   (gethash sort (subsorts-of sg)))
 

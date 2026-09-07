@@ -5,7 +5,9 @@
 (defpackage leibniz.sorts.tests
   (:use #:cl
         #:leibniz.infrastructure
+        #:leibniz.declarations
         #:leibniz.sorts
+        #:leibniz.parser
         #:fiveam)
   (:shadowing-import-from #:fiveam #:!)
   (:shadowing-import-from #:leibniz.sorts #:sort)
@@ -105,4 +107,35 @@
                                     (push sort sorts)))
         (in-topological-order? sg sorts))))
 
+;; Real-life example: integer addition
 
+(defun add-sort* (sg decl)
+  (declare (type sort-graph sg) (type string decl))
+  (let ((sort (name-of (parse-sort-declaration decl))))
+    (add-sort sg sort)))
+
+(defun add-subsort-relation* (sg decl)
+  (declare (type sort-graph sg) (type string decl))
+  (let* ((d (parse-subsort-declaration decl))
+         (sub (-> d subsort-of))
+         (super (-> d supersort-of)))
+    (add-subsort-relation sg sub super)))
+
+(defun integer-addition-sort-graph ()
+  (-> (make-instance 'sort-graph)
+    (add-subsort-relation* "ℕ ⊆ ℤ")
+    (add-subsort-relation* "zero ⊆ ℕ")
+    (add-subsort-relation* "ℕ.nz ⊆ ℕ")
+    (add-subsort-relation* "one ⊆ ℕ.nz")
+    (add-subsort-relation* "ℤ.nz ⊆ ℤ")
+    (add-subsort-relation* "ℕ.nz ⊆ ℤ.nz")))
+
+(test integer-addition-sort-graph
+  (is (= (-> (integer-addition-sort-graph) sorts length)
+         6))
+  (is (= (-> (integer-addition-sort-graph) kinds length)
+         1))
+  (is (equal? (-> (integer-addition-sort-graph) topsorts)
+              (list (s "ℤ"))))
+  (is (set-equal (-> (integer-addition-sort-graph) (direct-subsorts (s "ℕ")))
+                 (list (s "zero") (s "ℕ.nz")))))

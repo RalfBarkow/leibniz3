@@ -119,10 +119,10 @@
                 #:if-let #:when-let #:compose)
   (:export #:sort #:name-of
            #:kind #:elements-of
-           #:sort-graph
+           #:sort-graph #:subsorts-of #:supersorts-of #:kinds-of
            #:make-sort-graph
            #:add-sort #:add-subsort-relation
-           #:sorts #:direct-subsorts #:direct-supersorts
+           #:sorts #:kinds #:direct-subsorts #:direct-supersorts
            #:subsort-relations
            #:has-sort? #:assert-has-sort
            #:traverse-subsorts-depth-first #:traverse-subsorts-upwards
