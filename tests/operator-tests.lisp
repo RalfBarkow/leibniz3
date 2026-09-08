@@ -40,7 +40,7 @@
   (loop for r on ranks
         while (cdr r)
         ;; Fail if any rank is smaller than its predecessor.
-        when (leibniz.operators::rank< (cadr r) (car r))
+        when (leibniz.operators::rank<= (cadr r) (car r))
           return nil
         ;; Succeed if there was no failure.
         finally (return t)))

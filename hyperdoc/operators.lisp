@@ -14,7 +14,7 @@
        (equal? (arity-of a) (arity-of b))
        (equal? (sorts-of a) (sorts-of b))))
 
-(defun rank< (a b)
+(defun rank<= (a b)
   (declare (type rank a b))
   (let ((sg (sort-graph-of a)))
     (assert (eq sg (sort-graph-of b)))
@@ -79,7 +79,7 @@
             (let (rank-test arity-test sorts-test)
               ;; compare new to current, arity and sorts.
               ;; rank-test is (and arity-test sorts-test)
-              (setf (values rank-test arity-test sorts-test) (rank< new-rank rank))
+              (setf (values rank-test arity-test sorts-test) (rank<= new-rank rank))
               (when rank-test
                 ;; we hit a higher rank, so we must insert the new
                 ;; one before it.
@@ -94,7 +94,7 @@
                        :sorts-test sorts-test
                        :lower-or-unrelated-ranks (reverse before)))
               ;; compare current to new, arity and sorts.
-              (setf (values rank-test arity-test sorts-test) (rank< rank new-rank))
+              (setf (values rank-test arity-test sorts-test) (rank<= rank new-rank))
               (when (and arity-test (not sorts-test))
                 ;; we found a lower arity, but the sorts are not aligned,
                 ;; so this is another monotonicity error.
