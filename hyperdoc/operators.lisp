@@ -184,3 +184,85 @@
 (define-condition value-kind-mismatch (error)
   ((current-kinds :initarg :current-kinds :type list)
    (kinds-of-added-rank :initarg :kinds-of-added-rank :type list)))
+
+;;
+;; Views on ops
+;;
+
+(defun rank-adjacency-matrix (ranks)
+  (let* ((n (length ranks))
+         (m (make-array (list n n) :element-type 'fixnum :initial-element 0)))
+    (loop for i below n
+          for ri in ranks
+          do (loop for j below n
+                   for rj in ranks
+                   when (and (not (= i j))
+                             (rank<= ri rj))
+                     do (setf (aref m i j) 1)))
+    m))
+
+(defun minimal-adjacency-matrix (m)
+  (declare (type (array fixnum 2) m))
+  (let ((m-power m)
+        (n (first (array-dimensions m))))
+    (loop repeat (- n 2)
+          do (setf m-power (m-mul m-power m))
+             (apply-mask m m-power))
+    m))
+
+(defun m-mul (m1 m2)
+  (declare (type (array fixnum 2) m1 m2))
+  (let* ((n (array-dimension m1 0))
+         (m (make-array (list n n) :element-type (array-element-type m1))))
+    (loop for i below n
+          do (loop for j below n
+                   do (setf (aref m i j)
+                            (loop for k below n
+                                  sum (* (aref m1 i k)
+                                         (aref m2 k j))))))
+    m))
+
+(defun apply-mask (m mask)
+  (declare (type (array fixnum 2) m mask))
+  (let ((n (array-dimension m 0)))
+    (loop for i below n
+          do (loop for j below n
+                   when (> (aref mask i j) 0)
+                     do (setf (aref m i j) 0)))))
+
+(views:defview 👀op-graph (op op)
+  (views:graphviz-view (views:thunk (dot-graph (ranks-of op)))
+                       :engine "dot"
+                       :title "Graph"
+                       :priority 1))
+
+(defun dot-graph (ranks)
+  (let* ((nodes ranks)
+         (n (length nodes))
+         (adj-m (-> ranks rank-adjacency-matrix minimal-adjacency-matrix))
+         (edges (loop for i below n
+                      for ri in ranks
+                      append (loop for j below n
+                                   for rj in ranks
+                                   when (= 1 (aref adj-m i j))
+                                     collect (cons ri rj))))
+         (ids (html-id-table nodes)))
+    (flet ((node (n)
+             `(,(gethash n ids)
+               (:label ,(princ-to-string n))
+               (:shape :box)))
+           (edge (e)
+             `(:-> ()
+                ,(gethash (car e) ids)
+                ,(gethash (cdr e) ids))))
+      `(:digraph nil
+                 (= :rankdir "BT")
+                 ,@(mapcar #'node nodes)
+                 ,@(mapcar #'edge edges)))))
+
+(defun html-id-table (nodes)
+  (let ((ids (make-hash-table :test #'eq)))
+    (loop for node in nodes
+          do (setf (gethash node ids)
+                   (views:inspect-id node)))
+    ids))
