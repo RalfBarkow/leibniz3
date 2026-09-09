@@ -4,6 +4,15 @@
 
 (in-package #:leibniz.operators)
 
+;;
+;; An operator is defined with respect to a sort graph.  It is
+;; represented by a name and the list of ranks for which a declaration
+;; has been made.
+;;
+;; A rank combines an arity (the list of argument sorts) and a list
+;; of the value sorts of the operator.
+;;
+
 (defclass rank ()
   ((sort-graph :reader sort-graph-of :initarg :sort-graph :type sort-graph)
    (arity :reader arity-of :initarg :arity :type list)
@@ -13,6 +22,21 @@
   (and (eq (sort-graph-of a) (sort-graph-of b))
        (equal? (arity-of a) (arity-of b))
        (equal? (sorts-of a) (sorts-of b))))
+
+(defmethod print-object ((rank rank) stream)
+  (format stream "~{~a~^, ~} → ~{~a~^, ~}"
+          (arity-of rank)
+          (sorts-of rank)))
+
+;;
+;; Arities have an order that is derived from the subsort relations
+;; in the sort graph. Ranks inherit that order, adding subsort relations
+;; for their value sorts.
+;;
+;; The first value of rank<= is the full comparison covering both
+;; arity and value sorts. Both parts are also returned as separate
+;; values for use in error checking during signature construction.
+;;
 
 (defun rank<= (a b)
   (declare (type rank a b))
@@ -32,10 +56,11 @@
                         finally (return t))))
       (values (and arity< sorts<) arity< sorts<))))
 
-(defmethod print-object ((rank rank) stream)
-  (format stream "~{~a~^, ~} → ~{~a~^, ~}"
-          (arity-of rank)
-          (sorts-of rank)))
+;;
+;; The operator class stores sort graph, name, and a partially sorted
+;; rank list in which no rank comes before a higher rank. In addition
+;; it stores the kind-rank common to all its ranks.
+;;
 
 (defclass op ()
   ((sort-graph :reader sort-graph-of :initarg :sort-graph :type sort-graph)
@@ -56,6 +81,9 @@
 (defmethod op-name ((kind kind))
   (declare (ignore kind))
   nil)
+
+;; Adding a rank to an operator requires scanning the rank list
+;; until the right position for insertion is found.
 
 (defun add-rank (op rank)
   (declare (type op op) (type rank rank))
@@ -119,27 +147,9 @@
    (sorts-test :initarg :sorts-test :type boolean)
    (lower-or-unrelated-ranks :initarg :lower-or-unrelated-ranks :type list)))
 
-(defun lift-to-kinds (rank)
-  (let ((sg (sort-graph-of rank)))
-    (flet ((k (s) (kind sg s)))
-      (let ((k-rank
-             (make-instance 'rank
-                            :sort-graph sg
-                            :arity (mapcar #'k (arity-of rank))
-                            :sorts (mapcar #'k (sorts-of rank)))))
-        (when (< (-> k-rank sorts-of remove-duplicates length)
-                 (-> k-rank sorts-of length))
-          (error 'sorts-in-same-kind
-                 :sorts (sorts-of rank)
-                 :kinds (sorts-of k-rank)))
-        k-rank))))
-
-(define-condition sorts-in-same-kind (error)
-  ((sorts :reader sorts-of :initarg sorts :type list)
-   (kinds :reader kinds-of :initarg kinds :type list)))
-
 ;;
-;; A signature maps op names/arities to ops.
+;; A signature maps op names plus kind arities to ops. Two ops with the same
+;; name but distinct kind arities are considered fully distinct.
 ;;
 
 (defclass signature ()
@@ -163,7 +173,9 @@
                               :arity (args-of op-decl)
                               :sorts (sorts-of op-decl)))
          (k-rank (lift-to-kinds rank))
-         (key (list name
+         ;; The key that uniquely identifies an operator consists
+         ;; of the name and the argument kinds.
+         (key (cons name
                     (-> k-rank arity-of)))
          (op (or (gethash key (ops-of signature))
                  (setf (gethash key (ops-of signature))
@@ -171,12 +183,33 @@
                                       :name name
                                       :sort-graph sg
                                       :k-rank k-rank)))))
+    ;; If a declaration's kind arity matches an existing
+    ;; operator, the value kinds must match as well.
     (unless (equal? k-rank (k-rank-of op))
       (error 'value-kind-mismatch
              :current-kinds (-> op k-rank-of sorts-of)
              :kinds-of-added-rank (-> k-rank sorts-of)))
     (add-rank op rank))
   signature)
+
+(defun lift-to-kinds (rank)
+  (let ((sg (sort-graph-of rank)))
+    (flet ((k (s) (kind sg s)))
+      (let ((k-rank
+             (make-instance 'rank
+                            :sort-graph sg
+                            :arity (mapcar #'k (arity-of rank))
+                            :sorts (mapcar #'k (sorts-of rank)))))
+        (when (< (-> k-rank sorts-of remove-duplicates length)
+                 (-> k-rank sorts-of length))
+          (error 'sorts-in-same-kind
+                 :sorts (sorts-of rank)
+                 :kinds (sorts-of k-rank)))
+        k-rank))))
+
+(define-condition sorts-in-same-kind (error)
+  ((sorts :reader sorts-of :initarg sorts :type list)
+   (kinds :reader kinds-of :initarg kinds :type list)))
 
 (defun ops (signature)
   (-> signature ops-of alexandria:hash-table-values))
