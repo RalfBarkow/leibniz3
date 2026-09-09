@@ -44,6 +44,33 @@
 (defclass var-name ()
   ((identifier :reader identifier-of :initarg :identifier)))
 
+;; Define a sort order for op names:
+;; noarg < prefix < infix < other
+
+(defgeneric op-name-index (n)
+  (:method ((n noarg-op-name)) 1)
+  (:method ((n prefix-op-name)) 2)
+  (:method ((n infix-op-name)) 3)
+  (:method ((n op-name)) 10))
+
+(defgeneric op-name< (a b)
+  (:method ((a op-name) (b op-name))
+    (< (op-name-index a) (op-name-index b))))
+
+;; Within a kind of identifier-op-name, use alphabetic ordering.
+
+(defmethod op-name< ((a prefix-op-name) (b prefix-op-name))
+  (string< (identifier-of a) (identifier-of b)))
+
+(defmethod op-name< ((a infix-op-name) (b infix-op-name))
+  (string< (identifier-of a) (identifier-of b)))
+
+(defmethod op-name< ((a noarg-op-name) (b noarg-op-name))
+  (string< (identifier-of a) (identifier-of b)))
+
+(defmethod op-name< ((a sort-name) (b sort-name))
+  (string< (identifier-of a) (identifier-of b)))
+
 ;;
 ;; The global name register
 ;;

@@ -18,7 +18,8 @@
            #:bracket-op-name #:subscript-op-name #:superscript-op-name
            #:tuple-op-name
            #:var-name
-           #:identifier-of))
+           #:identifier-of
+           #:op-name<))
 
 (defpackage #:leibniz.unparser
   (:use #:cl
