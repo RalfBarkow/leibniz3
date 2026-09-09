@@ -84,19 +84,19 @@
 (defclass term% () ())
 
 (defclass op-term% (term%)
-  ((op :reader op-of :initarg :op :type op-name)
+  ((op-name :reader op-name-of :initarg :op-name :type op-name)
    (args :reader args-of :initarg :args :initform nil :type list)))
 
 (defmethod equal? ((a op-term%) (b op-term%))
-  (and (eq (op-of a) (op-of b))
+  (and (eq (op-name-of a) (op-name-of b))
        (equal? (args-of a) (args-of b))))
 
 (defclass var-term% (term%)
-  ((name :reader name-of :initarg :name :type var-name)
+  ((var-name :reader var-name-of :initarg :var-name :type var-name)
    (sort :reader sort-of :initarg :sort :initform nil :type (or null op-name))))
 
 (defmethod equal? ((a var-term%) (b var-term%))
-  (and (eq (name-of a) (name-of b))
+  (and (eq (var-name-of a) (var-name-of b))
        (eq (sort-of a) (sort-of b))))
 
 (defclass literal-term% (term%)
@@ -156,7 +156,7 @@
 ;;
 
 (defmethod op-name ((term op-term%))
-  (op-of term))
+  (op-name-of term))
 
 (defmethod op-name ((term var-term%))
   (declare (ignore term))
@@ -173,14 +173,14 @@
   (print-leibniz-syntax term stream))
 
 (defmethod print-leibniz-syntax ((term op-term%) stream)
-  (loop for item in (syntax-items (op-of term) (args-of term))
+  (loop for item in (syntax-items (op-name-of term) (args-of term))
         do (print-leibniz-syntax item stream)))
 
 (defmethod print-object ((term var-term%) stream)
   (print-leibniz-syntax term stream))
 
 (defmethod print-leibniz-syntax ((term var-term%) stream)
-  (print-leibniz-syntax (name-of term) stream)
+  (print-leibniz-syntax (var-name-of term) stream)
   (when-let (sort (sort-of term))
     (write-string ":" stream)
     (print-leibniz-syntax sort stream)))
@@ -280,7 +280,7 @@
     (views:esc (identifier-of name))))
 
 (defmethod views:html-representation ((term op-term%) &optional id)
-  (loop for item in (syntax-items (op-of term) (args-of term))
+  (loop for item in (syntax-items (op-name-of term) (args-of term))
         do (if id
                (views:html
                  (:span :id id
@@ -289,7 +289,7 @@
                  (views:html-representation item)))))
 
 (defmethod views:html-representation ((term var-term%) &optional id)
-  (let ((name (-> term name-of identifier-of)))
+  (let ((name (-> term var-name-of identifier-of)))
     (views:html
       (:span :class "var" :id id (views:esc name))))
   (when-let (sort (some-> term sort-of identifier-of))

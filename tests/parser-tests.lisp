@@ -135,38 +135,38 @@
 ;;
 
 (test parse-terms
-  (is (equal? (make-instance 'op-term% :op (name :noarg "x") :args nil)
+  (is (equal? (make-instance 'op-term% :op-name (name :noarg "x") :args nil)
               (parse 'term "x")))
-  (is (equal? (make-instance 'var-term% :name (name :var "x"))
+  (is (equal? (make-instance 'var-term% :var-name (name :var "x"))
               (parse 'term "x_")))
   (is (equal? (make-instance 'op-term%
-                             :op (name :prefix "f")
+                             :op-name (name :prefix "f")
                              :args (list (make-instance 'op-term%
-                                                        :op (name :noarg "x"))))
+                                                        :op-name (name :noarg "x"))))
               (parse 'term "f(x)")))
-  (is (equal? (let ((x (make-instance 'op-term% :op (name :noarg "x")))
-                    (y (make-instance 'op-term% :op (name :noarg "y"))))
+  (is (equal? (let ((x (make-instance 'op-term% :op-name (name :noarg "x")))
+                    (y (make-instance 'op-term% :op-name (name :noarg "y"))))
                 (make-instance 'op-term%
-                               :op (name :prefix "f")
+                               :op-name (name :prefix "f")
                                :args (list x y)))
               (parse 'term "f(x, y)")))
-  (is (equal? (let ((a (make-instance 'op-term% :op (name :noarg "a")))
-                    (b (make-instance 'op-term% :op (name :noarg "b"))))
+  (is (equal? (let ((a (make-instance 'op-term% :op-name (name :noarg "a")))
+                    (b (make-instance 'op-term% :op-name (name :noarg "b"))))
                 (make-instance 'op-term%
-                               :op (name :infix "+")
+                               :op-name (name :infix "+")
                                :args (list a b)))
               (parse 'term "a + b")))
-  (is (equal? (let* ((x (make-instance 'op-term% :op (name :noarg "x")))
+  (is (equal? (let* ((x (make-instance 'op-term% :op-name (name :noarg "x")))
                      (one (make-instance 'literal-term% :value 1))
                      (two (make-instance 'literal-term% :value 2))
                      (arg1 (make-instance 'op-term%
-                                          :op (name :bracket)
+                                          :op-name (name :bracket)
                                           :args (list x one)))
                      (arg2 (make-instance 'op-term%
-                                          :op (name :bracket)
+                                          :op-name (name :bracket)
                                           :args (list x two))))
                 (make-instance 'op-term%
-                               :op (name :infix "+")
+                               :op-name (name :infix "+")
                                :args (list arg1 arg2)))
               (parse 'term "x[1] + x[2]")))
   (is (equal? (parse 'term "2 + 4 + 6 + 8")

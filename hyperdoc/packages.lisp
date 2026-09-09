@@ -72,7 +72,7 @@
           ;; accessors
           #:hyperbook-of #:page-of #:origin-of #:source-of
           #:condition-of #:name-of #:subsort-of #:supersort-of
-          #:op-of #:args-of #:sorts-of #:sort-of #:value-of
+          #:op-name-of #:args-of #:var-name-of #:sorts-of #:sort-of #:value-of
           #:label-of :vars-of #:pattern-of #:replacement-of
           #:left-of #:right-of
           #:imports-of #:builtins-of #:subsorts-of #:ops-of

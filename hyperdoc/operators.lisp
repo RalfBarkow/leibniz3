@@ -335,6 +335,6 @@
 (views:defview 👀operators (s signature)
   (when-let (ops (-> s ops-of alexandria:hash-table-values))
     (-> ops
-      (cl:sort #'op-name< :key #'(lambda (op) (name-of op)))
+      (cl:sort #'op-name< :key #'name-of)
       views:thunk
       (views:list-view :title "Operators" :priority 2))))

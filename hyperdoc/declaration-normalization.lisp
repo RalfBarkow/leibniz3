@@ -42,11 +42,11 @@
                            condition-vars
                            replacement-vars)))
            (undefined-condition-vars
-             (set-difference (mapcar #'name-of condition-vars)
-                             (mapcar #'name-of pattern-vars)))
+             (set-difference (mapcar #'var-name-of condition-vars)
+                             (mapcar #'var-name-of pattern-vars)))
            (undefined-replacement-vars
-             (set-difference (mapcar #'name-of replacement-vars)
-                             (mapcar #'name-of pattern-vars))))
+             (set-difference (mapcar #'var-name-of replacement-vars)
+                             (mapcar #'var-name-of pattern-vars))))
       (cond
         ((not (vars-consistent? vars*))
          (error 'inconsistent-var-declarations
@@ -58,7 +58,7 @@
                 :origin (-> rule origin-of)
                 :source (-> rule source-of)
                 :var-name (-> (find-undeclared-var vars*)
-                            name-of)))
+                            var-name-of)))
         (undefined-condition-vars
          (error 'vars-in-condition-not-in-pattern
                 :origin (-> rule origin-of)
@@ -94,9 +94,9 @@
            (condition-vars (normalize-var-decls (car condition*)))
            (undefined-condition-vars
              (set-difference
-              (set-difference (mapcar #'name-of condition-vars)
-                              (mapcar #'name-of left-pattern-vars))
-              (mapcar #'name-of right-pattern-vars)))
+              (set-difference (mapcar #'var-name-of condition-vars)
+                              (mapcar #'var-name-of left-pattern-vars))
+              (mapcar #'var-name-of right-pattern-vars)))
            (vars* (normalize-var-decls
                    ;; The last argument of append can be modified
                    ;; by the sort operation in normalize-var-decls!
@@ -115,7 +115,7 @@
                 :origin (-> axiom origin-of)
                 :source (-> axiom source-of)
                 :var-name (-> (find-undeclared-var vars*)
-                            name-of)))
+                            var-name-of)))
         (undefined-condition-vars
          (error 'vars-in-condition-not-in-pattern
                 :origin (-> axiom origin-of)
@@ -131,15 +131,15 @@
                         :condition (cdr condition*)))))))
 
 (defun-match extract-var-terms (term)
-  ((op-term% :op op :args args)
+  ((op-term% :op-name op-name :args args)
    (let ((args* (mapcar #'extract-var-terms args)))
      (cons (apply #'append (mapcar #'car args*))
            (make-instance 'op-term%
-                          :op op
+                          :op-name op-name
                           :args (mapcar #'cdr args*)))))
-  ((var-term% :name name :sort _)
+  ((var-term% :var-name name :sort _)
    (cons (list term)
-         (make-instance 'var-term% :name name)))
+         (make-instance 'var-term% :var-name name)))
   ;; All other terms are literals
   (other (cons nil other)))
 
@@ -149,8 +149,8 @@
   (let ((sorted-vars
           (cl:sort var-decls
                    #'(lambda (v1 v2)
-                       (let ((n1 (-> v1 name-of))
-                             (n2 (-> v2 name-of)))
+                       (let ((n1 (-> v1 var-name-of))
+                             (n2 (-> v2 var-name-of)))
                          (if (eq n1 n2)
                              ;; for equal names, put sort=nil first
                              (and (null (-> v1 sort-of))
@@ -165,8 +165,8 @@
           for v = (car vs)
           for v-next = (cadr vs)
           unless (and v-next
-                      (eq (-> v name-of)
-                          (-> v-next name-of))
+                      (eq (-> v var-name-of)
+                          (-> v-next var-name-of))
                       (or (eq (-> v sort-of)
                               (-> v-next sort-of))
                           (null (-> v sort-of))))
@@ -179,8 +179,8 @@
         ;; Test if two neighboring declarations have the same var name
         ;; but different sorts.
         when (and v-next
-                  (eq (-> v name-of)
-                      (-> v-next name-of))
+                  (eq (-> v var-name-of)
+                      (-> v-next var-name-of))
                   (not (eq (-> v sort-of)
                            (-> v-next sort-of))))
           do (return nil)
