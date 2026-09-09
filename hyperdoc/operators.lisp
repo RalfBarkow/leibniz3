@@ -290,3 +290,18 @@
                        :title "Graph"
                        :priority 1))
 
+;;
+;; Views on signatures
+;;
+
+(views:defview 👀sort-graph (s signature)
+  (-> s sort-graph-of
+    👀sort-graph
+    (views:rename :title "Sort graph" :priority 1)))
+
+(views:defview 👀operators (s signature)
+  (when-let (ops (-> s ops-of alexandria:hash-table-values))
+    (-> ops
+      (cl:sort #'op-name< :key #'(lambda (op) (name-of op)))
+      views:thunk
+      (views:list-view :title "Operators" :priority 2))))

@@ -68,6 +68,18 @@ derived from them. They can be declarations, context items, or errors.")))
       (views:rename :title "Sorts" :priority 4))))
 
 ;;
+;; Operator view on pages
+;;
+
+(views:defview 👀operators (page leibniz-html-page)
+  (when (declarations-of page)
+    (-> (find-context (-> page hb:hyperbook-of hb:id-of)
+                      (-> page hb:id-of))
+      signature-of
+      👀operators
+      (views:rename :title "Operators" :priority 5))))
+
+;;
 ;; Context view on pages
 ;;
 

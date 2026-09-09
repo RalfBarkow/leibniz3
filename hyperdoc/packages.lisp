@@ -153,7 +153,8 @@
            #:ops
            #:operator-not-monotonic
            #:sorts-in-same-kind
-           #:value-kind-mismatch))
+           #:value-kind-mismatch
+           #:👀operators))
 
 (defpackage #:leibniz.contexts
   (:use #:cl
@@ -175,7 +176,7 @@
            #:hyperbook-id-of #:page-id-of
            #:declarations-of
            #:dependencies-of #:dependees-of
-           #:sort-graph-of
+           #:sort-graph-of #:signature-of
            #:find-context
            #:forget-context
            #:*contexts*))
@@ -192,12 +193,14 @@
   (:import-from #:leibniz.declarations
                 #:assign-code-objects-from-declarations)
   (:import-from #:leibniz.sorts
-                👀sort-graph)
+                #:👀sort-graph)
+  (:import-from #:leibniz.operators
+                #:👀operators)
   (:import-from #:leibniz.contexts
                 #:context
                 #:find-context
                 #:forget-context
-                #:sort-graph-of)
+                #:sort-graph-of #:signature-of)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
@@ -205,5 +208,3 @@
   (:export #:leibniz-hyperdoc #:defhyperdoc/leibniz
            #:leibniz-html-page #:declarations-of #:context-of #:code-objects-of
            #:*hyperdoc*))
-
-
