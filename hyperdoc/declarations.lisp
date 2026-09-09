@@ -81,42 +81,42 @@
 
 ;; Rules and axioms can contain arbitrary terms.
 
-(defclass term () ())
+(defclass term% () ())
 
-(defclass op-term (term)
+(defclass op-term% (term%)
   ((op :reader op-of :initarg :op :type op-name)
    (args :reader args-of :initarg :args :initform nil :type list)))
 
-(defmethod equal? ((a op-term) (b op-term))
+(defmethod equal? ((a op-term%) (b op-term%))
   (and (eq (op-of a) (op-of b))
        (equal? (args-of a) (args-of b))))
 
-(defclass var-term (term)
+(defclass var-term% (term%)
   ((name :reader name-of :initarg :name :type var-name)
    (sort :reader sort-of :initarg :sort :initform nil :type (or null op-name))))
 
-(defmethod equal? ((a var-term) (b var-term))
+(defmethod equal? ((a var-term%) (b var-term%))
   (and (eq (name-of a) (name-of b))
        (eq (sort-of a) (sort-of b))))
 
-(defclass literal-term (term)
+(defclass literal-term% (term%)
   ((value :reader value-of :initarg :value :type (or number string))))
 
-(defmethod equal? ((a literal-term) (b literal-term))
+(defmethod equal? ((a literal-term%) (b literal-term%))
   (equal? (value-of a) (value-of b)))
 
 (defclass rule-declaration (leibniz-declaration)
   ((label :reader label-of :initarg :label)
    (vars :reader vars-of :initarg :vars :initform nil :type list)
-   (pattern :reader pattern-of :initarg :pattern :type term)
-   (condition :reader condition-of :initarg :condition :type (or null term))
-   (replacement :reader replacement-of :initarg :replacement :type term)))
+   (pattern :reader pattern-of :initarg :pattern :type term%)
+   (condition :reader condition-of :initarg :condition :type (or null term%))
+   (replacement :reader replacement-of :initarg :replacement :type term%)))
 
 (defclass axiom-declaration (leibniz-declaration)
   ((vars :reader vars-of :initarg :vars :initform nil :type list)
-   (left-pattern :reader left-pattern-of :initarg :left-pattern :type term)
-   (right-pattern :reader right-pattern-of :initarg :right-pattern :type term)
-   (condition :reader condition-of :initarg :condition :type (or null term))))
+   (left-pattern :reader left-pattern-of :initarg :left-pattern :type term%)
+   (right-pattern :reader right-pattern-of :initarg :right-pattern :type term%)
+   (condition :reader condition-of :initarg :condition :type (or null term%))))
 
 ;;
 ;; Context declarations are collections of all the declarations
@@ -155,40 +155,40 @@
 ;; Text representations for declarations
 ;;
 
-(defmethod op-name ((term op-term))
+(defmethod op-name ((term op-term%))
   (op-of term))
 
-(defmethod op-name ((term var-term))
+(defmethod op-name ((term var-term%))
   (declare (ignore term))
   nil)
 
-(defmethod op-name ((term literal-term))
+(defmethod op-name ((term literal-term%))
   (declare (ignore term))
   nil)
 
 (defmethod op-name ((sort-name op-name))
   nil)
 
-(defmethod print-object ((term op-term) stream)
+(defmethod print-object ((term op-term%) stream)
   (print-leibniz-syntax term stream))
 
-(defmethod print-leibniz-syntax ((term op-term) stream)
+(defmethod print-leibniz-syntax ((term op-term%) stream)
   (loop for item in (syntax-items (op-of term) (args-of term))
         do (print-leibniz-syntax item stream)))
 
-(defmethod print-object ((term var-term) stream)
+(defmethod print-object ((term var-term%) stream)
   (print-leibniz-syntax term stream))
 
-(defmethod print-leibniz-syntax ((term var-term) stream)
+(defmethod print-leibniz-syntax ((term var-term%) stream)
   (print-leibniz-syntax (name-of term) stream)
   (when-let (sort (sort-of term))
     (write-string ":" stream)
     (print-leibniz-syntax sort stream)))
 
-(defmethod print-object ((term literal-term) stream)
+(defmethod print-object ((term literal-term%) stream)
   (print-leibniz-syntax term stream))
 
-(defmethod print-leibniz-syntax ((term literal-term) stream)
+(defmethod print-leibniz-syntax ((term literal-term%) stream)
   (print-object (value-of term) stream))
 
 (defmethod print-object ((decl erroneous-declaration) stream)
@@ -279,7 +279,7 @@
   (views:html
     (views:esc (identifier-of name))))
 
-(defmethod views:html-representation ((term op-term) &optional id)
+(defmethod views:html-representation ((term op-term%) &optional id)
   (loop for item in (syntax-items (op-of term) (args-of term))
         do (if id
                (views:html
@@ -288,7 +288,7 @@
                (views:html
                  (views:html-representation item)))))
 
-(defmethod views:html-representation ((term var-term) &optional id)
+(defmethod views:html-representation ((term var-term%) &optional id)
   (let ((name (-> term name-of identifier-of)))
     (views:html
       (:span :class "var" :id id (views:esc name))))
@@ -297,7 +297,7 @@
       (views:esc ":")
       (:span :class "sort" (views:esc sort)))))
 
-(defmethod views:html-representation ((term literal-term) &optional id)
+(defmethod views:html-representation ((term literal-term%) &optional id)
   (let ((value-str (-> term value-of princ-to-string)))
     (views:html
       (:span :class "literal" :id id (views:esc value-str)))))

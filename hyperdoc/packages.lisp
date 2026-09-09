@@ -63,9 +63,9 @@
            #:sort-declaration
            #:subsort-declaration
            #:op-declaration
-           #:op-term
-           #:var-term
-           #:literal-term
+           #:op-term%
+           #:var-term%
+           #:literal-term%
            #:rule-declaration
            #:axiom-declaration
            #:context-declarations

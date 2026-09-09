@@ -131,15 +131,15 @@
                         :condition (cdr condition*)))))))
 
 (defun-match extract-var-terms (term)
-  ((op-term :op op :args args)
+  ((op-term% :op op :args args)
    (let ((args* (mapcar #'extract-var-terms args)))
      (cons (apply #'append (mapcar #'car args*))
-           (make-instance 'op-term
+           (make-instance 'op-term%
                           :op op
                           :args (mapcar #'cdr args*)))))
-  ((var-term :name name :sort _)
+  ((var-term% :name name :sort _)
    (cons (list term)
-         (make-instance 'var-term :name name)))
+         (make-instance 'var-term% :name name)))
   ;; All other terms are literals
   (other (cons nil other)))
 
