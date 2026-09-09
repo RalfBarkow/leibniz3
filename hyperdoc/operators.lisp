@@ -33,7 +33,7 @@
       (values (and arity< sorts<) arity< sorts<))))
 
 (defmethod print-object ((rank rank) stream)
-  (format stream "(~{~a~^, ~}) → (~{~a~^, ~})"
+  (format stream "~{~a~^, ~} → ~{~a~^, ~}"
           (arity-of rank)
           (sorts-of rank)))
 
@@ -186,32 +186,58 @@
    (kinds-of-added-rank :initarg :kinds-of-added-rank :type list)))
 
 ;;
-;; Views on ops
+;; Views on operators
 ;;
+
+;; The ranks are shown as a graph with the sub-arity relations as
+;; arrows.
+;;
+;; To remove clutter from this graph, only a minimal set of these
+;; relations is shown. If A < B and B < C, it is not necessary
+;; to have an additional arrow for A < C.
+;;
+;; This reduction of the graph is done using a representation by
+;; adjacency matrices.
+   (hd:see (hd:page "Adjacency matrix" :hyperbook "wikipedia:en"))
 
 (defun rank-adjacency-matrix (ranks)
   (let* ((n (length ranks))
-         (m (make-array (list n n) :element-type 'fixnum :initial-element 0)))
+         (m (make-array (list n n)
+                        :initial-element 0
+                        :element-type 'fixnum)))
     (loop for i below n
-          for ri in ranks
-          do (loop for j below n
-                   for rj in ranks
-                   when (and (not (= i j))
-                             (rank<= ri rj))
+          for ri on ranks
+          ;; The ranks are already sorted, so we need to compute
+          ;; only the upper-diagonal elements.
+          do (loop for j from (1+ i) below n
+                   for rj on (rest ri)
+                   when (rank<= (car ri) (car rj))
                      do (setf (aref m i j) 1)))
     m))
 
+;; The element (i, j) of the k-th power of an adjacency matrix
+;; indicates the number of paths of length k between nodes i and j.
+;; If any such path exists for k > 1, an edge from i to j can
+;; be removed.
+
 (defun minimal-adjacency-matrix (m)
   (declare (type (array fixnum 2) m))
-  (let ((m-power m)
-        (n (first (array-dimensions m))))
+  (let ((n (first (array-dimensions m)))
+        (m-power m))
+    ;; The longest possible path between n nodes has n-1 steps,
+    ;; so that's the highest power we need to consider.
     (loop repeat (- n 2)
           do (setf m-power (m-mul m-power m))
-             (apply-mask m m-power))
+             (loop for i below n
+                   do (loop for j below n
+                            when (> (aref m-power i j) 0)
+                              do (setf (aref m i j) 0))))
     m))
 
+;; Matrix multiplication for this use case could be specialized and
+;; then optimized, but there is little to gain in this context.
+
 (defun m-mul (m1 m2)
-  (declare (type (array fixnum 2) m1 m2))
   (let* ((n (array-dimension m1 0))
          (m (make-array (list n n) :element-type (array-element-type m1))))
     (loop for i below n
@@ -222,30 +248,21 @@
                                          (aref m2 k j))))))
     m))
 
-(defun apply-mask (m mask)
-  (declare (type (array fixnum 2) m mask))
-  (let ((n (array-dimension m 0)))
-    (loop for i below n
-          do (loop for j below n
-                   when (> (aref mask i j) 0)
-                     do (setf (aref m i j) 0)))))
+;; Obtain edges represented as rank pairs from the adjacency matrix.
 
-(views:defview 👀op-graph (op op)
-  (views:graphviz-view (views:thunk (dot-graph (ranks-of op)))
-                       :engine "dot"
-                       :title "Graph"
-                       :priority 1))
+(defun edge-list (ranks adj-m)
+  (let ((n (length ranks)))
+    (loop for i below n
+          for ri on ranks
+          append (loop for j from (1+ i) below n
+                       for rj on (rest ri)
+                       when (= 1 (aref adj-m i j))
+                         collect (cons (car ri) (car rj))))))
 
 (defun dot-graph (ranks)
   (let* ((nodes ranks)
-         (n (length nodes))
          (adj-m (-> ranks rank-adjacency-matrix minimal-adjacency-matrix))
-         (edges (loop for i below n
-                      for ri in ranks
-                      append (loop for j below n
-                                   for rj in ranks
-                                   when (= 1 (aref adj-m i j))
-                                     collect (cons ri rj))))
+         (edges (edge-list ranks adj-m))
          (ids (html-id-table nodes)))
     (flet ((node (n)
              `(,(gethash n ids)
@@ -266,3 +283,10 @@
           do (setf (gethash node ids)
                    (views:inspect-id node)))
     ids))
+
+(views:defview 👀op-graph (op op)
+  (views:graphviz-view (views:thunk (dot-graph (ranks-of op)))
+                       :engine "dot"
+                       :title "Graph"
+                       :priority 1))
+

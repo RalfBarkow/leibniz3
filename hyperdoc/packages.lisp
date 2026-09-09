@@ -140,7 +140,8 @@
         #:leibniz.declarations
         #:leibniz.sorts)
   (:shadowing-import-from #:leibniz.sorts #:sort)
-  (:local-nicknames (#:views #:html-inspector-views))
+  (:local-nicknames (#:hd #:hyperdoc)
+                    (#:views #:html-inspector-views))
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
