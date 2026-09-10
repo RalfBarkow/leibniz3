@@ -97,6 +97,7 @@
            #:parse-subsort-declaration
            #:parse-sort-or-subsort-declaration
            #:parse-op-declaration
+           #:parse-term
            #:parse-rule-declaration
            #:parse-axiom-declaration
            #:extract-declarations))
@@ -143,12 +144,32 @@
                 #:if-let #:when-let #:compose)
   (:export #:signature
            #:make-signature
+           #:sort-graph-of
            #:add-op
            #:ops
            #:operator-not-monotonic
            #:sorts-in-same-kind
            #:value-kind-mismatch
+           #:lookup-sorts #:lookup-literal-sorts
+           #:no-matching-op #:no-matching-rank
            #:👀operators))
+
+(defpackage #:leibniz.terms
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.names
+        #:leibniz.unparser
+        #:leibniz.declarations
+        #:leibniz.sorts
+        #:leibniz.operators)
+  (:shadowing-import-from #:leibniz.sorts #:sort)
+  (:local-nicknames (#:views #:html-inspector-views))
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:alexandria
+                #:if-let #:when-let #:compose)
+  (:export #:term
+           #:make-term))
 
 (defpackage #:leibniz.contexts
   (:use #:cl
@@ -170,7 +191,7 @@
            #:hyperbook-id-of #:page-id-of
            #:declarations-of
            #:dependencies-of #:dependees-of
-           #:sort-graph-of #:signature-of
+           #:signature-of
            #:find-context
            #:forget-context
            #:*contexts*))
@@ -186,7 +207,9 @@
         #:leibniz.contexts)
   (:shadowing-import-from #:leibniz.sorts #:sort)
   (:export #:sort-graph
-           #:signature))
+           #:sort
+           #:signature
+           #:term))
 
 (defpackage #:leibniz
   (:use #:cl

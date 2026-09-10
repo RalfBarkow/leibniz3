@@ -14,6 +14,12 @@
             do (push decl subsort-declarations))
     (make-sort-graph sort-declarations subsort-declarations)))
 
+(defun sort (string)
+  (leibniz.names:name :sort string))
+
 (defun signature (sort-graph &rest declarations)
   (make-signature sort-graph
                   (mapcar #'parse-op-declaration declarations)))
+
+(defun term (signature string)
+  (make-term signature (parse-term string)))

@@ -46,19 +46,18 @@
   (declare (type rank a b))
   (let ((sg (sort-graph-of a)))
     (assert (eq sg (sort-graph-of b)))
-    (assert (= (length (arity-of a)) (length (arity-of b))))
-    (assert (= (length (sorts-of a)) (length (sorts-of b))))
-    (let ((arity< (loop for aa on (arity-of a)
-                        for ab on (arity-of b)
-                        unless (is-subsort? sg (car aa) (car ab))
-                          return nil
-                        finally (return t)))
-          (sorts< (loop for sa on (sorts-of a)
-                        for sb on (sorts-of b)
-                        unless (is-subsort? sg (car sa) (car sb))
-                          return nil
-                        finally (return t))))
-      (values (and arity< sorts<) arity< sorts<))))
+    (let ((arity<= (arity<= sg (arity-of a) (arity-of b)))
+          (sorts<= (arity<= sg (sorts-of a) (sorts-of b))))
+      (values (and arity<= sorts<=) arity<= sorts<=))))
+
+(defun arity<= (sg a b)
+  (declare (type sort-graph sg) (type list a b))
+  (assert (= (length a) (length b)))
+  (loop for sa on a
+        for sb on b
+        unless (is-subsort? sg (car sa) (car sb))
+          return nil
+        finally (return t)))
 
 ;;
 ;; The operator class stores sort graph, name, and a partially sorted
@@ -221,6 +220,45 @@
 (define-condition value-kind-mismatch (error)
   ((current-kinds :initarg :current-kinds :type list)
    (kinds-of-added-rank :initarg :kinds-of-added-rank :type list)))
+
+;;
+;; Lookup sorts for terms
+;;
+
+(defun lookup-sorts (signature op-name arg-sorts)
+  (declare (type signature signature) (type op-name op-name))
+  ;; For now: restriction to a single sort for each arg
+  (assert (every #'null (mapcar #'cdr arg-sorts)))
+  (let* ((sg (sort-graph-of signature))
+         (arity (mapcar #'car arg-sorts))
+         (k-arity (mapcar #'(lambda (s) (kind sg s)) arity))
+         (key (cons op-name k-arity))
+         (op (gethash key (ops-of signature))))
+    (unless op
+      (error 'no-matching-op
+             :signature signature
+             :op-name op-name
+             :arity arity))
+    (loop for r in (ranks-of op)
+          when (arity<= sg arity (arity-of r))
+            return (sorts-of r)
+          finally (error 'no-matching-rank
+                         :arity arity
+                         :op op))))
+
+(define-condition no-matching-op (error)
+  ((signature :reader signature-of :initarg :signature :type signature)
+   (op-name :reader op-name-of :initarg :op-name :type op-name)
+   (arity :reader arity-of :initarg :arity :type list)))
+
+(define-condition no-matching-rank (error)
+  ((arity :reader arity-of :initarg :arity :type list)
+   (op :reader op-of :initarg :op :type rank)))
+
+(defgeneric lookup-literal-sorts (signature value)
+  ;; Default for illegal values: no sorts
+  (:method (signature (value t))
+    nil))
 
 ;;
 ;; Views on operators

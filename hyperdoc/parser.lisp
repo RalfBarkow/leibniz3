@@ -220,6 +220,9 @@
 
 (defrule term (or valid-infix-term non-infix-term))
 
+(defun parse-term (text)
+  (parse 'term text))
+
 ;;
 ;; Macro generating parsing functions that store the source
 ;; in the parsed result.
