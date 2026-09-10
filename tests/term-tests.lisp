@@ -28,14 +28,17 @@
                          "A.1 ⊆ A"
                          "A.1.1 ⊆ A.1"
                          "A.2 ⊆ A"
-                         "B")
+                         "B"
+                         "B.1 ⊆ B")
              "an-A : A"
              "an-A.1 : A.1"
              "an-A.1.1 : A.1.1"
              "an-A.2 : A.2"
              "f(A) : A"
              "f(A.1) : A.1"
-             "f(A.2) : A.2"))
+             "f(A.2) : A.2"
+             "a-B : B"
+             "g(B.1) : B.1"))
 
 (test op-terms
   (is (equal? (sorts-of (term *s* "an-A"))
@@ -47,4 +50,10 @@
   (is (equal? (sorts-of (term *s* "f(an-A.2)"))
               (list (sort "A.2"))))
   (is (equal? (sorts-of (term *s* "f(an-A.1.1)"))
-              (list (sort "A.1")))))
+              (list (sort "A.1"))))
+  (signals no-matching-operator
+    (term *s* "f(a-B)"))
+  (signals no-matching-operator
+    (term *s* "g(an-A)"))
+  (signals no-matching-rank
+    (term *s* "g(a-B)")))

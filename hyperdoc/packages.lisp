@@ -151,7 +151,7 @@
            #:sorts-in-same-kind
            #:value-kind-mismatch
            #:lookup-sorts #:lookup-literal-sorts
-           #:no-matching-op #:no-matching-rank
+           #:no-matching-operator #:no-matching-rank
            #:👀operators))
 
 (defpackage #:leibniz.terms

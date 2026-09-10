@@ -173,8 +173,8 @@
          (sg (sort-graph-of signature))
          (rank (make-instance 'rank
                               :sort-graph sg
-                              :arity (args-of op-decl)
-                              :sorts (sorts-of op-decl)))
+                              :arity (validate-sorts sg (args-of op-decl))
+                              :sorts (validate-sorts sg (sorts-of op-decl))))
          (k-rank (lift-to-kinds rank))
          ;; The key that uniquely identifies an operator consists
          ;; of the name and the argument kinds.
@@ -195,6 +195,14 @@
     (add-rank op rank))
   signature)
 
+(defun validate-sorts (sg sorts)
+  (loop for s in sorts
+        unless (has-sort? sg s)
+          do (error 'undeclared-sort
+                    :sort-graph sg
+                    :sort s))
+  sorts)
+
 (defun lift-to-kinds (rank)
   (let ((sg (sort-graph-of rank)))
     (flet ((k (s) (kind sg s)))
@@ -210,12 +218,16 @@
                  :kinds (sorts-of k-rank)))
         k-rank))))
 
+(defun ops (signature)
+  (-> signature ops-of alexandria:hash-table-values))
+
+(define-condition undeclared-sort (error)
+  ((sort-graph :reader sort-graph-of :initarg :sort-graph :type sort-graph)
+   (sort :reader sort-of :initarg :sort :type sort-name)))
+
 (define-condition sorts-in-same-kind (error)
   ((sorts :reader sorts-of :initarg sorts :type list)
    (kinds :reader kinds-of :initarg kinds :type list)))
-
-(defun ops (signature)
-  (-> signature ops-of alexandria:hash-table-values))
 
 (define-condition value-kind-mismatch (error)
   ((current-kinds :initarg :current-kinds :type list)
@@ -235,7 +247,7 @@
          (key (cons op-name k-arity))
          (op (gethash key (ops-of signature))))
     (unless op
-      (error 'no-matching-op
+      (error 'no-matching-operator
              :signature signature
              :op-name op-name
              :arity arity))
@@ -246,7 +258,7 @@
                          :arity arity
                          :op op))))
 
-(define-condition no-matching-op (error)
+(define-condition no-matching-operator (error)
   ((signature :reader signature-of :initarg :signature :type signature)
    (op-name :reader op-name-of :initarg :op-name :type op-name)
    (arity :reader arity-of :initarg :arity :type list)))
