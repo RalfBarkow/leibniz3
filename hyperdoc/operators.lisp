@@ -24,9 +24,13 @@
        (equal? (sorts-of a) (sorts-of b))))
 
 (defmethod print-object ((rank rank) stream)
-  (format stream "~{~a~^, ~} → ~{~a~^, ~}"
-          (arity-of rank)
-          (sorts-of rank)))
+  (if-let (arity (arity-of rank))
+    (format stream "~{~a~^, ~}" arity)
+    (write-string "∅" stream))
+  (write-string " → " stream)
+  (if-let (sorts (sorts-of rank))
+    (format stream "~{~a~^, ~}" sorts)
+    (write-string "∅" stream)))
 
 ;;
 ;; Arities have an order that is derived from the subsort relations
@@ -322,6 +326,11 @@
                        :engine "dot"
                        :title "Graph"
                        :priority 1))
+
+(views:defview 👀ranks (op op)
+  (views:list-view (ranks-of op)
+                   :title "Ranks"
+                   :priority 2))
 
 ;;
 ;; Views on signatures
