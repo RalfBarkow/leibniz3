@@ -93,18 +93,12 @@
                     (#:hd #:hyperdoc))
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
-  (:export #:op-identifier
-           #:var-identifier
-           #:integer-number
-           #:rational-number
-           #:fp-number
-           #:string-literal
-           #:term
-           #:sort-declaration #:parse-sort-declaration
-           #:subsort-declaration #:parse-subsort-declaration
-           #:op-declaration #:parse-op-declaration
-           #:rule-declaration #:parse-rule-declaration
-           #:axiom-declaration #:parse-axiom-declaration
+  (:export #:parse-sort-declaration
+           #:parse-subsort-declaration
+           #:parse-sort-or-subsort-declaration
+           #:parse-op-declaration
+           #:parse-rule-declaration
+           #:parse-axiom-declaration
            #:extract-declarations))
 
 (defpackage #:leibniz.sorts

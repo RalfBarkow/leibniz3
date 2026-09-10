@@ -69,8 +69,8 @@
                         (& (or "." "e" "E"))
                         (? (and "." (* decimal-digit)))
                         (? (and (or "e" "E") raw-integer)))
-  (:destructure (integer-part test fractional-part exponent-part)
-    (declare (ignore test))
+  (:destructure (integer-part _ fractional-part exponent-part)
+    (declare (ignore _))
     (let* ((*read-default-float-format* 'double-float)
            (integer (princ-to-string integer-part))
            (fraction (if fractional-part

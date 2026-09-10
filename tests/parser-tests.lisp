@@ -2,19 +2,11 @@
 ;;
 ;;;; Copyright (c) 2025-2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(defpackage leibniz.parser.tests
-  (:use #:cl
-        #:esrap
-        #:leibniz.infrastructure
-        #:leibniz.names
-        #:leibniz.declarations
-        #:leibniz.parser
-        #:fiveam)
-  (:shadowing-import-from #:fiveam #:!)
-  (:import-from #:arrow-macros
-                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>))
+(in-package :leibniz.parser)
 
-(in-package :leibniz.parser.tests)
+(eval-when (:compile-toplevel)
+  (import '(fiveam:def-suite fiveam:in-suite
+            fiveam:test fiveam:is fiveam:signals)))
 
 (def-suite parser :in leibniz.tests:all-tests)
 
