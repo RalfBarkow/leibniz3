@@ -274,6 +274,10 @@
 
 (def-parser-function subsort-declaration)
 
+(defrule sort-or-subsort-declaration (or subsort-declaration sort-declaration))
+
+(def-parser-function sort-or-subsort-declaration)
+
 ;;
 ;; Op declarations
 ;;

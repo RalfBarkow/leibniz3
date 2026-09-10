@@ -175,6 +175,18 @@
            #:forget-context
            #:*contexts*))
 
+(defpackage #:leibniz.dsl
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.parser
+        #:leibniz.declarations
+        #:leibniz.sorts
+        #:leibniz.operators
+        #:leibniz.terms
+        #:leibniz.contexts)
+  (:shadowing-import-from #:leibniz.sorts #:sort)
+  (:export #:sort-graph))
+
 (defpackage #:leibniz
   (:use #:cl
         #:leibniz.infrastructure)

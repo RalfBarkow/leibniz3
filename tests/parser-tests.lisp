@@ -177,11 +177,15 @@
 (test parse-sort-declarations
   (is (equal? (make-instance 'sort-declaration :name (name :sort "A"))
               (parse 'sort-declaration "A")))
+  (is (equal? (parse 'sort-or-subsort-declaration "A")
+              (parse 'sort-declaration "A")))
   (is (equal? (make-instance 'subsort-declaration
                              :subsort (name :sort "A")
                              :supersort (name :sort "B"))
               (parse 'subsort-declaration "A ⊆ B")))
   (is (equal? (parse 'subsort-declaration "A⊆B")
+              (parse 'subsort-declaration "A ⊆ B")))
+  (is (equal? (parse 'sort-or-subsort-declaration "A ⊆ B")
               (parse 'subsort-declaration "A ⊆ B")))
   (loop for expr in '("Foo" "Bar" "ℤ")
         do (is (equal expr
