@@ -185,7 +185,8 @@
         #:leibniz.terms
         #:leibniz.contexts)
   (:shadowing-import-from #:leibniz.sorts #:sort)
-  (:export #:sort-graph))
+  (:export #:sort-graph
+           #:signature))
 
 (defpackage #:leibniz
   (:use #:cl

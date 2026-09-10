@@ -8,6 +8,7 @@
         #:leibniz.declarations
         #:leibniz.sorts
         #:leibniz.operators
+        #:leibniz.dsl
         #:leibniz.parser
         #:fiveam)
   (:import-from #:leibniz.sorts.tests
@@ -25,10 +26,9 @@
 (in-suite operators)
 
 (defun incomplete-integer-addition-signature ()
-  (-> (integer-addition-sort-graph)
-    make-signature
-    (add-op (parse-op-declaration "ℤ + ℤ : ℤ"))
-    (add-op (parse-op-declaration "ℕ + ℕ : ℕ"))))
+  (signature (integer-addition-sort-graph)
+             "ℤ + ℤ : ℤ"
+             "ℕ + ℕ : ℕ"))
 
 (defun integer-addition-signature ()
   (-> (incomplete-integer-addition-signature)

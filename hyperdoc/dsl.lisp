@@ -13,3 +13,7 @@
           else
             do (push decl subsort-declarations))
     (make-sort-graph sort-declarations subsort-declarations)))
+
+(defun signature (sort-graph &rest declarations)
+  (make-signature sort-graph
+                  (mapcar #'parse-op-declaration declarations)))
