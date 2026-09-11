@@ -209,7 +209,8 @@
   (:export #:sort-graph
            #:sort
            #:signature
-           #:term))
+           #:term
+           #:literal))
 
 (defpackage #:leibniz
   (:use #:cl

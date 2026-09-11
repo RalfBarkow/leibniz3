@@ -34,6 +34,7 @@
                              (:file "hyperdoc")
                              (:file "sorts")
                              (:file "operators")
+                             (:file "builtins")
                              (:file "terms")
                              (:file "contexts")
                              (:file "dsl")

@@ -9,6 +9,7 @@
         #:leibniz.sorts
         #:leibniz.operators
         #:leibniz.terms
+        #:leibniz.dsl
         #:leibniz.parser
         #:fiveam)
   (:shadowing-import-from #:fiveam #:!)
@@ -30,6 +31,7 @@
                          "A.2 ⊆ A"
                          "B"
                          "B.1 ⊆ B")
+             '()
              "an-A : A"
              "an-A.1 : A.1"
              "an-A.1.1 : A.1.1"
@@ -57,3 +59,27 @@
     (term *s* "g(an-A)"))
   (signals no-matching-rank
     (term *s* "g(a-B)")))
+
+(defvar *i* (signature
+             (sort-graph "ℕ ⊆ ℤ"
+                         "zero ⊆ ℕ"
+                         "ℕ.nz ⊆ ℕ"
+                         "one ⊆ ℕ.nz"
+                         "ℤ.nz ⊆ ℤ"
+                         "ℕ.nz ⊆ ℤ.nz")
+             '("integers")
+             "ℤ + ℤ : ℤ"
+             "ℕ + ℕ : ℕ"
+             "ℕ + ℕ.nz : ℕ.nz"
+             "ℕ.nz + ℕ.nz : ℕ.nz"
+             "ℕ.nz + ℕ : ℕ.nz"))
+
+(test integers
+  (is (equal? (sorts-of (literal *i* 0))
+              (list (sort "zero"))))
+  (is (equal? (sorts-of (literal *i* 1))
+              (list (sort "one"))))
+  (is (equal? (sorts-of (literal *i* 42))
+              (list (sort "ℕ.nz"))))
+  (is (equal? (sorts-of (literal *i* -42))
+              (list (sort "ℤ.nz")))))

@@ -17,9 +17,16 @@
 (defun sort (string)
   (leibniz.names:name :sort string))
 
-(defun signature (sort-graph &rest declarations)
+(defun signature (sort-graph builtins &rest declarations)
   (make-signature sort-graph
-                  (mapcar #'parse-op-declaration declarations)))
+                  (mapcar #'parse-op-declaration declarations)
+                  (mapcar #'(lambda (n)
+                              (make-instance 'builtin-declaration :name n))
+                          builtins)))
 
 (defun term (signature string)
   (make-term signature (parse-term string)))
+
+(defun literal (signature value)
+  (make-term signature
+             (make-instance 'literal-term% :value value)))

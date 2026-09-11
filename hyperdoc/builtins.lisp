@@ -1,0 +1,46 @@
+;;;; Builtin terms
+;;
+;;;; Copyright (c) 2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
+
+(in-package #:leibniz.operators)
+
+;;
+;; Given a Lisp value for use in a literal term,
+;; find its sorts and raise an error if this value
+;; is not admitted by the signature.
+;;
+
+(defun lookup-literal-sorts (signature value)
+  (check-if-allowed value (builtins-of signature))
+  (literal-sorts value))
+
+(defgeneric check-if-allowed (value builtins)
+  (:method ((value t) builtins)
+    (error 'unknown-builtin :value value)))
+
+(defgeneric literal-sorts (value))
+
+(defun undeclared-builtin-error (name)
+  (error 'undeclared-builtin :name name))
+
+(define-condition undeclared-builtin (error)
+  ((name :reader name-of :initarg :name :type string)))
+
+(define-condition unknown-builtin (error)
+  ((value :reader value-of :initarg value)))
+
+;;
+;; Integers
+;;
+
+(defmethod check-if-allowed ((value integer) builtins)
+  (declare (ignore value))
+  (unless (member "integers" builtins :test #'equal)
+    (undeclared-builtin-error "integers")))
+
+(defmethod literal-sorts ((value integer))
+  (cond
+    ((zerop value) (list (name :sort "zero")))
+    ((= 1 value) (list (name :sort "one")))
+    ((> value 0) (list (name :sort "ℕ.nz")))
+    (t (list (name :sort "ℤ.nz")))))

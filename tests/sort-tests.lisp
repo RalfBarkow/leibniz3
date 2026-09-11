@@ -104,9 +104,9 @@
                                     (push sort sorts)))
         (in-topological-order? sg sorts))))
 
-;; Real-life example: integer addition
+;; Real-life example: integers
 
-(defun integer-addition-sort-graph ()
+(defun integer-sort-graph ()
   (sort-graph "ℕ ⊆ ℤ"
               "zero ⊆ ℕ"
               "ℕ.nz ⊆ ℕ"
@@ -115,12 +115,12 @@
               "ℕ.nz ⊆ ℤ.nz"
               "𝔹"))
 
-(test integer-addition-sort-graph
-  (is (= (-> (integer-addition-sort-graph) sorts length)
+(test integer-sort-graph
+  (is (= (-> (integer-sort-graph) sorts length)
          7))
-  (is (= (-> (integer-addition-sort-graph) kinds length)
+  (is (= (-> (integer-sort-graph) kinds length)
          2))
-  (is (set-equal (-> (integer-addition-sort-graph) topsorts)
+  (is (set-equal (-> (integer-sort-graph) topsorts)
                  (list (sort "𝔹") (sort "ℤ"))))
-  (is (set-equal (-> (integer-addition-sort-graph) (direct-subsorts (sort "ℕ")))
+  (is (set-equal (-> (integer-sort-graph) (direct-subsorts (sort "ℕ")))
                  (list (sort "zero") (sort "ℕ.nz")))))

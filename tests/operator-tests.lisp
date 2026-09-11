@@ -12,7 +12,7 @@
         #:leibniz.parser
         #:fiveam)
   (:import-from #:leibniz.sorts.tests
-                #:integer-addition-sort-graph)
+                #:integer-sort-graph)
   (:shadowing-import-from #:fiveam #:!)
   (:shadowing-import-from #:leibniz.sorts #:sort)
   (:import-from #:arrow-macros
@@ -26,7 +26,8 @@
 (in-suite operators)
 
 (defun incomplete-integer-addition-signature ()
-  (signature (integer-addition-sort-graph)
+  (signature (integer-sort-graph)
+             '("integers")
              "ℤ + ℤ : ℤ"
              "ℕ + ℕ : ℕ"))
 

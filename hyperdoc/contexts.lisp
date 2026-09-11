@@ -67,7 +67,9 @@
     (setf (sort-graph-of context)
           (make-sort-graph (sorts-of cdecls) (subsorts-of cdecls)))
     (setf (signature-of context)
-          (make-signature (sort-graph-of context) (ops-of cdecls)))
+          (make-signature (sort-graph-of context)
+                          (ops-of cdecls)
+                          (builtins-of cdecls)))
     context))
 
 (defun update-dependency-graph (context)

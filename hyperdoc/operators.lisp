@@ -157,12 +157,14 @@
 
 (defclass signature ()
   ((sort-graph :reader sort-graph-of :initarg :sort-graph :type sort-graph)
+   (builtins :accessor builtins-of :initarg :builtins :type list)
    (ops :reader ops-of :type hash-table :initform (make-hash-table :test #'equal))))
 
-(defun make-signature (sg &optional op-declarations)
+(defun make-signature (sg &optional op-declarations builtin-declarations)
   (declare (type sort-graph sg) (type list op-declarations))
   (let ((signature (make-instance 'signature
-                                  :sort-graph sg)))
+                                  :sort-graph sg
+                                  :builtins (mapcar #'name-of builtin-declarations))))
     (loop for op-decl in op-declarations
           do (add-op signature op-decl))
     signature))
@@ -266,11 +268,6 @@
 (define-condition no-matching-rank (error)
   ((arity :reader arity-of :initarg :arity :type list)
    (op :reader op-of :initarg :op :type rank)))
-
-(defgeneric lookup-literal-sorts (signature value)
-  ;; Default for illegal values: no sorts
-  (:method (signature (value t))
-    nil))
 
 ;;
 ;; Views on operators
