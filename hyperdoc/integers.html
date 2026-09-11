@@ -57,3 +57,190 @@
   <leibniz-rule class="tab">
     x_:ℤ + y_:ℤ ⇒ Pharo:"x ensureNumber. y ensureNumber. x + y"
   </leibniz-rule> <br> 
+</p>
+
+<h5>Subtraction</h5>
+
+<p>The different between two integers is an integer: <br>
+  <leibniz-operator class="tab">ℤ - ℤ : ℤ</leibniz-operator>
+</p>
+
+<p>An important special case is: <br>
+  <leibniz-operator class="tab">ℕ.nz - one : ℕ</leibniz-operator> <br>
+</p>
+
+<p>The negative of an integer is an integer: <br>
+  <leibniz-operator class="tab">-(ℤ) : ℤ</leibniz-operator> <br>
+</p>
+
+<h6>Rules</h6>
+
+<p>Eliminate zeros: <br>
+  <leibniz-rule class="tab">
+    x_:ℤ - zero_:zero ⇒ x_
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    zero_:zero - x_:ℤ ⇒ -(x_)
+  </leibniz-rule>
+</p>
+
+<p>Evaluation for number terms: <br>
+  <leibniz-rule class="tab">
+    x_:ℤ - y_:ℤ ⇒ Pharo:"x ensureNumber. y ensureNumber. x - y"
+  </leibniz-rule> <br> 
+</p>
+
+<h5>Multiplication</h5>
+
+<p>The product of two integers is an integer: <br>
+  <leibniz-operator class="tab">ℤ × ℤ : ℤ</leibniz-operator>
+</p>
+
+<p>Important special cases for subsorts: <br>
+  <leibniz-operator class="tab">ℕ × ℕ : ℕ</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℕ.nz × ℕ.nz : ℕ.nz</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℤ.nz × ℤ.nz : ℤ.nz</leibniz-operator> <br>
+</p>
+
+<p>Multiplication is commutative: <br>
+  <leibniz-axiom class="tab">
+    x_:ℤ, y_:ℤ, x_ × y_ = y_ × x_
+  </leibniz-axiom> <br>
+  and associative: <br>
+  <leibniz-axiom class="tab">
+    x_:ℤ, y_:ℤ, z_:ℤ, (x_ × y_) × z_ = x_ × (y_ × z_)
+  </leibniz-axiom>
+</p>
+
+<p>Addition is distributive over multiplication: <br>
+  <leibniz-axiom class="tab">
+    x_:ℤ, y_:ℤ, z_:ℤ, x_ × (y_ + z_) = (x_ × y_) + (x_ × z_)
+  </leibniz-axiom>
+</p>
+
+<h6>Rules</h6>
+
+<p>Eliminate zeros: <br>
+  <leibniz-rule class="tab">
+    x_:ℤ × zero_:zero ⇒ 0
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    zero_:zero × x_:ℤ ⇒ 0
+  </leibniz-rule>
+</p>
+
+<p>Eliminate ones: <br>
+  <leibniz-rule class="tab">
+    x_:ℤ × one_:one ⇒ x_
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    one_:one × x_:ℤ ⇒ x_
+  </leibniz-rule>
+</p>
+
+<p>Evaluation for number terms: <br>
+  <leibniz-rule class="tab">
+    x_:ℤ + y_:ℤ ⇒ Pharo:"x ensureNumber. y ensureNumber. x * y"
+  </leibniz-rule> <br> 
+</p>
+
+<h5>Division</h5>
+
+<p>Integer division yields a quotient: <br>
+  <leibniz-operator class="tab">ℤ div ℤ.nz : ℤ</leibniz-operator> <br>
+  and a remainder:
+  <leibniz-operator class="tab">ℤ rem ℤ.nz : ℤ</leibniz-operator>
+</p>
+
+<p>Special cases for the natural numbers: <br>
+  <leibniz-operator class="tab">ℕ div ℕ.nz : ℕ</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℕ rem ℕ.nz : ℕ</leibniz-operator>
+</p>
+
+<h6>Rules</h6>
+
+<p>Eliminate zeros: <br>
+  <leibniz-rule class="tab">
+    zero_:zero div x_:ℤ ⇒ 0
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    zero_:zero rem x_:ℤ ⇒ 0
+  </leibniz-rule>
+</p>
+
+<p>Eliminate ones: <br>
+  <leibniz-rule class="tab">
+    x_:ℤ div one_:one ⇒ x_
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    x_:ℤ rem one_:one ⇒ 0
+  </leibniz-rule>
+</p>
+
+<p>Evaluation for number terms: <br>
+  <leibniz-rule class="tab">
+    x_:ℤ div y_:ℤ.nz ⇒ Pharo:"x ensureNumber. y ensureNumber. x div: y"
+  </leibniz-rule> <br> 
+  <leibniz-rule class="tab">
+    x_:ℤ rem y_:ℤ.nz ⇒ Pharo:"x ensureNumber. y ensureNumber. x rem: y"
+  </leibniz-rule>
+</p>
+
+<h5>Exponentiation</h5>
+
+<p>Exponentiation is defined for all integers with positive integer powers: <br>
+  <leibniz-operator class="tab">ℤ^(ℕ.nz) : ℤ</leibniz-operator>
+</p>
+
+<p>Special cases for subsorts: <br>
+  <leibniz-operator class="tab">ℕ^(ℕ.nz) : ℕ</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℕ.nz^(ℕ.nz) : ℕ.nz</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℤ.nz^(ℕ.nz) : ℤ.nz</leibniz-operator>
+</p>
+
+<h6>Rules</h6>
+
+<p>Eliminate zeros: <br>
+  <leibniz-rule class="tab">
+    x_:ℤ^(zero_:zero) ⇒ 1
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    zero_:zero^(x_:ℕ.nz) ⇒ 0
+  </leibniz-rule>
+</p>
+
+<p>Eliminate ones: <br>
+  <leibniz-rule class="tab">
+    x_:ℤ.nz^(one_:one) ⇒ x_
+  </leibniz-rule>
+</p>
+
+<p>Evaluation for number terms: <br>
+  <leibniz-rule class="tab">
+    x_:ℤ^(y_:ℕ.nz) ⇒ Pharo:"x ensureNumber. y ensureNumber. x raisedTo: y"
+  </leibniz-rule>
+</p>
+
+<h4>Comparison</h4>
+
+<p>
+  <leibniz-operator class="tab">ℤ < ℤ : 𝔹</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℤ > ℤ : 𝔹</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℤ ≤ ℤ : 𝔹</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℤ ≥ ℤ : 𝔹</leibniz-operator>
+</p>
+
+<p>Evaluation rules for number terms:
+  <leibniz-rule class="tab">
+    x:ℤ < y:ℤ ⇒ Pharo:"x ensureNumber. y ensureNumber. x < y"
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    x:ℤ > y:ℤ ⇒ Pharo:"x ensureNumber. y ensureNumber. x > y"
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    x:ℤ ≤ y:ℤ ⇒ Pharo:"x ensureNumber. y ensureNumber. x <= y"
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    x:ℤ ≥ y:ℤ ⇒ Pharo:"x ensureNumber. y ensureNumber. x >= y"
+  </leibniz-rule>
+</p>
