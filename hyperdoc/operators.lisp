@@ -270,6 +270,19 @@
    (op :reader op-of :initarg :op :type rank)))
 
 ;;
+;; HTML representations for operators
+;;
+
+(defmethod views:html-representation ((op op) &optional id)
+  (views:html
+    (:span :id id
+           (loop for item in (syntax-items (name-of op) (-> op k-rank-of arity-of))
+                 do (views:html-representation item))
+           " : "
+           (loop for item in (insert-commas (-> op k-rank-of sorts-of))
+                 do (views:html-representation item)))))
+
+;;
 ;; Views on operators
 ;;
 

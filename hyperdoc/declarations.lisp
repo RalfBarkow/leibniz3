@@ -280,13 +280,16 @@
     (views:esc (identifier-of name))))
 
 (defmethod views:html-representation ((term op-term%) &optional id)
+  (if id
+      (views:html
+        (:span :id id
+               (raw-term-as-html term)))
+      (raw-term-as-html term)))
+
+(defun raw-term-as-html (term)
   (loop for item in (syntax-items (op-name-of term) (args-of term))
-        do (if id
-               (views:html
-                 (:span :id id
-                        (views:html-representation item)))
-               (views:html
-                 (views:html-representation item)))))
+        do (views:html
+             (views:html-representation item))))
 
 (defmethod views:html-representation ((term var-term%) &optional id)
   (let ((name (-> term var-name-of identifier-of)))

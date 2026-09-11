@@ -25,8 +25,11 @@
   (:use #:cl
         #:leibniz.infrastructure
         #:leibniz.names)
+  (:local-nicknames (#:views #:html-inspector-views))
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:alexandria
+                #:if-let #:when-let #:compose)
   (:export #:print-leibniz-syntax
            #:insert-commas
            #:syntax-items

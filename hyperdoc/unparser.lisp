@@ -44,7 +44,8 @@ on which print-leibniz-syntax is defined."))
 ;;
 
 (defclass syntax-item ()
-  ((string :initarg :string)))
+  ((string :initarg :string :type string)
+   (html :initarg :html :initform nil :type (or null string))))
 
 (defmethod print-leibniz-syntax ((item syntax-item) stream)
   (write-string (slot-value item 'string) stream))
@@ -52,16 +53,30 @@ on which print-leibniz-syntax is defined."))
 (defmethod print-object ((item syntax-item) stream)
   (write-string (slot-value item 'string) stream))
 
+(defmethod views:html-representation ((item syntax-item) &optional id)
+  (declare (ignore id))
+  (if-let (html (slot-value item 'html))
+    (views:html (views:str html))
+    (views:html (views:esc (slot-value item 'string)))))
+
 (defvar *comma* (make-instance 'syntax-item :string ", "))
 (defvar *space* (make-instance 'syntax-item :string " "))
 (defvar *left-parenthesis* (make-instance 'syntax-item :string "("))
 (defvar *right-parenthesis* (make-instance 'syntax-item :string ")"))
 (defvar *left-bracket* (make-instance 'syntax-item :string "["))
 (defvar *right-bracket* (make-instance 'syntax-item :string "]"))
-(defvar *subscript* (make-instance 'syntax-item :string "\\("))
-(defvar *un-subscript* (make-instance 'syntax-item :string ")"))
-(defvar *superscript* (make-instance 'syntax-item :string "^("))
-(defvar *un-superscript* (make-instance 'syntax-item :string ")"))
+(defvar *subscript* (make-instance 'syntax-item
+                                   :string "\\("
+                                   :html "<sub>"))
+(defvar *un-subscript* (make-instance 'syntax-item
+                                      :string ")"
+                                      :html "</sub>"))
+(defvar *superscript* (make-instance 'syntax-item
+                                     :string "^("
+                                     :html "<sup>"))
+(defvar *un-superscript* (make-instance 'syntax-item
+                                        :string ")"
+                                        :html "</sup>"))
 
 (defun insert-commas (items)
   (loop for rest on items
