@@ -89,3 +89,34 @@
   (make-instance 'literal-term
                  :value (value-of term%)
                  :sorts (lookup-literal-sorts signature (value-of term%))))
+
+;;
+;; HTML representations for terms
+;;
+
+(defmethod views:html-representation ((term op-term) &optional id)
+  (if id
+      (views:html
+        (:span :id id
+               (raw-term-as-html term)))
+      (raw-term-as-html term)))
+
+(defun raw-term-as-html (term)
+  (loop for item in (syntax-items (op-name-of term) (args-of term))
+        do (views:html
+             (views:html-representation item))))
+
+(defmethod views:html-representation ((term var-term) &optional id)
+  (let ((name (-> term var-name-of identifier-of)))
+    (views:html
+      (:span :class "var" :id id (views:esc name))))
+  (when-let (sort (some-> term sort-of identifier-of))
+    (views:html
+      (views:esc ":")
+      (:span :class "sort" (views:esc sort)))))
+
+(defmethod views:html-representation ((term literal-term) &optional id)
+  (let ((value-str (-> term value-of princ-to-string)))
+    (views:html
+      (:span :class "literal" :id id (views:esc value-str)))))
+
