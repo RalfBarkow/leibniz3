@@ -54,8 +54,8 @@
 (defun make-context (hyperbook-id page-id)
   (let* ((page (hb:find-page hyperbook-id page-id))
          (cdecls (-> page
-                     leibniz:declarations-of
-                     clone-instance))
+                   leibniz:declarations-of
+                   clone-instance))
          (context (make-instance 'context
                                  :hyperbook-id hyperbook-id
                                  :page-id page-id
@@ -65,11 +65,15 @@
     (normalize-declarations cdecls)
     (process-imports cdecls)
     (setf (sort-graph-of context)
-          (make-sort-graph (sorts-of cdecls) (subsorts-of cdecls)))
+          (handler-case
+              (make-sort-graph (sorts-of cdecls) (subsorts-of cdecls))
+            (error (c) c)))
     (setf (signature-of context)
-          (make-signature (sort-graph-of context)
-                          (ops-of cdecls)
-                          (builtins-of cdecls)))
+          (handler-case
+              (make-signature (sort-graph-of context)
+                              (ops-of cdecls)
+                              (builtins-of cdecls))
+            (error (c) c)))
     context))
 
 (defun update-dependency-graph (context)
