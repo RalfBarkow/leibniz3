@@ -162,7 +162,7 @@
     (declare (ignore ws))
     (if sort-spec
         (make-instance 'var-term% :var-name (name :var var-id)
-                       :sort (name :noarg (fourth sort-spec)))
+                       :sort (name :sort (fourth sort-spec)))
         (make-instance 'var-term% :var-name (name :var var-id)))))
 
 (defrule simple-term (or literal-term
