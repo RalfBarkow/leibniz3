@@ -106,7 +106,7 @@
   (equal? (value-of a) (value-of b)))
 
 (defclass rule-declaration (leibniz-declaration)
-  ((label :reader label-of :initarg :label)
+  ((label :reader label-of :initarg :label :type list)
    (vars :reader vars-of :initarg :vars :initform nil :type list)
    (pattern :reader pattern-of :initarg :pattern :type term%)
    (condition :reader condition-of :initarg :condition :type (or null term%))

@@ -174,13 +174,32 @@
   (:export #:term
            #:make-term))
 
+(defpackage #:leibniz.rules
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.names
+        #:leibniz.unparser
+        #:leibniz.declarations
+        #:leibniz.sorts
+        #:leibniz.operators
+        #:leibniz.terms)
+  (:shadowing-import-from #:leibniz.sorts #:sort)
+  (:local-nicknames (#:views #:html-inspector-views))
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:alexandria
+                #:if-let #:when-let #:compose)
+  (:export #:rule
+           #:make-rule))
+
 (defpackage #:leibniz.contexts
   (:use #:cl
         #:leibniz.infrastructure
         #:leibniz.names
         #:leibniz.declarations
         #:leibniz.sorts
-        #:leibniz.operators)
+        #:leibniz.operators
+        #:leibniz.rules)
   (:shadowing-import-from #:leibniz.sorts
                           #:sort)
   (:local-nicknames (#:hb #:hyperbook)

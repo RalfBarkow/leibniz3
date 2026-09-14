@@ -36,6 +36,7 @@
                              (:file "operators")
                              (:file "builtins")
                              (:file "terms")
+                             (:file "rules")
                              (:file "contexts")
                              (:file "dsl")
                              (:file "html-pages"))))

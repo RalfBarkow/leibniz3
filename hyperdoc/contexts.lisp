@@ -16,7 +16,8 @@
    (dependencies :accessor dependencies-of :type list :initform nil)
    (dependees :accessor dependees-of :type list :initform nil)
    (sort-graph :accessor sort-graph-of :type sort-graph)
-   (signature :accessor signature-of :type signature)))
+   (signature :accessor signature-of :type signature)
+   (rules :accessor rules-of :type (array rule 1))))
 
 (defmethod print-object ((context context) stream)
   (format stream "#<context ~s from ~s>"
@@ -54,8 +55,8 @@
 (defun make-context (hyperbook-id page-id)
   (let* ((page (hb:find-page hyperbook-id page-id))
          (cdecls (-> page
-                   leibniz:declarations-of
-                   clone-instance))
+                     leibniz:declarations-of
+                     clone-instance))
          (context (make-instance 'context
                                  :hyperbook-id hyperbook-id
                                  :page-id page-id
@@ -74,6 +75,16 @@
                               (ops-of cdecls)
                               (builtins-of cdecls))
             (error (c) c)))
+    (let ((rules (make-array (length (rules-of cdecls))
+                             :element-type '(or rule condition)
+                             :initial-element (make-condition 'unbound-variable))))
+      (loop for rule-decl in (rules-of cdecls)
+            for i from 0
+            for rule = (handler-case
+                           (make-rule (signature-of context) rule-decl)
+                         (error (c) c))
+            do (setf (aref rules i) rule))
+      (setf (rules-of context) rules))
     context))
 
 (defun update-dependency-graph (context)
