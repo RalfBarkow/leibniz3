@@ -63,4 +63,4 @@
       (add-op (parse-op-declaration "ℕ.nz + ℕ : 𝔹"))))
   (signals sorts-in-same-kind
     (-> (incomplete-integer-addition-signature)
-      (add-op (parse-op-declaration "ℕ * ℕ : ℕ.nz, ℕ")))))
+      (add-op (parse-op-declaration "ℕ * ℕ : ℕ.nz : ℕ")))))

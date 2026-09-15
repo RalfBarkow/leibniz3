@@ -31,7 +31,6 @@
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
   (:export #:print-leibniz-syntax
-           #:insert-commas
            #:syntax-items
            #:*comma*
            #:*space*

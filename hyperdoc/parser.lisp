@@ -153,8 +153,8 @@
   (:lambda (string)
     (make-instance 'op-term% :op-name (name :noarg string))))
 
-(defrule sort-specification (and (? whitespace) ":" (? whitespace)
-                                 op-identifier))
+(defrule sort-specification (and (? whitespace)
+                                 ":" (? whitespace) op-identifier))
 
 (defrule var-term (and (? whitespace) var-identifier
                        (? sort-specification))
@@ -331,14 +331,13 @@
                           noarg-op))
 
 (defrule op-declaration (and op-with-args
-                             (? whitespace) ":" (? whitespace)
-                             sort-names)
-  (:destructure (op-args ws1 colon ws2 sorts)
-    (declare (ignore ws1 ws2 colon))
+                             (+ (and (? whitespace) ":" (? whitespace)
+                                     sort-name)))
+  (:destructure (op-args sorts)
     (make-instance 'op-declaration
                    :name (first op-args)
                    :args (rest op-args)
-                   :sorts sorts)))
+                   :sorts (mapcar #'fourth sorts))))
 
 (def-parser-function op-declaration)
 
@@ -367,7 +366,7 @@
     (declare (ignore ws1 ws2 ws3 comma))
     (make-instance 'var-term%
                    :var-name (name :var var-id)
-                   :sort (name :noarg (fourth sort-spec)))))
+                   :sort (name :sort (fourth sort-spec)))))
 
 (defrule rule-declaration (and (? rule-label)
                                (? (*  var-declaration))

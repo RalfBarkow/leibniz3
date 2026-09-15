@@ -207,9 +207,9 @@
 (defmethod print-leibniz-syntax ((decl op-declaration) stream)
   (loop for item in (syntax-items (name-of decl) (args-of decl))
         do (print-leibniz-syntax item stream))
-  (write-string " : " stream)
-  (loop for item in (insert-commas (sorts-of decl))
-        do (print-leibniz-syntax item stream)))
+  (loop for item in (sorts-of decl)
+        do (write-string " : " stream)
+           (print-leibniz-syntax item stream)))
 
 (defmethod print-leibniz-syntax ((decl rule-declaration) stream)
   (when-let (label (label-of decl))
@@ -344,11 +344,9 @@
            (loop for item in (syntax-items (name-of decl)
                                            (wrap-sorts (args-of decl)))
                  do (views:html-representation item))
-           (views:esc " : ")
-           (loop for item in (-> decl sorts-of
-                               wrap-sorts
-                               insert-commas)
-                 do (views:html-representation item)))))
+           (loop for item in (-> decl sorts-of wrap-sorts)
+                 do (views:esc " : ")
+                    (views:html-representation item)))))
 
 (defmethod views:html-representation ((decl rule-declaration) &optional id)
   (views:html

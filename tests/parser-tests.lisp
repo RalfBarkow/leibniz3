@@ -201,37 +201,41 @@
                                          (name :sort "B"))
                              :sorts (list (name :sort "X")
                                           (name :sort "Y")))
-              (parse 'op-declaration "op(A, B) : X, Y")))
+              (parse 'op-declaration "op(A, B) : X : Y")))
   (is (equal? (make-instance 'op-declaration
                              :name (name :infix "+")
                              :args (list (name :sort "A")
                                          (name :sort "B"))
                              :sorts (list (name :sort "X")
                                           (name :sort "Y")))
-              (parse 'op-declaration "A + B : X, Y")))
+              (parse 'op-declaration "A + B : X : Y")))
   (is (equal? (make-instance 'op-declaration
                              :name (name :bracket)
                              :args (list (name :sort "A")
                                          (name :sort "B"))
                              :sorts (list (name :sort "X")
                                           (name :sort "Y")))
-              (parse 'op-declaration "A[B] : X, Y")))
+              (parse 'op-declaration "A[B] : X : Y")))
   (is (equal? (make-instance 'op-declaration
                              :name (name :subscript)
                              :args (list (name :sort "A")
                                          (name :sort "B"))
                              :sorts (list (name :sort "X")
                                           (name :sort "Y")))
-              (parse 'op-declaration "A\\(B) : X, Y")))
+              (parse 'op-declaration "A\\(B) : X : Y")))
   (is (equal? (make-instance 'op-declaration
                              :name (name :superscript)
                              :args (list (name :sort "A")
                                          (name :sort "B"))
                              :sorts (list (name :sort "X")
                                           (name :sort "Y")))
-              (parse 'op-declaration "A^(B) : X, Y")))
-  (loop for expr in '("A : X" "op(A, B) : X, Y" "A + B : X"
-                      "A\\(B) : X, Y" "A^(B) : X, Y" "A[B] : X, Y")
+              (parse 'op-declaration "A^(B) : X : Y")))
+  (loop for expr in '("A : X"
+                      "op(A, B) : X : Y"
+                      "A + B : X"
+                      "A\\(B) : X : Y"
+                      "A^(B) : X : Y"
+                      "A[B] : X : Y")
         do (is (equal expr
                       (->> expr (parse 'op-declaration) princ-to-string)))))
 

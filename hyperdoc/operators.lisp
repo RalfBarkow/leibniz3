@@ -77,9 +77,9 @@
 (defmethod print-leibniz-syntax ((op op) stream)
   (loop for item in (syntax-items (name-of op) (-> op k-rank-of arity-of))
         do (print-leibniz-syntax item stream))
-  (write-string " : " stream)
-  (loop for item in (insert-commas (-> op k-rank-of sorts-of))
-        do (print-leibniz-syntax item stream)))
+  (loop for item in (-> op k-rank-of sorts-of)
+        do (write-string " : " stream)
+           (print-leibniz-syntax item stream)))
 
 (defmethod op-name ((kind kind))
   (declare (ignore kind))
@@ -278,9 +278,9 @@
     (:span :id id
            (loop for item in (syntax-items (name-of op) (-> op k-rank-of arity-of))
                  do (views:html-representation item))
-           " : "
-           (loop for item in (insert-commas (-> op k-rank-of sorts-of))
-                 do (views:html-representation item)))))
+           (loop for item in (-> op k-rank-of sorts-of)
+                 do (views:esc " : ")
+                    (views:html-representation item)))))
 
 ;;
 ;; Views on operators
