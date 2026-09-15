@@ -65,12 +65,13 @@
 
 ;; Make terms from declarations and signatures
 
-(defgeneric make-term (signature term%))
+(defgeneric make-term (signature term% &optional vars))
 
-(defmethod make-term (signature (term% op-term%))
+(defmethod make-term (signature (term% op-term%)
+                      &optional (vars (make-hash-table :test #'eq)))
   (let* ((op-name (op-name-of term%))
          (args (mapcar #'(lambda (arg%)
-                           (make-term signature arg%))
+                           (make-term signature arg% vars))
                        (args-of term%)))
          (sorts (lookup-sorts signature op-name (mapcar #'sorts-of args))))
     (make-instance 'op-term
@@ -78,17 +79,41 @@
                    :args args
                    :sorts sorts)))
 
-(defmethod make-term (signature (term% var-term%))
-  (when-let (sort (sort-of term%))
-    (assert (has-sort? (sort-graph-of signature) sort))
-    (make-instance 'var-term
-                   :var-name (var-name-of term%)
-                   :sorts (list sort))))
+(defmethod make-term (signature (term% var-term%)
+                      &optional (vars (make-hash-table :test #'eq)))
+  (let* ((name (var-name-of term%))
+         (sorts-from-var (and (sort-of term%) (list (sort-of term%))))
+         (sorts-from-environment (gethash name vars)))
+    (when (and sorts-from-var
+               sorts-from-environment
+               (not (equal? sorts-from-var
+                            sorts-from-environment)))
+      (error 'inconsistent-sorts
+             :var term%
+             :environment vars))
+    (let ((sorts (or sorts-from-var
+                     sorts-from-environment)))
+      (loop for sort in sorts
+            unless (has-sort? (sort-graph-of signature) sort)
+              do (error 'unknown-sort :sort sort))
+      (setf (gethash name vars) sorts)
+      (make-instance 'var-term
+                     :var-name name
+                     :sorts sorts))))
 
-(defmethod make-term (signature (term% literal-term%))
+(defmethod make-term (signature (term% literal-term%)
+                      &optional vars)
+  (declare (ignore vars))
   (make-instance 'literal-term
                  :value (value-of term%)
                  :sorts (lookup-literal-sorts signature (value-of term%))))
+
+(define-condition unknown-sort (error)
+  ((sort :reader sort-of :initarg :sort :type sort)))
+
+(define-condition inconsistent-sorts (error)
+  ((var :reader var-of :initarg :var :type var-term%)
+   (environment :reader environment-of :initarg :environment :type hash-table)))
 
 ;;
 ;; HTML representations for terms
@@ -110,10 +135,10 @@
   (let ((name (-> term var-name-of identifier-of)))
     (views:html
       (:span :class "var" :id id (views:esc name))))
-  (when-let (sort (some-> term sort-of identifier-of))
+  (when-let (sorts (some-> term sorts-of))
     (views:html
       (views:esc ":")
-      (:span :class "sort" (views:esc sort)))))
+      (:span :class "sort" (views:fmt "~a" sorts)))))
 
 (defmethod views:html-representation ((term literal-term) &optional id)
   (let ((value-str (-> term value-of princ-to-string)))
