@@ -153,17 +153,17 @@
   (:lambda (string)
     (make-instance 'op-term% :op-name (name :noarg string))))
 
-(defrule sort-specification (and (? whitespace)
-                                 ":" (? whitespace) op-identifier))
+(defrule sort-specification (+ (and (? whitespace) ":" (? whitespace)
+                                    op-identifier)))
 
 (defrule var-term (and (? whitespace) var-identifier
                        (? sort-specification))
-  (:destructure (ws var-id sort-spec)
-    (declare (ignore ws))
-    (if sort-spec
-        (make-instance 'var-term% :var-name (name :var var-id)
-                       :sort (name :sort (fourth sort-spec)))
-        (make-instance 'var-term% :var-name (name :var var-id)))))
+  (:destructure (ws var-id sort-specs)
+  (declare (ignore ws))
+  (make-instance 'var-term% :var-name (name :var var-id)
+                            :sorts (mapcar #'(lambda (sp)
+                                               (name :sort (fourth sp)))
+                                           sort-specs))))
 
 (defrule simple-term (or literal-term
                          parenthesized-term
@@ -362,11 +362,13 @@
                               var-identifier
                               sort-specification
                               (? whitespace) "," (? whitespace))
-  (:destructure (ws1 var-id sort-spec ws2 comma ws3)
-    (declare (ignore ws1 ws2 ws3 comma))
-    (make-instance 'var-term%
-                   :var-name (name :var var-id)
-                   :sort (name :sort (fourth sort-spec)))))
+  (:destructure (ws1 var-id sort-specs ws2 comma ws3)
+  (declare (ignore ws1 ws2 ws3 comma))
+  (make-instance 'var-term%
+                 :var-name (name :var var-id)
+                 :sorts (mapcar #'(lambda (sp)
+                                    (name :sort (fourth sp)))
+                                sort-specs))))
 
 (defrule rule-declaration (and (? rule-label)
                                (? (*  var-declaration))

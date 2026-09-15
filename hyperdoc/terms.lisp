@@ -82,7 +82,7 @@
 (defmethod make-term (signature (term% var-term%)
                       &optional (vars (make-hash-table :test #'eq)))
   (let* ((name (var-name-of term%))
-         (sorts-from-var (and (sort-of term%) (list (sort-of term%))))
+         (sorts-from-var (sorts-of term%))
          (sorts-from-environment (gethash name vars)))
     (when (and sorts-from-var
                sorts-from-environment

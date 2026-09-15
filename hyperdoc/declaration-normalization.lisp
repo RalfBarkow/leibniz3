@@ -137,7 +137,7 @@
            (make-instance 'op-term%
                           :op-name op-name
                           :args (mapcar #'cdr args*)))))
-  ((var-term% :var-name name :sort _)
+  ((var-term% :var-name name :sorts _)
    (cons (list term)
          (make-instance 'var-term% :var-name name)))
   ;; All other terms are literals
@@ -152,9 +152,9 @@
                        (let ((n1 (-> v1 var-name-of))
                              (n2 (-> v2 var-name-of)))
                          (if (eq n1 n2)
-                             ;; for equal names, put sort=nil first
-                             (and (null (-> v1 sort-of))
-                                  (-> v2 sort-of))
+                             ;; for equal names, put sorts=nil first
+                             (and (null (-> v1 sorts-of))
+                                  (-> v2 sorts-of))
                              ;; for different names, compare alphabetically
                              (string< (-> n1 identifier-of)
                                       (-> n2 identifier-of))))))))
@@ -167,9 +167,9 @@
           unless (and v-next
                       (eq (-> v var-name-of)
                           (-> v-next var-name-of))
-                      (or (eq (-> v sort-of)
-                              (-> v-next sort-of))
-                          (null (-> v sort-of))))
+                      (or (null (-> v sorts-of))
+                          (equal? (-> v sorts-of)
+                                  (-> v-next sorts-of))))
             collect v)))
 
 (defun vars-consistent? (var-decls)
@@ -181,13 +181,13 @@
         when (and v-next
                   (eq (-> v var-name-of)
                       (-> v-next var-name-of))
-                  (not (eq (-> v sort-of)
-                           (-> v-next sort-of))))
+                  (not (equal? (-> v sorts-of)
+                               (-> v-next sorts-of))))
           do (return nil)
         finally (return t)))
 
 (defun find-undeclared-var (var-decls)
-  (find-if #'(lambda (v) (-> v sort-of null)) var-decls))
+  (find-if #'(lambda (v) (-> v sorts-of null)) var-decls))
 
 (define-condition normalization-error () ())
 

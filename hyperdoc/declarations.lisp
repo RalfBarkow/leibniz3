@@ -93,11 +93,11 @@
 
 (defclass var-term% (term%)
   ((var-name :reader var-name-of :initarg :var-name :type var-name)
-   (sort :reader sort-of :initarg :sort :initform nil :type (or null op-name))))
+   (sorts :reader sorts-of :initarg :sorts :initform nil :type list)))
 
 (defmethod equal? ((a var-term%) (b var-term%))
   (and (eq (var-name-of a) (var-name-of b))
-       (eq (sort-of a) (sort-of b))))
+       (equal? (sorts-of a) (sorts-of b))))
 
 (defclass literal-term% (term%)
   ((value :reader value-of :initarg :value :type (or number string))))
@@ -181,9 +181,9 @@
 
 (defmethod print-leibniz-syntax ((term var-term%) stream)
   (print-leibniz-syntax (var-name-of term) stream)
-  (when-let (sort (sort-of term))
-    (write-string ":" stream)
-    (print-leibniz-syntax sort stream)))
+  (loop for sort in (sorts-of term)
+        do (write-string ":" stream)
+           (print-leibniz-syntax sort stream)))
 
 (defmethod print-object ((term literal-term%) stream)
   (print-leibniz-syntax term stream))
@@ -295,10 +295,10 @@
   (let ((name (-> term var-name-of identifier-of)))
     (views:html
       (:span :class "var" :id id (views:esc name))))
-  (when-let (sort (some-> term sort-of identifier-of))
-    (views:html
-      (views:esc ":")
-      (:span :class "sort" (views:esc sort)))))
+  (loop for sort in (sorts-of term)
+        do (views:html
+             (views:esc ":")
+             (:span :class "sort" (views:esc (identifier-of sort))))))
 
 (defmethod views:html-representation ((term literal-term%) &optional id)
   (let ((value-str (-> term value-of princ-to-string)))
