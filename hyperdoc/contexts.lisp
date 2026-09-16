@@ -17,7 +17,8 @@
    (dependees :accessor dependees-of :type list :initform nil)
    (sort-graph :accessor sort-graph-of :type sort-graph)
    (signature :accessor signature-of :type signature)
-   (rules :accessor rules-of :type (array rule 1))))
+   (rules :accessor rules-of :type (array rule 1))
+   (axioms :accessor axioms-of :type (array axiom 1))))
 
 (defmethod print-object ((context context) stream)
   (format stream "#<context ~s from ~s>"
@@ -90,6 +91,17 @@
                        ;;   (error (c) c))
             do (setf (aref rules i) rule))
       (setf (rules-of context) rules))
+    (let ((axioms (make-array (length (axioms-of cdecls))
+                              :element-type '(or axiom condition)
+                              :initial-element (make-condition 'unbound-variable))))
+      (loop for axiom-decl in (axioms-of cdecls)
+            for i from 0
+            for axiom = (make-axiom (signature-of context) axiom-decl)
+                        ;; (handler-case
+                        ;;     (make-axiom (signature-of context) axiom-decl)
+                        ;;   (error (c) c))
+            do (setf (aref axioms i) axiom))
+      (setf (axioms-of context) axioms))
     context))
 
 (defun update-dependency-graph (context)

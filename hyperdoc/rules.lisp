@@ -17,7 +17,7 @@
 (defmethod make-rule (signature (declaration rule-declaration))
   (let ((vars (make-hash-table :test #'eq)))
     (loop for var in (vars-of declaration)
-          do (setf (gethash (var-name-of var) vars) (list (sort-of var))))
+          do (setf (gethash (var-name-of var) vars) (sorts-of var)))
     (make-instance 'rule
                    :signature signature
                    :label (label-of declaration)

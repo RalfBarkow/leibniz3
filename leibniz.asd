@@ -37,6 +37,7 @@
                              (:file "builtins")
                              (:file "terms")
                              (:file "rules")
+                             (:file "axioms")
                              (:file "contexts")
                              (:file "dsl")
                              (:file "html-pages"))))
