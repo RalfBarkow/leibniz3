@@ -173,7 +173,7 @@
   (:export #:term
            #:make-term))
 
-(defpackage #:leibniz.rules
+(defpackage #:leibniz.rules-axioms
   (:use #:cl
         #:leibniz.infrastructure
         #:leibniz.names
@@ -188,26 +188,8 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
-  (:export #:rule
-           #:make-rule))
-
-(defpackage #:leibniz.axioms
-  (:use #:cl
-        #:leibniz.infrastructure
-        #:leibniz.names
-        #:leibniz.unparser
-        #:leibniz.declarations
-        #:leibniz.sorts
-        #:leibniz.operators
-        #:leibniz.terms)
-  (:shadowing-import-from #:leibniz.sorts #:sort)
-  (:local-nicknames (#:views #:html-inspector-views))
-  (:import-from #:arrow-macros
-                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
-  (:import-from #:alexandria
-                #:if-let #:when-let #:compose)
-  (:export #:axiom
-           #:make-axiom))
+  (:export #:rule #:make-rule
+           #:axiom #:make-axiom))
 
 (defpackage #:leibniz.contexts
   (:use #:cl
@@ -216,8 +198,7 @@
         #:leibniz.declarations
         #:leibniz.sorts
         #:leibniz.operators
-        #:leibniz.rules
-        #:leibniz.axioms)
+        #:leibniz.rules-axioms)
   (:shadowing-import-from #:leibniz.sorts
                           #:sort)
   (:local-nicknames (#:hb #:hyperbook)
