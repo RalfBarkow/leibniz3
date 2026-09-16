@@ -188,8 +188,9 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
-  (:export #:rule #:make-rule
-           #:axiom #:make-axiom))
+  (:export #:rule #:make-rule #:make-rules
+           #:axiom #:make-axiom #:make-axioms
+           #:no-booleans-in-signature))
 
 (defpackage #:leibniz.contexts
   (:use #:cl
@@ -225,13 +226,16 @@
         #:leibniz.sorts
         #:leibniz.operators
         #:leibniz.terms
+        #:leibniz.rules-axioms
         #:leibniz.contexts)
   (:shadowing-import-from #:leibniz.sorts #:sort)
   (:export #:sort-graph
            #:sort
            #:signature
            #:term
-           #:literal))
+           #:literal
+           #:rule #:rules
+           #:axiom #:axioms))
 
 (defpackage #:leibniz
   (:use #:cl

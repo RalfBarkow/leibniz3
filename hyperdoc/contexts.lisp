@@ -80,28 +80,10 @@
             (error (c) c)))
     (when (typep (signature-of context) 'error)
       (return-from make-context context))
-    (let ((rules (make-array (length (rules-of cdecls))
-                             :element-type '(or rule condition)
-                             :initial-element (make-condition 'unbound-variable))))
-      (loop for rule-decl in (rules-of cdecls)
-            for i from 0
-            for rule = (make-rule (signature-of context) rule-decl)
-                       ;; (handler-case
-                       ;;     (make-rule (signature-of context) rule-decl)
-                       ;;   (error (c) c))
-            do (setf (aref rules i) rule))
-      (setf (rules-of context) rules))
-    (let ((axioms (make-array (length (axioms-of cdecls))
-                              :element-type '(or axiom condition)
-                              :initial-element (make-condition 'unbound-variable))))
-      (loop for axiom-decl in (axioms-of cdecls)
-            for i from 0
-            for axiom = (make-axiom (signature-of context) axiom-decl)
-                        ;; (handler-case
-                        ;;     (make-axiom (signature-of context) axiom-decl)
-                        ;;   (error (c) c))
-            do (setf (aref axioms i) axiom))
-      (setf (axioms-of context) axioms))
+    (setf (rules-of context)
+          (make-rules (signature-of context) (rules-of cdecls)))
+    (setf (axioms-of context)
+          (make-axioms (signature-of context) (axioms-of cdecls)))
     context))
 
 (defun update-dependency-graph (context)

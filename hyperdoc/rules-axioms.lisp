@@ -19,6 +19,7 @@
 (defgeneric make-rule (signature declaration))
 
 (defmethod make-rule (signature (declaration rule-declaration))
+  (check-signature-for-boolean signature (condition-of declaration))
   (let ((vars (make-var-table declaration)))
     (make-instance 'rule
                    :signature signature
@@ -35,6 +36,26 @@
                                            (replacement-of declaration)
                                            vars))))
 
+(defun check-signature-for-boolean (signature has-condition?)
+  (when has-condition?
+    (unless (and (equal? (handler-case
+                             (lookup-sorts signature (name :noarg "⊤") nil)
+                           (no-matching-operator (_)
+                             (declare (ignore _))
+                             nil))
+                         (list (name :sort "𝔹")))
+                 (equal? (handler-case
+                             (lookup-sorts signature (name :noarg "⊥") nil)
+                           (no-matching-operator (_)
+                             (declare (ignore _))
+                             nil))
+                         (list (name :sort "𝔹"))))
+      (error 'no-booleans-in-signature
+             :signature signature))))
+
+(define-condition no-booleans-in-signature (error)
+  ((signature :reader signature-of :initarg :signature :type signature)))
+
 (defun make-var-table (declaration)
   (let ((vars (make-hash-table :test #'eq)))
     (loop for var in (vars-of declaration)
@@ -43,6 +64,18 @@
 
 (defmethod make-rule (signature (declaration erroneous-declaration))
   (signal (condition-of declaration)))
+
+(defun make-rules (signature rule-declarations)
+  (let ((rules (make-array (length rule-declarations)
+                           :element-type '(or rule condition)
+                           :initial-element (make-condition 'unbound-variable))))
+    (loop for rule-decl in rule-declarations
+          for i from 0
+          for rule = (handler-case
+                         (make-rule signature rule-decl)
+                       (error (c) c))
+          do (setf (aref rules i) rule))
+    rules))
 
 ;;
 ;; Axioms
@@ -58,6 +91,7 @@
 (defgeneric make-axiom (signature declaration))
 
 (defmethod make-axiom (signature (declaration axiom-declaration))
+  (check-signature-for-boolean signature (condition-of declaration))
   (let ((vars (make-var-table declaration)))
     (make-instance 'axiom
                    :signature signature
@@ -75,6 +109,18 @@
 
 (defmethod make-axiom (signature (declaration erroneous-declaration))
   (signal (condition-of declaration)))
+
+(defun make-axioms (signature axiom-declarations)
+  (let ((axioms (make-array (length axiom-declarations)
+                            :element-type '(or axiom condition)
+                            :initial-element (make-condition 'unbound-variable))))
+    (loop for axiom-decl in axiom-declarations
+          for i from 0
+          for axiom = (handler-case
+                          (make-axiom signature axiom-decl)
+                        (error (c) c))
+          do (setf (aref axioms i) axiom))
+    axioms))
 
 ;;
 ;; Print and HTML representations for rules

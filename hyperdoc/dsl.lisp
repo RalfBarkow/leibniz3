@@ -30,3 +30,19 @@
 (defun literal (signature value)
   (make-term signature
              (make-instance 'literal-term% :value value)))
+
+(defun rule (signature string)
+  (make-rule signature
+             (parse-rule-declaration string)))
+
+(defun rules (signature &rest strings)
+  (make-rules signature
+              (mapcar #'parse-rule-declaration strings)))
+
+(defun axiom (signature string)
+  (make-axiom signature
+              (parse-axiom-declaration string)))
+
+(defun axioms (signature &rest strings)
+  (make-axioms signature
+               (mapcar #'parse-axiom-declaration strings)))

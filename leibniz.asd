@@ -59,7 +59,8 @@
                              (:file "declaration-tests")
                              (:file "sort-tests")
                              (:file "operator-tests")
-                             (:file "term-tests"))))
+                             (:file "term-tests")
+                             (:file "rule-axiom-tests"))))
   :perform (test-op (op c)
                     (symbol-call :fiveam :run!
                                  (find-symbol* :all-tests :leibniz.tests))))
