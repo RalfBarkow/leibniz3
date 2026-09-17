@@ -67,3 +67,20 @@
   (signals condition-not-boolean
     (rule *signature-with-boolean*
           "a_:A, a_ ⇒ f(a_) | a_")))
+
+(test rule-application
+  (is (equal? (term *signature-with-boolean* "f(an-A)")
+              (apply-rule (rule *signature-with-boolean*
+                                "a_:A, a_ ⇒ f(a_)")
+                          (term *signature-with-boolean*
+                                "an-A"))))
+  (is (equal? (term *signature-with-boolean* "f(an-A)")
+              (apply-rule (rule *signature-with-boolean*
+                                "a_:A, a_ ⇒ f(a_) | ⊤")
+                          (term *signature-with-boolean*
+                                "an-A"))))
+  (is (equal? (term *signature-with-boolean* "an-A")
+              (apply-rule (rule *signature-with-boolean*
+                                "a_:A, a_ ⇒ f(a_) | ⊥")
+                          (term *signature-with-boolean*
+                                "an-A")))))

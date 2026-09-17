@@ -57,10 +57,11 @@
                          (make-term signature
                                     (condition-of condition-decl)
                                     vars))))
-    (unless (member (name :sort "𝔹") (sorts-of condition)
-                    :test #'eq)
-      (error 'condition-not-boolean
-             :condition condition))
+    (when condition
+      (unless (member (name :sort "𝔹") (sorts-of condition)
+                      :test #'eq)
+        (error 'condition-not-boolean
+               :condition condition)))
     condition))
 
 (define-condition no-booleans-in-signature (error)
@@ -89,6 +90,32 @@
                        (error (c) c))
           do (setf (aref rules i) rule))
     rules))
+
+(defun match-rule (rule term)
+  (match-term (-> rule signature-of sort-graph-of)
+              (-> rule pattern-of)
+              term))
+
+(defun match-rule-and-check-condition (rule term)
+  (if-let (bindings (match-rule rule term))
+    (if-let (condition (condition-of rule))
+      (let ((c (reduce-term (substitute-vars (signature-of rule)
+                                             condition
+                                             bindings))))
+        (values bindings (equal? c (leibniz.truth:term-true))))
+      (values bindings t))
+    (values nil nil)))
+
+(defun apply-rule (rule term)
+  (multiple-value-bind (bindings condition?)
+      (match-rule-and-check-condition rule term)
+    (if (and bindings condition?)
+        (substitute-vars (signature-of rule) (replacement-of rule) bindings)
+        term)))
+
+(defun reduce-term (term)
+  ;; TODO
+  term)
 
 ;;
 ;; Axioms

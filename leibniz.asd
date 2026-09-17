@@ -38,6 +38,7 @@
                              (:file "terms")
                              (:file "rules-axioms")
                              (:file "contexts")
+                             (:file "truth")
                              (:file "dsl")
                              (:file "html-pages"))))
   :in-order-to ((test-op (test-op :leibniz/test))))

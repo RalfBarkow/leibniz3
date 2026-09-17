@@ -194,7 +194,11 @@
                 #:if-let #:when-let #:compose)
   (:export #:rule #:make-rule #:make-rules
            #:axiom #:make-axiom #:make-axioms
-           #:no-booleans-in-signature))
+           #:no-booleans-in-signature
+           #:condition-not-boolean
+           #:match-rule
+           #:match-rule-and-check-condition
+           #:apply-rule))
 
 (defpackage #:leibniz.contexts
   (:use #:cl
@@ -221,6 +225,20 @@
            #:find-context
            #:forget-context
            #:*contexts*))
+
+(defpackage #:leibniz.truth
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.parser
+        #:leibniz.sorts
+        #:leibniz.operators
+        #:leibniz.terms
+        #:leibniz.contexts)
+  (:shadowing-import-from #:leibniz.sorts
+                          #:sort)
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:export #:term-true #:term-false #:sort-boolean))
 
 (defpackage #:leibniz.dsl
   (:use #:cl
