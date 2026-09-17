@@ -49,7 +49,10 @@
   :version "0.0.1"
   :source-control (:git "https://codeberg.org/khinsen/leibniz.git")
   :serial t
-  :depends-on (:leibniz :fiveam)
+  :depends-on (:leibniz
+               :fiveam
+               :alexandria
+               :serapeum)
   :components ((:module "tests"
                 :serial t
                 :components ((:file "suite")

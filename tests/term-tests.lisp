@@ -5,6 +5,7 @@
 (defpackage leibniz.terms.tests
   (:use #:cl
         #:leibniz.infrastructure
+        #:leibniz.names
         #:leibniz.declarations
         #:leibniz.sorts
         #:leibniz.operators
@@ -40,7 +41,8 @@
                    "f(A.1) : A.1"
                    "f(A.2) : A.2"
                    "a-B : B"
-                   "g(B.1) : B.1"))
+                   "g(B.1) : B.1"
+                   "h(A, B) : B"))
 
 (test op-terms
   (is (equal? (sorts-of (term *s* "an-A"))
@@ -83,3 +85,26 @@
               (list (sort "ℕ.nz"))))
   (is (equal? (sorts-of (literal *i* -42))
               (list (sort "ℤ.nz")))))
+
+(test matching
+  (is (equal? (dict #'eq (name :var "a") (term *s* "an-A"))
+              (match-term (sort-graph-of *s*)
+                          (term *s* "f(a_:A)")
+                          (term *s* "f(an-A)"))))
+  (is (null (match-term (sort-graph-of *s*)
+                        (term *s* "f(a_:A.1)")
+                        (term *s* "f(an-A)"))))
+  (is (equal? (dict #'eq (name :var "a") (term *s* "an-A.1.1"))
+              (match-term (sort-graph-of *s*)
+                          (term *s* "f(a_:A.1)")
+                          (term *s* "f(an-A.1.1)"))))
+  (is (equal? (dict #'eq (name :var "a") (term *s* "an-A.1"))
+              (match-term (sort-graph-of *s*)
+                          (term *s* "f(a_:A.1)")
+                          (term *s* "f(an-A.1)"))))
+  (is (equal? (dict #'eq
+                    (name :var "a") (term *s* "an-A.1")
+                    (name :var "b") (term *s* "a-B"))
+              (match-term (sort-graph-of *s*)
+                          (term *s* "h(a_:A, b_:B)")
+                          (term *s* "h(an-A.1, a-B)")))))

@@ -170,8 +170,11 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
+  (:import-from #:serapeum
+                #:dict)
   (:export #:term
-           #:make-term))
+           #:make-term
+           #:match-term))
 
 (defpackage #:leibniz.rules-axioms
   (:use #:cl

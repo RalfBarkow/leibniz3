@@ -116,6 +116,58 @@
    (environment :reader environment-of :initarg :environment :type hash-table)))
 
 ;;
+;; Matching a term to a pattern
+;;
+
+(defgeneric match-term (sort-graph pattern term))
+
+(defmethod match-term (sort-graph (pattern term) (term term))
+  (equal? pattern term))
+
+(defmethod match-term (sort-graph (pattern op-term) (term op-term))
+  (and (eq (op-name-of pattern) (op-name-of term))
+       (= (length (args-of pattern)) (length (args-of term)))
+       (loop for arg-p in (args-of pattern)
+             for arg-t in (args-of term)
+             for m-p-t = (match-term sort-graph arg-p arg-t)
+             for m = m-p-t then (combine-matches m m-p-t)
+             finally (return m))))
+
+(defmethod match-term (sort-graph (var var-term) (term term))
+  (loop for sort-v in (sorts-of var)
+        unless (some #'(lambda (sort-t)
+                         (is-subsort? sort-graph sort-t sort-v))
+                     (sorts-of term))
+          do (return-from match-term nil))
+  (dict #'eq (var-name-of var) term))
+
+(defgeneric combine-matches (m-p m-t))
+
+(defmethod combine-matches ((m-p null) (m-t t))
+  nil)
+
+(defmethod combine-matches ((m-p t) (m-t null))
+  nil)
+
+(defmethod combine-matches ((m-p hash-table) (m-t (eql t)))
+  m-p)
+
+(defmethod combine-matches ((m-p (eql t)) (m-t hash-table))
+  m-t)
+
+(defmethod combine-matches ((m-p hash-table) (m-t hash-table))
+  (let ((m (alexandria:copy-hash-table m-p)))
+    (loop for name being the hash-key in m-t
+          using (hash-value value-b)
+          for value-a = (gethash name m)
+          when (and value-a
+                    (not (equal? value-a value-b)))
+            return nil
+          unless value-a
+            do (setf (gethash name m) value-b))
+    m))
+
+;;
 ;; HTML representations for terms
 ;;
 
