@@ -20,7 +20,8 @@
 
 (defmethod make-rule (signature (declaration rule-declaration))
   (check-signature-for-boolean signature (condition-of declaration))
-  (let ((vars (make-var-table declaration)))
+  (let ((vars (make-var-table declaration))
+        (condition (check-condition-for-boolean signature declaration)))
     (make-instance 'rule
                    :signature signature
                    :label (label-of declaration)
@@ -28,10 +29,7 @@
                    :pattern (make-term signature
                                        (pattern-of declaration)
                                        vars)
-                   :condition (and (condition-of declaration)
-                                   (make-term signature
-                                              (condition-of declaration)
-                                              vars))
+                   :condition condition
                    :replacement (make-term signature
                                            (replacement-of declaration)
                                            vars))))
@@ -53,8 +51,23 @@
       (error 'no-booleans-in-signature
              :signature signature))))
 
+(defun check-condition-for-boolean (signature condition-decl)
+  (let* ((vars (make-var-table condition-decl))
+         (condition (and (condition-of condition-decl)
+                         (make-term signature
+                                    (condition-of condition-decl)
+                                    vars))))
+    (unless (member (name :sort "𝔹") (sorts-of condition)
+                    :test #'eq)
+      (error 'condition-not-boolean
+             :condition condition))
+    condition))
+
 (define-condition no-booleans-in-signature (error)
   ((signature :reader signature-of :initarg :signature :type signature)))
+
+(define-condition condition-not-boolean (error)
+  ((condition :reader condition-of :initarg condition :type term)))
 
 (defun make-var-table (declaration)
   (let ((vars (make-hash-table :test #'eq)))
@@ -92,7 +105,8 @@
 
 (defmethod make-axiom (signature (declaration axiom-declaration))
   (check-signature-for-boolean signature (condition-of declaration))
-  (let ((vars (make-var-table declaration)))
+  (let ((vars (make-var-table declaration))
+        (condition (check-condition-for-boolean signature declaration)))
     (make-instance 'axiom
                    :signature signature
                    :vars vars
@@ -102,10 +116,7 @@
                    :right-pattern (make-term signature
                                              (right-pattern-of declaration)
                                              vars)
-                   :condition (and (condition-of declaration)
-                                   (make-term signature
-                                              (condition-of declaration)
-                                              vars)))))
+                   :condition condition)))
 
 (defmethod make-axiom (signature (declaration erroneous-declaration))
   (signal (condition-of declaration)))

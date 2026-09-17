@@ -63,4 +63,7 @@
   (is (equal? *true*
               (condition-of
                (axiom *signature-with-boolean*
-                      "a_:A, a_ = f(a_) | ⊤")))))
+                      "a_:A, a_ = f(a_) | ⊤"))))
+  (signals condition-not-boolean
+    (rule *signature-with-boolean*
+          "a_:A, a_ ⇒ f(a_) | a_")))
