@@ -140,6 +140,11 @@
   ((var-term% :var-name name :sorts _)
    (cons (list term)
          (make-instance 'var-term% :var-name name)))
+  ((function-term% :symbol _ :var-names names)
+   (cons (mapcar #'(lambda (n)
+                     (make-instance 'var-term% :var-name n))
+                 names)
+         term))
   ;; All other terms are literals
   (other (cons nil other)))
 

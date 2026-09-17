@@ -68,6 +68,7 @@
            #:op-term%
            #:var-term%
            #:literal-term%
+           #:function-term%
            #:rule-declaration
            #:axiom-declaration
            #:context-declarations
@@ -174,8 +175,30 @@
                 #:dict)
   (:export #:term
            #:make-term #:make-term*
+           #:make-literal-term #:is-literal?
            #:match-term
            #:substitute-vars))
+
+(defpackage #:leibniz.term-functions
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.names
+        #:leibniz.declarations
+        #:leibniz.sorts
+        #:leibniz.operators
+        #:leibniz.terms)
+  (:shadowing-import-from #:leibniz.sorts #:sort)
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:alexandria
+                #:if-let #:when-let #:compose)
+  (:export #:term+
+           #:term-
+           #:term*
+           #:term/ #:term-div #:term-rem
+           #:term-exp
+           #:term< #:term>
+           #:term<= #:term>=))
 
 (defpackage #:leibniz.rules-axioms
   (:use #:cl

@@ -105,12 +105,25 @@
 (defmethod equal? ((a literal-term%) (b literal-term%))
   (equal? (value-of a) (value-of b)))
 
+(defclass function-term% (term%)
+  ((symbol :reader symbol-of :initarg :symbol :type symbol)
+   (var-names :reader var-names-of :initarg :var-names :type list)))
+
+(defmethod equal? ((f1 function-term%) (f2 function-term%))
+  (and (eq (symbol-of f1) (symbol-of f2))
+       (equal? (var-names-of f1) (var-names-of f2))))
+
 (defclass rule-declaration (leibniz-declaration)
-  ((label :reader label-of :initarg :label :type list)
-   (vars :reader vars-of :initarg :vars :initform nil :type list)
-   (pattern :reader pattern-of :initarg :pattern :type term%)
-   (condition :reader condition-of :initarg :condition :type (or null term%))
-   (replacement :reader replacement-of :initarg :replacement :type term%)))
+  ((label :reader label-of :initarg :label
+          :type list)
+   (vars :reader vars-of :initarg :vars :initform nil
+         :type list)
+   (pattern :reader pattern-of :initarg :pattern 
+            :type term%)
+   (condition :reader condition-of :initarg :condition
+              :type (or null term%))
+   (replacement :reader replacement-of :initarg :replacement
+                :type term%)))
 
 (defclass axiom-declaration (leibniz-declaration)
   ((vars :reader vars-of :initarg :vars :initform nil :type list)
@@ -190,6 +203,14 @@
 
 (defmethod print-leibniz-syntax ((term literal-term%) stream)
   (print-object (value-of term) stream))
+
+(defmethod print-object ((fn function-term%) stream)
+  (print-leibniz-syntax fn stream))
+
+(defmethod print-leibniz-syntax ((fn function-term%) stream)
+  (format stream "Lisp:(~a ~{~a ~})"
+          (str:downcase (symbol-name (symbol-of fn)))
+          (var-names-of fn)))
 
 (defmethod print-object ((decl erroneous-declaration) stream)
   (format stream "<~S: ~S>"
@@ -304,6 +325,17 @@
   (let ((value-str (-> term value-of princ-to-string)))
     (views:html
       (:span :class "literal" :id id (views:esc value-str)))))
+
+(defmethod views:html-representation ((fn function-term%) &optional id)
+  (views:html
+    (:span :id id :class "function"
+           (views:esc "Lisp:(")
+           (views:esc (str:downcase (symbol-name (symbol-of fn))))
+           (loop for v in (var-names-of fn)
+                 do (views:esc " ")
+                    (views:html
+                      (:span :class "var" (views:esc (identifier-of v)))))
+           (views:esc ")"))))
 
 (defmethod views:html-representation ((decl sort-declaration) &optional id)
   (let ((sort (-> decl name-of identifier-of)))

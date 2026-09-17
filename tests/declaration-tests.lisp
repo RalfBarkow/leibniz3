@@ -38,6 +38,9 @@
        "x_:a, y_:b, x_ + y_ ⇒ f(x_, y_)"
        "x_:a + y_:b ⇒ f(x_, y_)"))
   (is (normalized-rule
+       "x_:a, y_:b, x_ + y_ ⇒ Lisp:(f x_ y_)"
+       "x_:a + y_:b ⇒ Lisp:(f x_ y_)"))
+  (is (normalized-rule
        "x_:a, y_:b, x_ + y_ ⇒ f(x_, y_)  | x_ > 0"
        "x_:a + y_:b ⇒ f(x_, y_) | x_ > 0"))
   (is (normalized-rule
@@ -143,7 +146,11 @@
   (signals normalization-error
     (normalize
      (parse 'rule-declaration
-      "x_:a + y_ ⇒ f(x_, y_, z_:b)"))))
+            "x_:a + y_ ⇒ f(x_, y_, z_:b)")))
+  (signals normalization-error
+    (normalize
+     (parse 'rule-declaration
+            "x_:a + y_ ⇒ Lisp:(f x_ y_ z_)"))))
 
 ;;
 ;; Equality

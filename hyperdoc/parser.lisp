@@ -370,11 +370,35 @@
                                     (name :sort (fourth sp)))
                                 sort-specs))))
 
+(defun lisp-identifier-character? (c)
+  (and (or (identifier-character? c)
+           (find c ".:="))
+       t))
+
+(defrule lisp-identifier (and (lisp-identifier-character? character)
+                         (* (or decimal-digit
+                                (lisp-identifier-character? character))))
+  (:function text))
+
+(defrule function-of-vars (and "Lisp:("
+                               lisp-identifier
+                               (+  (and whitespace var-identifier))
+                               ")")
+
+  (:destructure (prefix fn-name var-names postfix)
+    (declare (ignore prefix postfix))
+    (make-instance 'function-term%
+                   :symbol (with-input-from-string (s fn-name)
+                             (read s))
+                   :var-names (mapcar #'(lambda (v)
+                                          (name :var (second v)))
+                                      var-names))))
+
 (defrule rule-declaration (and (? rule-label)
                                (? (*  var-declaration))
                                term
                                (? whitespace) "⇒" (? whitespace)
-                               term
+                               (or function-of-vars term)
                                (? condition-clause))
   (:destructure (label vars pattern ws1 arrow ws2 replacement condition)
     (declare (ignore ws1 ws2 arrow))

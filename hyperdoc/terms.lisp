@@ -72,6 +72,16 @@
                    :args args
                    :sorts sorts)))
 
+;; Make literal term from value
+
+(defun make-literal-term (signature value)
+  (make-instance 'literal-term
+                 :value value
+                 :sorts (lookup-literal-sorts signature value)))
+
+(defun is-literal? (term)
+  (typep term 'literal-term))
+
 ;; Make terms from declarations and signatures
 
 (defgeneric make-term (signature term% &optional vars))

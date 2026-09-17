@@ -36,6 +36,7 @@
                              (:file "operators")
                              (:file "builtins")
                              (:file "terms")
+                             (:file "term-functions")
                              (:file "rules-axioms")
                              (:file "contexts")
                              (:file "truth")
