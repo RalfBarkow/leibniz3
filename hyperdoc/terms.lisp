@@ -63,6 +63,15 @@
 (defmethod print-leibniz-syntax ((term literal-term) stream)
   (print-object (value-of term) stream))
 
+;; Make terms from op names and args
+
+(defun make-term* (signature op-name args)
+  (let* ((sorts (lookup-sorts signature op-name (mapcar #'sorts-of args))))
+    (make-instance 'op-term
+                   :op-name op-name
+                   :args args
+                   :sorts sorts)))
+
 ;; Make terms from declarations and signatures
 
 (defgeneric make-term (signature term% &optional vars))
@@ -72,12 +81,8 @@
   (let* ((op-name (op-name-of term%))
          (args (mapcar #'(lambda (arg%)
                            (make-term signature arg% vars))
-                       (args-of term%)))
-         (sorts (lookup-sorts signature op-name (mapcar #'sorts-of args))))
-    (make-instance 'op-term
-                   :op-name op-name
-                   :args args
-                   :sorts sorts)))
+                       (args-of term%))))
+    (make-term* signature op-name args)))
 
 (defmethod make-term (signature (term% var-term%)
                       &optional (vars (make-hash-table :test #'eq)))
@@ -166,6 +171,29 @@
           unless value-a
             do (setf (gethash name m) value-b))
     m))
+
+;;
+;; Substituting variables in a pattern
+;;
+
+(defgeneric substitute-vars (signature pattern bindings))
+
+(defmethod substitute-vars (signature (pattern t) (bindings (eql t)))
+  (declare (ignore signature bindings))
+  pattern)
+
+(defmethod substitute-vars (signature (pattern op-term) (bindings hash-table))
+  (make-term* signature
+              (op-name-of pattern)
+              (mapcar #'(lambda (arg)
+                          (substitute-vars signature arg bindings))
+                      (args-of pattern))))
+
+(defmethod substitute-vars (signature (pattern var-term) (bindings hash-table))
+  (declare (ignore signature))
+  (let* ((name (var-name-of pattern))
+         (value (gethash name bindings)))
+    (or value pattern)))
 
 ;;
 ;; HTML representations for terms

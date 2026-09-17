@@ -108,3 +108,15 @@
               (match-term (sort-graph-of *s*)
                           (term *s* "h(a_:A, b_:B)")
                           (term *s* "h(an-A.1, a-B)")))))
+
+(test substitution
+  (is (equal? (term *s* "f(an-A)")
+              (substitute-vars *s*
+                               (term *s* "f(a_:A)")
+                               (dict #'eq (name :var "a") (term *s* "an-A")))))
+  (is (equal? (term *s* "h(an-A.1, a-B)")
+              (substitute-vars *s*
+                               (term *s* "h(a_:A, b_:B)")
+                               (dict #'eq
+                                     (name :var "a") (term *s* "an-A.1")
+                                     (name :var "b") (term *s* "a-B"))))))

@@ -173,8 +173,9 @@
   (:import-from #:serapeum
                 #:dict)
   (:export #:term
-           #:make-term
-           #:match-term))
+           #:make-term #:make-term*
+           #:match-term
+           #:substitute-vars))
 
 (defpackage #:leibniz.rules-axioms
   (:use #:cl
