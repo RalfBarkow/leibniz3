@@ -84,3 +84,40 @@
                                 "a_:A, a_ ⇒ f(a_) | ⊥")
                           (term *signature-with-boolean*
                                 "an-A")))))
+
+(defparameter *i* (signature
+                   (sort-graph "ℕ ⊆ ℤ"
+                               "zero ⊆ ℕ"
+                               "ℕ.nz ⊆ ℕ"
+                               "one ⊆ ℕ.nz"
+                               "ℤ.nz ⊆ ℤ"
+                               "ℕ.nz ⊆ ℤ.nz"
+                               "𝔹")
+                   '("integers")
+                   "ℤ + ℤ : ℤ"
+                   "ℕ + ℕ : ℕ"
+                   "ℕ + ℕ.nz : ℕ.nz"
+                   "ℕ.nz + ℕ.nz : ℕ.nz"
+                   "ℕ.nz + ℕ : ℕ.nz"
+                   "ℤ - ℤ : ℤ"
+                   "an-Integer : ℤ"
+                   "ℤ < ℤ : 𝔹"
+                   "⊤ : 𝔹"
+                   "⊥ : 𝔹"))
+
+(test integer-arithmetic
+  (is (equal? (term *i* "3")
+              (apply-rule (rule *i* "x_:ℤ + y_:ℤ ⇒ Lisp:(cl:+ x_ y_)")
+                          (term *i* "1 + 2"))))
+  (is (equal? (term *i* "an-Integer + 2")
+              (apply-rule (rule *i* "x_:ℤ + y_:ℤ ⇒ Lisp:(cl:+ x_ y_)")
+                          (term *i* "an-Integer + 2"))))
+  (is (equal? (term *i* "1 + an-Integer")
+              (apply-rule (rule *i* "x_:ℤ + y_:ℤ ⇒ Lisp:(cl:+ x_ y_)")
+                          (term *i* "1 + an-Integer"))))
+  (is (equal? (term *i* "⊤")
+              (apply-rule (rule *i* "x_:ℤ < y_:ℤ ⇒ Lisp:(cl:< x_ y_)")
+                          (term *i* "2 < 3"))))
+  (is (equal? (term *i* "⊥")
+              (apply-rule (rule *i* "x_:ℤ < y_:ℤ ⇒ Lisp:(cl:< x_ y_)")
+                          (term *i* "3 < 2")))))

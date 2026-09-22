@@ -9,19 +9,37 @@
 ;;
 
 (defclass rule ()
-  ((signature :reader signature-of :initarg :signature :type signature)
-   (label :reader label-of :initarg :label :type list)
-   (vars :reader vars-of :initarg :vars :initform nil :type list)
-   (pattern :reader pattern-of :initarg :pattern :type term)
-   (condition :reader condition-of :initarg :condition :type (or null term))
-   (replacement :reader replacement-of :initarg :replacement :type term)))
+  ((signature :reader signature-of :initarg :signature
+              :type signature)
+   (label :reader label-of :initarg :label
+          :type list)
+   (vars :reader vars-of :initarg :vars :initform nil
+         :type list)
+   (pattern :reader pattern-of :initarg :pattern
+            :type term)
+   (condition :reader condition-of :initarg :condition
+              :type (or null term))
+   (replacement :reader replacement-of :initarg :replacement
+                :type (or term term-function))))
+
+(defclass term-function ()
+  ((symbol :reader symbol-of :initarg :symbol :type symbol)
+   (var-names :reader var-names-of :initarg :var-names :type list)))
 
 (defgeneric make-rule (signature declaration))
 
 (defmethod make-rule (signature (declaration rule-declaration))
   (check-signature-for-boolean signature (condition-of declaration))
-  (let ((vars (make-var-table declaration))
-        (condition (check-condition-for-boolean signature declaration)))
+  (let* ((vars (make-var-table declaration))
+         (condition (check-condition-for-boolean signature declaration))
+         (r-decl (replacement-of declaration))
+         (replacement (typecase r-decl
+                        (function-term%
+                         (make-instance 'term-function
+                                        :symbol (symbol-of r-decl)
+                                        :var-names (var-names-of r-decl)))
+                        (t
+                         (make-term signature r-decl vars)))))
     (make-instance 'rule
                    :signature signature
                    :label (label-of declaration)
@@ -30,9 +48,7 @@
                                        (pattern-of declaration)
                                        vars)
                    :condition condition
-                   :replacement (make-term signature
-                                           (replacement-of declaration)
-                                           vars))))
+                   :replacement replacement)))
 
 (defun check-signature-for-boolean (signature has-condition?)
   (when has-condition?
@@ -109,9 +125,35 @@
 (defun apply-rule (rule term)
   (multiple-value-bind (bindings condition?)
       (match-rule-and-check-condition rule term)
-    (if (and bindings condition?)
-        (substitute-vars (signature-of rule) (replacement-of rule) bindings)
-        term)))
+    (cond
+     ;; Term doesn't match.
+     ((not bindings) term)
+     ;; Condition doesn't reduce to "true".
+     ((not condition?) term)
+     ;; Rule defined by a Lisp function.
+     ((typep (replacement-of rule) 'term-function)
+      (or (apply-function (signature-of rule) (replacement-of rule) bindings)
+          term))
+     ;; Standard rule with replacement pattern.
+     (t (substitute-vars (signature-of rule) (replacement-of rule) bindings)))))
+
+(defun apply-function (signature fn bindings)
+  (let ((args (mapcar #'(lambda (vn)
+                          (let ((term (gethash vn bindings)))
+                            (and term
+                                 (typep term 'literal-term)
+                                 (value-of term))))
+                      (var-names-of fn))))
+    ;; Apply function only if all args are literal terms.
+    (when (every #'identity args)
+      (make-return-value signature
+                         (apply (symbol-of fn) args)))))
+
+(defun make-return-value (signature fn-return-value)
+  (case fn-return-value
+    ((nil) (leibniz.truth:term-false))
+    ((t) (leibniz.truth:term-true))
+    (otherwise (make-literal-term signature fn-return-value))))
 
 (defun reduce-term (term)
   ;; TODO
@@ -122,11 +164,16 @@
 ;;
 
 (defclass axiom ()
-  ((signature :reader signature-of :initarg :signature :type signature)
-   (vars :reader vars-of :initarg :vars :initform nil :type list)
-   (left-pattern :reader left-pattern-of :initarg :left-pattern :type term)
-   (right-pattern :reader right-pattern-of :initarg :right-pattern :type term)
-   (condition :reader condition-of :initarg :condition :type (or null term))))
+  ((signature :reader signature-of :initarg :signature
+              :type signature)
+   (vars :reader vars-of :initarg :vars :initform nil
+         :type list)
+   (left-pattern :reader left-pattern-of :initarg :left-pattern
+                 :type term)
+   (right-pattern :reader right-pattern-of :initarg :right-pattern
+                  :type term)
+   (condition :reader condition-of :initarg :condition
+              :type (or null term))))
 
 (defgeneric make-axiom (signature declaration))
 

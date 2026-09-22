@@ -75,7 +75,9 @@
           ;; accessors
           #:hyperbook-of #:page-of #:origin-of #:source-of
           #:condition-of #:name-of #:subsort-of #:supersort-of
-          #:op-name-of #:args-of #:var-name-of #:sorts-of #:sort-of #:value-of
+          #:op-name-of #:args-of #:var-name-of
+          #:sorts-of #:sort-of
+          #:value-of #:symbol-of #:var-names-of
           #:label-of :vars-of #:pattern-of #:replacement-of
           #:left-pattern-of #:right-pattern-of
           #:imports-of #:builtins-of #:subsorts-of #:ops-of
@@ -173,7 +175,7 @@
                 #:if-let #:when-let #:compose)
   (:import-from #:serapeum
                 #:dict)
-  (:export #:term
+  (:export #:term #:literal-term
            #:make-term #:make-term*
            #:make-literal-term #:is-literal?
            #:match-term
