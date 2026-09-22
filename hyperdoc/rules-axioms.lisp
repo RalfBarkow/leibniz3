@@ -115,9 +115,9 @@
 (defun match-rule-and-check-condition (rule term)
   (if-let (bindings (match-rule rule term))
     (if-let (condition (condition-of rule))
-      (let ((c (reduce-term (substitute-vars (signature-of rule)
-                                             condition
-                                             bindings))))
+      (let ((c (leibniz.rewriting:reduce-term (substitute-vars (signature-of rule)
+                                                               condition
+                                                               bindings))))
         (values bindings (equal? c (leibniz.truth:term-true))))
       (values bindings t))
     (values nil nil)))
@@ -127,15 +127,17 @@
       (match-rule-and-check-condition rule term)
     (cond
      ;; Term doesn't match.
-     ((not bindings) term)
+     ((not bindings) (values term nil))
      ;; Condition doesn't reduce to "true".
-     ((not condition?) term)
+     ((not condition?) (values term nil))
      ;; Rule defined by a Lisp function.
      ((typep (replacement-of rule) 'term-function)
-      (or (apply-function (signature-of rule) (replacement-of rule) bindings)
-          term))
+      (if-let (result (apply-function (signature-of rule) (replacement-of rule) bindings))
+        (values result t)
+        (values  term nil)))
      ;; Standard rule with replacement pattern.
-     (t (substitute-vars (signature-of rule) (replacement-of rule) bindings)))))
+     (t (values (substitute-vars (signature-of rule) (replacement-of rule) bindings)
+                t)))))
 
 (defun apply-function (signature fn bindings)
   (let ((args (mapcar #'(lambda (vn)
@@ -154,10 +156,6 @@
     ((nil) (leibniz.truth:term-false))
     ((t) (leibniz.truth:term-true))
     (otherwise (make-literal-term signature fn-return-value))))
-
-(defun reduce-term (term)
-  ;; TODO
-  term)
 
 ;;
 ;; Axioms

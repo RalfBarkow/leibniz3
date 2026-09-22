@@ -39,6 +39,7 @@
                              (:file "term-functions")
                              (:file "rules-axioms")
                              (:file "contexts")
+                             (:file "rewriting")
                              (:file "truth")
                              (:file "dsl")
                              (:file "html-pages"))))
@@ -65,7 +66,8 @@
                              (:file "sort-tests")
                              (:file "operator-tests")
                              (:file "term-tests")
-                             (:file "rule-axiom-tests"))))
+                             (:file "rule-axiom-tests")
+                             (:file "number-tests"))))
   :perform (test-op (op c)
                     (symbol-call :fiveam :run!
                                  (find-symbol* :all-tests :leibniz.tests))))

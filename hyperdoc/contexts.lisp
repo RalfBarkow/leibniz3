@@ -20,6 +20,9 @@
    (rules :accessor rules-of :type (array rule 1))
    (axioms :accessor axioms-of :type (array axiom 1))))
 
+(defmethod signature-of ((signature signature))
+  signature)
+
 (defmethod print-object ((context context) stream)
   (format stream "#<context ~s from ~s>"
           (-> context page-id-of)

@@ -55,7 +55,7 @@
 
 <p>Evaluation for number terms: <br>
   <leibniz-rule class="tab">
-    x_:ℤ + y_:ℤ ⇒ Lisp:(leibniz.term-functions:term+ x_ y_)
+    x_:ℤ + y_:ℤ ⇒ Lisp:(cl:+ x_ y_)
   </leibniz-rule> <br> 
 </p>
 
@@ -86,7 +86,7 @@
 
 <p>Evaluation for number terms: <br>
   <leibniz-rule class="tab">
-    x_:ℤ - y_:ℤ ⇒ Lisp:(leibniz.term-functions:term- x_ y_)
+    x_:ℤ - y_:ℤ ⇒ Lisp:(cl:- x_ y_)
   </leibniz-rule> <br> 
 </p>
 
@@ -140,7 +140,7 @@
 
 <p>Evaluation for number terms: <br>
   <leibniz-rule class="tab">
-    x_:ℤ × y_:ℤ ⇒ Lisp:(leibniz.term-functions:term* x_ y_)
+    x_:ℤ × y_:ℤ ⇒ Lisp:(cl:* x_ y_)
   </leibniz-rule> <br> 
 </p>
 
@@ -179,10 +179,10 @@
 
 <p>Evaluation for number terms: <br>
   <leibniz-rule class="tab">
-    x_:ℤ div y_:ℤ.nz ⇒ Lisp:(leibniz.term-functions:term-div x_ y_)
+    x_:ℤ div y_:ℤ.nz ⇒ Lisp:(cl:truncate x_ y_)
   </leibniz-rule> <br> 
   <leibniz-rule class="tab">
-    x_:ℤ rem y_:ℤ.nz ⇒ Lisp:(leibniz.term-functions:term-rem x_ y_)
+    x_:ℤ rem y_:ℤ.nz ⇒ Lisp:(cl:rem x_ y_)
   </leibniz-rule>
 </p>
 
@@ -217,7 +217,7 @@
 
 <p>Evaluation for number terms: <br>
   <leibniz-rule class="tab">
-    x_:ℤ^(y_:ℕ.nz) ⇒ Lisp:(leibniz.term-functions:term-exp x_ y_)
+    x_:ℤ^(y_:ℕ.nz) ⇒ Lisp:(cl:expt x_ y_)
   </leibniz-rule>
 </p>
 

@@ -24,11 +24,11 @@
                               (make-instance 'builtin-declaration :name n))
                           builtins)))
 
-(defun term (signature string)
-  (make-term signature (parse-term string)))
+(defun term (signature-or-context string)
+  (make-term (signature-of signature-or-context) (parse-term string)))
 
-(defun literal (signature value)
-  (make-term signature
+(defun literal (signature-or-context value)
+  (make-term (signature-of signature-or-context)
              (make-instance 'literal-term% :value value)))
 
 (defun rule (signature string)

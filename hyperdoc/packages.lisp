@@ -251,6 +251,26 @@
            #:forget-context
            #:*contexts*))
 
+(defpackage #:leibniz.rewriting
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.names
+        #:leibniz.unparser
+        #:leibniz.declarations
+        #:leibniz.sorts
+        #:leibniz.operators
+        #:leibniz.terms
+        #:leibniz.rules-axioms
+        #:leibniz.contexts)
+  (:shadowing-import-from #:leibniz.sorts #:sort)
+  (:local-nicknames (#:views #:html-inspector-views))
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:alexandria
+                #:if-let #:when-let #:compose)
+  (:export #:*context*
+           #:reduce-term))
+
 (defpackage #:leibniz.truth
   (:use #:cl
         #:leibniz.infrastructure

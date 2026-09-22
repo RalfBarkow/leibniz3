@@ -252,7 +252,8 @@
       (error 'no-matching-operator
              :signature signature
              :op-name op-name
-             :arity arity))
+             :arity arity
+             :k-arity k-arity))
     (loop for r in (ranks-of op)
           when (arity<= sg arity (arity-of r))
             return (sorts-of r)
@@ -263,7 +264,8 @@
 (define-condition no-matching-operator (error)
   ((signature :reader signature-of :initarg :signature :type signature)
    (op-name :reader op-name-of :initarg :op-name :type op-name)
-   (arity :reader arity-of :initarg :arity :type list)))
+   (arity :reader arity-of :initarg :arity :type list)
+   (k-arity :reader k-arity-of :initarg :k-arity :type list)))
 
 (define-condition no-matching-rank (error)
   ((arity :reader arity-of :initarg :arity :type list)
