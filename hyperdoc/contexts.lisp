@@ -148,3 +148,20 @@
                                :test #'equal?))))
   (setf (imports-of cdecls) nil))
 
+;;
+;; Make a non-registered context, without dependencies nor dependees.
+;; (mainly for use in tests)
+;;
+
+(defun make-context* (signature &optional rules axioms)
+  (let ((c (make-instance 'context
+                          :hyperbook-id ""
+                          :page-id ""
+                          :declarations nil)))
+    (setf (signature-of c) signature)
+    (setf (sort-graph-of c) (sort-graph-of signature))
+    (when rules
+      (setf (rules-of c) rules))
+    (when axioms
+      (setf (axioms-of c) axioms))
+    c))

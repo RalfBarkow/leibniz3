@@ -1,23 +1,81 @@
-;;;; Rules and axioms
+;;;; Term rewriting
 ;;
 ;;;; Copyright (c) 2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
 (in-package #:leibniz.rewriting)
 
 ;;
-;; A dynamic variable holding the current rewriting context
-;;
-
-(defvar *context* nil)
-
-;;
 ;; Full reduction
 ;;
 
-(defun reduce-term (term)
-  (loop for rule across (rules-of *context*)
+(defun reduce-term (context term)
+  (loop for current = term then next
+        for next = (rewrite-term context current)
+        when (equal? current next)
+          return current))
+
+;;
+;; Single rewrite
+;;
+
+(defun rewrite-term (context term)
+  (loop for rule across (rules-of context)
         do (multiple-value-bind (new-term rewritten?)
-               (apply-rule rule term)
+               (apply-rule context rule term)
              (when rewritten?
                (return new-term)))
         finally (return term)))
+
+;;
+;; Application of a single rule
+;;
+
+(defun match-rule (rule term)
+  (match-term (-> rule signature-of sort-graph-of)
+              (-> rule pattern-of)
+              term))
+
+(defun match-rule-and-check-condition (context rule term)
+  (if-let (bindings (match-rule rule term))
+    (if-let (condition (condition-of rule))
+      (let* ((c (substitute-vars (signature-of rule) condition bindings))
+             (rc (leibniz.rewriting:reduce-term context c)))
+        (values bindings (equal? rc (leibniz.truth:term-true))))
+      (values bindings t))
+    (values nil nil)))
+
+(defun apply-rule (context rule term)
+  (multiple-value-bind (bindings condition?)
+      (match-rule-and-check-condition context rule term)
+    (cond
+     ;; Term doesn't match.
+     ((not bindings) (values term nil))
+     ;; Condition doesn't reduce to "true".
+     ((not condition?) (values term nil))
+     ;; Rule defined by a Lisp function.
+     ((typep (replacement-of rule) 'term-function)
+      (if-let (result (apply-function (signature-of rule) (replacement-of rule) bindings))
+        (values result t)
+        (values  term nil)))
+     ;; Standard rule with replacement pattern.
+     (t (values (substitute-vars (signature-of rule) (replacement-of rule) bindings)
+                t)))))
+
+(defun apply-function (signature fn bindings)
+  (let ((args (mapcar #'(lambda (vn)
+                          (let ((term (gethash vn bindings)))
+                            (and term
+                                 (typep term 'literal-term)
+                                 (value-of term))))
+                      (var-names-of fn))))
+    ;; Apply function only if all args are literal terms.
+    (when (every #'identity args)
+      (make-return-value signature
+                         (apply (symbol-of fn) args)))))
+
+(defun make-return-value (signature fn-return-value)
+  (case fn-return-value
+    ((nil) (leibniz.truth:term-false))
+    ((t) (leibniz.truth:term-true))
+    (otherwise (make-literal-term signature fn-return-value))))
+

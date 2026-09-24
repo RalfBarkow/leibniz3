@@ -107,56 +107,6 @@
           do (setf (aref rules i) rule))
     rules))
 
-(defun match-rule (rule term)
-  (match-term (-> rule signature-of sort-graph-of)
-              (-> rule pattern-of)
-              term))
-
-(defun match-rule-and-check-condition (rule term)
-  (if-let (bindings (match-rule rule term))
-    (if-let (condition (condition-of rule))
-      (let ((c (leibniz.rewriting:reduce-term (substitute-vars (signature-of rule)
-                                                               condition
-                                                               bindings))))
-        (values bindings (equal? c (leibniz.truth:term-true))))
-      (values bindings t))
-    (values nil nil)))
-
-(defun apply-rule (rule term)
-  (multiple-value-bind (bindings condition?)
-      (match-rule-and-check-condition rule term)
-    (cond
-     ;; Term doesn't match.
-     ((not bindings) (values term nil))
-     ;; Condition doesn't reduce to "true".
-     ((not condition?) (values term nil))
-     ;; Rule defined by a Lisp function.
-     ((typep (replacement-of rule) 'term-function)
-      (if-let (result (apply-function (signature-of rule) (replacement-of rule) bindings))
-        (values result t)
-        (values  term nil)))
-     ;; Standard rule with replacement pattern.
-     (t (values (substitute-vars (signature-of rule) (replacement-of rule) bindings)
-                t)))))
-
-(defun apply-function (signature fn bindings)
-  (let ((args (mapcar #'(lambda (vn)
-                          (let ((term (gethash vn bindings)))
-                            (and term
-                                 (typep term 'literal-term)
-                                 (value-of term))))
-                      (var-names-of fn))))
-    ;; Apply function only if all args are literal terms.
-    (when (every #'identity args)
-      (make-return-value signature
-                         (apply (symbol-of fn) args)))))
-
-(defun make-return-value (signature fn-return-value)
-  (case fn-return-value
-    ((nil) (leibniz.truth:term-false))
-    ((t) (leibniz.truth:term-true))
-    (otherwise (make-literal-term signature fn-return-value))))
-
 ;;
 ;; Axioms
 ;;

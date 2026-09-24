@@ -46,3 +46,6 @@
 (defun axioms (signature &rest strings)
   (make-axioms signature
                (mapcar #'parse-axiom-declaration strings)))
+
+(defun context (signature &optional rules axioms)
+  (make-context* signature rules axioms))

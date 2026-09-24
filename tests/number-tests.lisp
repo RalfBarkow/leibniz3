@@ -29,12 +29,42 @@
 
 ;; Integers
 
-(defvar *integers* (find-context "leibniz" "Integers"))
-
-(defun reduce-in-integer-context (term)
-  (let ((*context* *integers*))
-    (reduce-term term)))
+(defparameter *integers* (find-context "leibniz" "Integers"))
 
 (test integer-arithmetic
   (is (equal? (term *integers* "3")
-              (reduce-in-integer-context (term *integers* "1 + 2")))))
+              (rewrite-term *integers* (term *integers* "1 + 2"))))
+  (is (equal? (term *integers* "3")
+              (reduce-term *integers* (term *integers* "1 + 2"))))
+  (is (equal? (term *integers* "-1")
+              (rewrite-term *integers* (term *integers* "1 - 2"))))
+  (is (equal? (term *integers* "6")
+              (rewrite-term *integers* (term *integers* "2 × 3"))))
+  (is (equal? (term *integers* "2")
+              (rewrite-term *integers* (term *integers* "5 div 2"))))
+  (is (equal? (term *integers* "1")
+              (rewrite-term *integers* (term *integers* "5 rem 2"))))
+  (is (equal? (term *integers* "8")
+              (rewrite-term *integers* (term *integers* "2^(3)")))))
+
+(test integer-comparison
+  (is (equal? (term *integers* "⊤")
+              (rewrite-term *integers* (term *integers* "2 < 3"))))
+  (is (equal? (term *integers* "⊤")
+              (rewrite-term *integers* (term *integers* "3 > 2"))))
+  (is (equal? (term *integers* "⊤")
+              (rewrite-term *integers* (term *integers* "2 ≤ 3"))))
+  (is (equal? (term *integers* "⊤")
+              (rewrite-term *integers* (term *integers* "3 ≥ 2"))))
+  (is (equal? (term *integers* "⊤")
+              (rewrite-term *integers* (term *integers* "2 ≤ 2"))))
+  (is (equal? (term *integers* "⊤")
+              (rewrite-term *integers* (term *integers* "2 ≥ 2"))))
+  (is (equal? (term *integers* "⊥")
+              (rewrite-term *integers* (term *integers* "3 < 2"))))
+  (is (equal? (term *integers* "⊥")
+              (rewrite-term *integers* (term *integers* "2 > 3"))))
+  (is (equal? (term *integers* "⊥")
+              (rewrite-term *integers* (term *integers* "3 ≤ 2"))))
+  (is (equal? (term *integers* "⊥")
+              (rewrite-term *integers* (term *integers* "2 ≥ 3")))))

@@ -218,12 +218,11 @@
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
   (:export #:rule #:make-rule #:make-rules
+           #:term-function
            #:axiom #:make-axiom #:make-axioms
+           #:signature-of
            #:no-booleans-in-signature
-           #:condition-not-boolean
-           #:match-rule
-           #:match-rule-and-check-condition
-           #:apply-rule))
+           #:condition-not-boolean))
 
 (defpackage #:leibniz.contexts
   (:use #:cl
@@ -242,11 +241,10 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
-  (:export #:context
+  (:export #:context #:make-context*
            #:hyperbook-id-of #:page-id-of
            #:declarations-of
            #:dependencies-of #:dependees-of
-           #:signature-of
            #:find-context
            #:forget-context
            #:*contexts*))
@@ -269,7 +267,11 @@
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
   (:export #:*context*
-           #:reduce-term))
+           #:reduce-term
+           #:rewrite-term
+           #:match-rule
+           #:match-rule-and-check-condition
+           #:apply-rule))
 
 (defpackage #:leibniz.truth
   (:use #:cl
@@ -278,6 +280,7 @@
         #:leibniz.sorts
         #:leibniz.operators
         #:leibniz.terms
+        #:leibniz.rules-axioms
         #:leibniz.contexts)
   (:shadowing-import-from #:leibniz.sorts
                           #:sort)
@@ -319,11 +322,13 @@
                 #:👀sort-graph)
   (:import-from #:leibniz.operators
                 #:👀operators)
+  (:import-from #:leibniz.rules-axioms
+                 #:signature-of)
   (:import-from #:leibniz.contexts
                 #:context
                 #:find-context
                 #:forget-context
-                #:sort-graph-of #:signature-of)
+                #:sort-graph-of)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria

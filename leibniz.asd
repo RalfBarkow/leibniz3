@@ -67,6 +67,7 @@
                              (:file "operator-tests")
                              (:file "term-tests")
                              (:file "rule-axiom-tests")
+                             (:file "rewriting-tests")
                              (:file "number-tests"))))
   :perform (test-op (op c)
                     (symbol-call :fiveam :run!
