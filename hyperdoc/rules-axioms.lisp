@@ -186,6 +186,25 @@
     (write-string " | " stream)
     (print-leibniz-syntax condition stream)))
 
+(defmethod print-object ((tf term-function) stream)
+  (print-leibniz-syntax tf stream))
+
+(defmethod print-leibniz-syntax ((tf term-function) stream)
+  (format stream "Lisp:(~A ~{~A~^ ~})"
+          (symbol-of tf)
+          (var-names-of tf)))
+
+(defmethod views:html-representation ((tf term-function) &optional id)
+  (views:html
+    (:span :id id
+           (views:esc "Lisp(")
+           (views:html-representation (symbol-of tf))
+           (loop for vn in (var-names-of tf)
+                 do (views:html
+                      (views:esc " ")
+                      (:span :class "var" (views:esc (identifier-of vn)))))
+           (views:esc ")"))))
+
 (defmethod views:html-representation ((rule rule) &optional id)
   (views:html
     (:span :class "rule" :id id

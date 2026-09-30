@@ -156,3 +156,37 @@
                                (axioms-of cdecls)
                                :test #'equal?))))
   (setf (imports-of cdecls) nil))
+
+;;
+;; Views
+;;
+
+(views:defview 👀sort-graph (c context)
+  (-> c
+    sort-graph-of
+    👀sort-graph
+    (views:rename :title "Sort graph" :priority 2)))
+
+(views:defview 👀operators (c context)
+  (-> c
+    signature-of
+    👀operators
+    (views:rename :title "Operators" :priority 3)))
+
+(views:defview 👀rules (c context)
+  (when-let (rules (rules-of c))
+    (-> rules
+      views:👀items
+      (views:rename :title "Rules" :priority 4))))
+
+(views:defview 👀axioms (c context)
+  (when-let (axioms (axioms-of c))
+    (-> axioms
+      views:👀items
+      (views:rename :title "Axioms" :priority 5))))
+
+(views:defview 👀page (c context)
+  (let ((origin (-> c declarations-of origin-of alexandria:lastcar)))
+    (when (typep origin 'leibniz:leibniz-html-page)
+      (-> (views:👀content origin)
+        (views:rename :title "Page" :priority 6)))))
