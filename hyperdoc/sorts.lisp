@@ -208,6 +208,13 @@
                sorts)))
 
 ;;
+;; Print and HTML representations
+;;
+
+(defmethod print-object ((sort-graph sort-graph) stream)
+  (format stream "#<sort-graph ~{~a~^ ~}>" (kinds sort-graph)))
+
+;;
 ;; Graphviz view
 ;;
 
