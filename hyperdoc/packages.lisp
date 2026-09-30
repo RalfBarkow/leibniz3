@@ -176,7 +176,7 @@
                 #:if-let #:when-let #:compose)
   (:import-from #:serapeum
                 #:dict)
-  (:export #:term #:literal-term
+  (:export #:term #:op-term #:var-term #:literal-term
            #:make-term #:make-term*
            #:make-literal-term #:is-literal?
            #:match-term

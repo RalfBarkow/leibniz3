@@ -10,9 +10,27 @@
 
 (defun reduce-term (context term)
   (loop for current = term then next
-        for next = (rewrite-term context current)
+        for next = (rewrite-leftmost-innermost context current)
         when (equal? current next)
           return current))
+
+;;
+;; Rewrite once recursively
+;;
+
+(defgeneric rewrite-leftmost-innermost (context term))
+
+(defmethod rewrite-leftmost-innermost (context (term term))
+  (rewrite-term context term))
+
+(defmethod rewrite-leftmost-innermost (context (term op-term))
+  (let* ((r-args (mapcar #'(lambda (a)
+                             (reduce-term context a))
+                         (args-of term)))
+         (r-term (make-term* (signature-of context)
+                             (op-name-of term)
+                             r-args)))
+    (rewrite-term context r-term)))
 
 ;;
 ;; Single rewrite
