@@ -15,6 +15,11 @@
                  :initarg :declarations)
    (dependencies :accessor dependencies-of :type list :initform nil)
    (dependees :accessor dependees-of :type list :initform nil)
+   ;; The sort graph is also part of the signature. It is stored
+   ;; nevertheless, because during context construction the sort
+   ;; graph is made before the signature. If an error occurs during
+   ;; signature construction, the sort graph is useful to have for
+   ;; debugging.
    (sort-graph :accessor sort-graph-of :type sort-graph)
    (signature :accessor signature-of :type signature)
    (rules :accessor rules-of :type (array rule 1))
@@ -26,17 +31,16 @@
 (defmethod print-object ((context context) stream)
   (format stream "#<context ~s from ~s>"
           (-> context page-id-of)
-          (-> context hyperbook-id-of hb:find-hyperbook hb:title-of)))
+          (-> context hyperbook-id-of)))
 
 (defmethod views:html-representation ((context context) &optional id)
   (views:html
     (:span :id id
            (views:fmt "Context ~s "
-                      (-> context page-id-of)
-                      )
+                      (-> context page-id-of))
            (:small
             (views:fmt "from ~s"
-                       (-> context hyperbook-id-of hb:find-hyperbook hb:title-of))))))
+                       (-> context hyperbook-id-of))))))
 
 ;;
 ;; Find a context, construct if necessary from its page
@@ -55,9 +59,7 @@
 
 (defun make-context-from-page (hyperbook-id page-id)
   (let* ((page (hb:find-page hyperbook-id page-id))
-         (cdecls (-> page
-                     leibniz:declarations-of)))
-    (push (-> page leibniz:declarations-of) (origin-of cdecls) )
+         (cdecls (leibniz:declarations-of page)))
     (make-context hyperbook-id page-id cdecls)))
 
 (defun make-context (hyperbook-id page-id context-declarations)
@@ -68,6 +70,7 @@
                                  :hyperbook-id hyperbook-id
                                  :page-id page-id
                                  :declarations cdecls)))
+    (push context-declarations (origin-of cdecls) )
     (update-dependency-graph context)
     (normalize-declarations cdecls)
     (process-imports cdecls)
@@ -118,9 +121,11 @@
   (setf (axioms-of cdecls) (mapcar #'normalize (axioms-of cdecls))))
 
 (defun process-imports (cdecls)
-  (let* ((origin-page (-> cdecls origin-of alexandria:lastcar))
-         (origin-hb-id (some-> origin-page hb:hyperbook-of hb:id-of))
-         (origin-page-id (some-> origin-page hb:id-of)))
+  (let* ((origin (-> cdecls origin-of alexandria:lastcar))
+         (origin-hb-id (and (typep origin 'leibniz:leibniz-html-page)
+                            (some-> origin hb:hyperbook-of hb:id-of)))
+         (origin-page-id (and (typep origin 'leibniz:leibniz-html-page)
+                              (some-> origin hb:id-of))))
     (loop for import in (-> cdecls imports-of)
           for hb-id = (hyperbook-of import)
           for page-id = (page-of import)
@@ -151,21 +156,3 @@
                                (axioms-of cdecls)
                                :test #'equal?))))
   (setf (imports-of cdecls) nil))
-
-;;
-;; Make a non-registered context, without dependencies nor dependees.
-;; (mainly for use in tests)
-;;
-
-(defun make-context* (signature &optional rules axioms)
-  (let ((c (make-instance 'context
-                          :hyperbook-id ""
-                          :page-id ""
-                          :declarations nil)))
-    (setf (signature-of c) signature)
-    (setf (sort-graph-of c) (sort-graph-of signature))
-    (when rules
-      (setf (rules-of c) rules))
-    (when axioms
-      (setf (axioms-of c) axioms))
-    c))

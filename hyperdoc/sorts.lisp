@@ -40,6 +40,9 @@
    (kinds :reader kinds-of :initform (make-hash-table :test #'eq)
           :documentation "Maps sorts to their kinds.")))
 
+(defmethod sort-graph-of ((sort-graph sort-graph))
+  sort-graph)
+
 (defmethod equal? ((a sort-graph) (b sort-graph))
   ;; Assuming the sort graph has been correctly constructed, comparing
   ;; "subsorts" is sufficient.

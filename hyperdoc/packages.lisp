@@ -242,7 +242,7 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
-  (:export #:context #:make-context #:make-context-from-page #:make-context*
+  (:export #:context #:make-context #:make-context-from-page
            #:hyperbook-id-of #:page-id-of
            #:declarations-of
            #:dependencies-of #:dependees-of
@@ -267,8 +267,7 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
-  (:export #:*context*
-           #:reduce-term
+  (:export #:reduce-term
            #:rewrite-term
            #:match-rule
            #:match-rule-and-check-condition

@@ -53,8 +53,7 @@
   (let* ((origin (make-instance 'origin
                                 :hyperbook hyperbook
                                 :page page))
-         (cdecls (make-instance 'context-declarations
-                                :origin nil)))
+         (cdecls (make-instance 'context-declarations)))
     (loop for import in imports
           do (push (make-instance 'import-declaration
                                   :origin origin

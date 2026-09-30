@@ -264,10 +264,12 @@
     (print-leibniz-syntax condition stream)))
 
 (defmethod print-object ((cdecls context-declarations) stream)
-  (let ((origin-page (alexandria:lastcar (origin-of cdecls))))
-    (format stream "#<context-declarations :hyperbook ~S :page ~S>"
-            (-> origin-page hb:hyperbook-of hb:id-of)
-            (-> origin-page hb:id-of))))
+  (let ((origin (alexandria:lastcar (origin-of cdecls))))
+    (if (typep origin 'leibniz:leibniz-html-page)
+        (format stream "#<context-declarations :hyperbook ~S :page ~S>"
+                (-> origin hb:hyperbook-of hb:id-of)
+                (-> origin hb:id-of))
+        (write-string "#<context-declarations>" stream))))
 
 ;;
 ;; print-object is print-leibniz-syntax for all declarations
@@ -440,11 +442,13 @@
                       (condition-of decl)))))
 
 (defmethod views:html-representation ((cdecls context-declarations) &optional id)
-  (let ((origin-page (alexandria:lastcar (origin-of cdecls))))
+  (let ((origin (alexandria:lastcar (origin-of cdecls))))
     (views:html
       (:span :id id
-             (views:fmt "Declarations from page ~s"
-                        (-> origin-page hb:title-of))))))
+             (if (typep origin 'leibniz:leibniz-html-page)
+                 (views:fmt "Declarations from page ~s"
+                            (-> origin hb:title-of))
+                 (views:fmt "Declarations"))))))
 
 ;;
 ;; Add a "copy source to clipboard" button to views
