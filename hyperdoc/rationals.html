@@ -1,0 +1,239 @@
+<h1>Rational numbers</h1>
+
+<p>Imports <leibniz-import page="Integers"/>.
+</p>
+
+<p>Requires special terms (<leibniz-builtin>rationals</leibniz-builtin>) that cannot be implemented in Leibniz itself. They are written with a division slash, which may not be surrounded by spaces, e.g. <pre>1/3</pre> or <pre>-2/5</pre>.
+</p>
+
+<p>The sort <leibniz-sort>ℚ</leibniz-sort> describes the rational numbers. The integers are a subsort: <leibniz-subsort>ℤ ⊆ ℚ</leibniz-subsort>.
+</p>
+
+<p>There is a subsort <leibniz-subsort>ℚ.nz ⊆ ℚ</leibniz-subsort> for the non-zero rational numbers, with <leibniz-subsort>ℤ.nz ⊆ ℚ.nz</leibniz-subsort>.
+</p>
+
+<p>Another subsort, <leibniz-subsort>ℚ.nn ⊆ ℚ</leibniz-subsort>, describes the non-negative rational numbers.
+</p>
+
+<p>The positive rational numbers, <leibniz-sort>ℚ.p</leibniz-sort>, are both non-zero (<leibniz-subsort>ℚ.p ⊆ ℚ.nz</leibniz-subsort>) and non-negative (<leibniz-subsort>ℚ.p ⊆ ℚ.nn</leibniz-subsort>).
+</p>
+
+<p>The natural numbers are always non-negative (<leibniz-subsort>ℕ ⊆ ℚ.nn</leibniz-subsort>), and the non-zero natural numbers are positive (<leibniz-subsort>ℕ.nz ⊆ ℚ.p</leibniz-subsort>).
+</p>
+
+<h4>Arithmetic</h4>
+
+<h5>Addition</h5>
+
+<p>The sum of two rational numbers is a rational number: <br>
+  <leibniz-operator class="tab">ℚ + ℚ : ℚ</leibniz-operator>
+</p>
+
+<p>Important special cases are: <br>
+  <leibniz-operator class="tab">ℚ.p + ℚ.p : ℚ.p</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℚ.nn + ℚ.nn : ℚ.nn</leibniz-operator>x
+</p>
+
+<p>Addition is commutative: <br>
+  <leibniz-axiom class="tab">
+    x_:ℚ, y_:ℚ, x_ + y_ = y_ + x_
+  </leibniz-axiom> <br>
+and associative: <br>
+  <leibniz-axiom class="tab">
+    x_:ℚ, y_:ℚ, z_:ℚ, (x_ + y_) + z_ = x_ + (y_ + z_)
+  </leibniz-axiom>
+</p>
+
+<h6>Rules</h6>
+
+<p>Eliminate zeros: <br>
+  <leibniz-rule class="tab">
+    x_:ℚ + zero_:zero ⇒ x_
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    zero_:zero + x_:ℚ ⇒ x_
+  </leibniz-rule>
+</p>
+
+<p>Evaluation for number terms: <br>
+  <leibniz-rule class="tab">
+    x_:ℚ + y_:ℚ ⇒ Lisp:(cl:+ x_ y_)
+  </leibniz-rule> 
+</p>
+
+<h5>Subtraction</h5>
+
+<p>The difference between two rational numbers is a rational number: <br>
+  <leibniz-operator class="tab">ℚ - ℚ : ℚ</leibniz-operator>
+</p>
+
+<p>The negative of a rational number is a rational number: <br>
+  <leibniz-operator class="tab">-(ℚ) : ℚ</leibniz-operator>
+</p>
+
+<h6>Rules</h6>
+
+<p>Eliminate zeros: <br>
+  <leibniz-rule class="tab">
+    x_:ℚ - zero_:zero ⇒ x_
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    zero_:zero - x_:ℚ ⇒ -(x_)
+  </leibniz-rule>
+</p>
+
+<p>Evaluation for number terms: <br>
+  <leibniz-rule class="tab">
+    x_:ℚ - y_:ℚ ⇒ Lisp:(cl:- x_ y_)
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    -(x_:ℚ) ⇒ Lisp:(cl:- x_)
+  </leibniz-rule>
+</p>
+
+<h5>Multiplication</h5>
+
+<p>The product of two rational numbers is a rational number: <br>
+  <leibniz-operator class="tab">ℚ × ℚ : ℚ</leibniz-operator>
+</p>
+
+<p>Important special cases are: <br>
+  <leibniz-operator class="tab">ℚ.p × ℚ.p : ℚ.p</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℚ.nn × ℚ.nn : ℚ.nn</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℚ.nz × ℚ.nz : ℚ.nz</leibniz-operator>
+</p>
+
+<p>Multiplication is commutative: <br>
+  <leibniz-axiom class="tab">
+    x_:ℚ, y_:ℚ, x_ × y_ = y_ × x_
+  </leibniz-axiom> <br>
+and associative: <br>
+  <leibniz-axiom class="tab">
+    x_:ℚ, y_:ℚ, z_:ℚ, (x_ × y_) × z_ = x_ × (y_ × z_)
+  </leibniz-axiom>
+</p>
+
+<p>Addition is distributive over multiplication: <br>
+  <leibniz-axiom class="tab">
+    x_:ℚ, y_:ℚ, z_:ℚ, x_ × (y_ + z_) = (x_ × y_) + (x_ × z_)
+  </leibniz-axiom>
+</p>
+
+<h6>Rules</h6>
+
+<p>Eliminate zeros: <br>
+  <leibniz-rule class="tab">
+    x_:ℚ × zero_:zero ⇒ 0
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    zero_:zero × x_:ℚ ⇒ 0
+  </leibniz-rule>
+</p>
+
+<p>Eliminate ones: <br>
+  <leibniz-rule class="tab">
+    one_:one × x_:ℚ ⇒ x_
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    x_:ℚ × one_:one ⇒ x_
+  </leibniz-rule>
+</p>
+
+<p>Evaluate for literals: <br>
+  <leibniz-rule class="tab">
+    x_:ℚ × y_:ℚ ⇒ Lisp:(cl:* x_ y_)
+  </leibniz-rule>
+</p>
+
+<h5>Division</h5>
+
+<p>The quotient of a rational number and a non-zero rational number is a rational number: <br>
+  <leibniz-operator class="tab">ℚ ÷ ℚ.nz : ℚ</leibniz-operator>
+</p>
+
+<p>Important special cases are: <br>
+  <leibniz-operator class="tab">ℚ.nz ÷ ℚ.nz : ℚ.nz</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℚ.nn ÷ ℚ.p : ℚ.nn</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℚ.p ÷ ℚ.p : ℚ.p</leibniz-operator>
+</p>
+
+<h6>Rules</h6>
+
+<p>Elimination of zeros and ones: <br>
+  <leibniz-rule class="tab">
+    z_:zero ÷ x_:ℚ.nz ⇒ 0
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    x_:ℚ ÷ one_:one ⇒ x_
+  </leibniz-rule>
+</p>
+
+<p>Evaluate for literals: <br>
+  <leibniz-rule class="tab">
+    x_:ℚ ÷ y_:ℚ.nz ⇒ Lisp:(cl:/ x_ y_)
+  </leibniz-rule>
+</p>
+
+<p>Note that division by zero is excluded by the definition of the division operator. <pre>1 ÷ 0 : [ℚ]</pre> has no sort, only a kind, which is an error indicator. There is no rewrite rule either that would transform this term into a valid one.
+</p>
+
+<h5>Exponentiation</h5>
+
+<p>Exponentiation is defined for non-zero rational number to any integer power: <br>
+  <leibniz-operator class="tab">ℚ.nz^(ℤ.nz) : ℚ.nz</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℚ.nz^(zero) : one/leibniz-operator>
+</p>
+
+<p>An important special case is: <br>
+  <leibniz-operator class="tab">ℚ.p^(ℤ.nz) : ℚ.p</leibniz-operator>
+</p>
+
+<h6>Rules</h6>
+
+<p>Eliminate zeros: <br>
+  <leibniz-rule class="tab">
+    (x_:ℚ.nz)^(z_:zero) ⇒ 1
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    (z_:zero)^(x_:ℕ.nz) ⇒ 0
+  </leibniz-rule>
+</p>
+
+<p>Eliminate ones: <br>
+  <leibniz-rule class="tab">
+    (x_:ℚ.nz)^(one_:one) ⇒ x_
+  </leibniz-rule>
+</p>
+
+<p>Evaluate for literals: <br>
+  <leibniz-rule class="tab">
+    (x_:ℤ)^(y_:ℕ.nz) ⇒ Lisp:(cl:expt x_ y_)
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    (x_:ℚ.nz)^(y_:ℤ.nz) ⇒ Lisp:(cl:expt x_ y_)
+  </leibniz-rule>
+</p>
+
+<h5>Comparison</h5>
+
+<p>
+  <leibniz-operator class="tab">< ℚ : 𝔹</leibniz-operator> <br>
+  <leibniz-operator class="tab"> ℚ : 𝔹</leibniz-operator> <br>
+  <leibniz-operator class="tab">≤ ℚ : 𝔹</leibniz-operator> <br>
+  <leibniz-operator class="tab">≥ ℚ : 𝔹</leibniz-operator>
+</p>
+
+<p>Evaluation rules for number terms: <br>
+  <leibniz-rule class="tab">
+    x_:ℚ < y_:ℚ ⇒ Lisp:(cl:< x_ y_)
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    x_:ℚ > y_:ℚ ⇒ Lisp:(cl:> x_ y_)
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    x_:ℚ ≤ y_:ℚ ⇒ Lisp:(cl:<= x_ y_)
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    x_:ℚ ≥ y_:ℚ ⇒ Lisp:(cl:>= x_ y_)
+  </leibniz-rule> <br>
+</p>
