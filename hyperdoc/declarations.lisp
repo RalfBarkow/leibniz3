@@ -49,11 +49,13 @@
 ;; Add an origin object to the origin chain
 
 (defun add-origin (declaration hyperbook-id page-id)
-  (let ((new-origin (make-instance 'origin
-                                   :hyperbook hyperbook-id
-                                   :page page-id
-                                   :origin (origin-of declaration))))
-    (clone-instance declaration :origin new-origin)))
+  (if (and hyperbook-id page-id)
+    (let ((new-origin (make-instance 'origin
+                                     :hyperbook hyperbook-id
+                                     :page page-id
+                                     :origin (origin-of declaration))))
+      (clone-instance declaration :origin new-origin))
+    declaration))
 
 ;; The concrete declaration classes
 

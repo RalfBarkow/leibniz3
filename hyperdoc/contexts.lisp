@@ -51,22 +51,24 @@
        (remhash (cons hyperbook-id page-id) *contexts*)
        (error "Circular import of ~s/~s" hyperbook-id page-id))
       (context context)
-      (t (setf (gethash (cons hyperbook-id page-id) *contexts*)
-               :under-construction)
-         (setf (gethash (cons hyperbook-id page-id) *contexts*)
-               (make-context hyperbook-id page-id))))))
+      (t (make-context-from-page hyperbook-id page-id)))))
 
-(defun make-context (hyperbook-id page-id)
+(defun make-context-from-page (hyperbook-id page-id)
   (let* ((page (hb:find-page hyperbook-id page-id))
          (cdecls (-> page
-                     leibniz:declarations-of
-                     clone-instance))
+                     leibniz:declarations-of)))
+    (push (-> page leibniz:declarations-of) (origin-of cdecls) )
+    (make-context hyperbook-id page-id cdecls)))
+
+(defun make-context (hyperbook-id page-id context-declarations)
+  (setf (gethash (cons hyperbook-id page-id) *contexts*)
+               :under-construction)
+  (let* ((cdecls (clone-instance context-declarations))
          (context (make-instance 'context
                                  :hyperbook-id hyperbook-id
                                  :page-id page-id
                                  :declarations cdecls)))
     (update-dependency-graph context)
-    (push (-> page leibniz:declarations-of) (origin-of cdecls) )
     (normalize-declarations cdecls)
     (process-imports cdecls)
     (setf (sort-graph-of context)
@@ -87,6 +89,8 @@
           (make-rules (signature-of context) (rules-of cdecls)))
     (setf (axioms-of context)
           (make-axioms (signature-of context) (axioms-of cdecls)))
+    (setf (gethash (cons hyperbook-id page-id) *contexts*)
+          context)
     context))
 
 (defun update-dependency-graph (context)
@@ -115,8 +119,8 @@
 
 (defun process-imports (cdecls)
   (let* ((origin-page (-> cdecls origin-of alexandria:lastcar))
-         (origin-hb-id (-> origin-page hb:hyperbook-of hb:id-of))
-         (origin-page-id (-> origin-page hb:id-of)))
+         (origin-hb-id (some-> origin-page hb:hyperbook-of hb:id-of))
+         (origin-page-id (some-> origin-page hb:id-of)))
     (loop for import in (-> cdecls imports-of)
           for hb-id = (hyperbook-of import)
           for page-id = (page-of import)

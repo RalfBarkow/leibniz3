@@ -47,5 +47,30 @@
   (make-axioms signature
                (mapcar #'parse-axiom-declaration strings)))
 
-(defun context (signature &optional rules axioms)
-  (make-context* signature rules axioms))
+(defun context (&key (hyperbook "") page
+                     imports builtins
+                     sorts subsorts ops rules axioms)
+  (let* ((origin (make-instance 'origin
+                                :hyperbook hyperbook
+                                :page page))
+         (cdecls (make-instance 'context-declarations
+                                :origin nil)))
+    (loop for import in imports
+          do (push (make-instance 'import-declaration
+                                  :origin origin
+                                  :hyperbook (car import)
+                                  :page (cdr import))
+                   (imports-of cdecls)))
+    (setf (builtins-of cdecls)
+          (mapcar #'parse-builtin-declaration builtins))
+    (setf (sorts-of cdecls)
+          (mapcar #'parse-sort-declaration sorts))
+    (setf (subsorts-of cdecls)
+          (mapcar #'parse-subsort-declaration subsorts))
+    (setf (ops-of cdecls)
+          (mapcar #'parse-op-declaration ops))
+    (setf (rules-of cdecls)
+          (mapcar #'parse-rule-declaration rules))
+    (setf (axioms-of cdecls)
+          (mapcar #'parse-axiom-declaration axioms))
+    (make-context hyperbook page cdecls)))

@@ -98,7 +98,8 @@
                     (#:hd #:hyperdoc))
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
-  (:export #:parse-sort-declaration
+  (:export #:parse-builtin-declaration
+           #:parse-sort-declaration
            #:parse-subsort-declaration
            #:parse-sort-or-subsort-declaration
            #:parse-op-declaration
@@ -241,7 +242,7 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
-  (:export #:context #:make-context*
+  (:export #:context #:make-context #:make-context-from-page #:make-context*
            #:hyperbook-id-of #:page-id-of
            #:declarations-of
            #:dependencies-of #:dependees-of

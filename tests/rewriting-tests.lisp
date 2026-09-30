@@ -27,28 +27,29 @@
 
 (in-suite rewriting)
 
-(defparameter *signature*
-  (signature (sort-graph "A" "𝔹")
-             nil
-             "an-A : A"
-             "f(A) : A"
-             "⊤ : 𝔹"
-             "⊥ : 𝔹"))
+(defparameter *context*
+  (context :hyperbook "rewriting-tests"
+           :page "base"
+           :sorts '("A" "𝔹")
+           :ops '("an-A : A"
+                  "f(A) : A"
+                  "⊤ : 𝔹"
+                  "⊥ : 𝔹")))
 
-(defun context-with-rule (signature rule)
-  (context signature (rules signature rule)))
+(defun context-with-rule (rule)
+  (context :hyperbook "rewriting-tests"
+           :page rule
+           :imports '(("rewriting-tests" . "base"))
+           :rules (list rule)))
 
 (test rule-application
-  (is (equal? (term *signature* "f(an-A)")
-              (rewrite-term (context-with-rule *signature*
-                                               "a_:A, a_ ⇒ f(a_)")
-                            (term *signature* "an-A"))))
+  (is (equal? (term *context* "f(an-A)")
+              (rewrite-term (context-with-rule "a_:A, a_ ⇒ f(a_)")
+                            (term *context* "an-A"))))
 
-  (is (equal? (term *signature* "f(an-A)")
-              (rewrite-term (context-with-rule *signature*
-                                               "a_:A, a_ ⇒ f(a_) | ⊤")
-                            (term *signature* "an-A"))))
-  (is (equal? (term *signature* "an-A")
-              (rewrite-term (context-with-rule *signature*
-                                               "a_:A, a_ ⇒ f(a_) | ⊥")
-                            (term *signature* "an-A")))))
+  (is (equal? (term *context* "f(an-A)")
+              (rewrite-term (context-with-rule "a_:A, a_ ⇒ f(a_) | ⊤")
+                            (term *context* "an-A"))))
+  (is (equal? (term *context* "an-A")
+              (rewrite-term (context-with-rule "a_:A, a_ ⇒ f(a_) | ⊥")
+                            (term *context* "an-A")))))
