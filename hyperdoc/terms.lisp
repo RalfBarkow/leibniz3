@@ -205,6 +205,10 @@
          (value (gethash name bindings)))
     (or value pattern)))
 
+(defmethod substitute-vars (signature (pattern literal-term) (bindings hash-table))
+  (declare (ignore signature bindings))
+  pattern)
+
 ;;
 ;; HTML representations for terms
 ;;

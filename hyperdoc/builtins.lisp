@@ -44,3 +44,18 @@
     ((= 1 value) (list (name :sort "one")))
     ((> value 0) (list (name :sort "ℕ.nz")))
     (t (list (name :sort "ℤ.nz")))))
+
+;;
+;; Rationals
+;;
+
+(defmethod check-if-allowed ((value ratio) builtins)
+  (declare (ignore value))
+  (unless (member "rationals" builtins :test #'equal)
+    (undeclared-builtin-error "rationals")))
+
+(defmethod literal-sorts ((value ratio))
+  (cond
+    ((> value 0) (list (name :sort "ℚ.p")))
+    ;; Zeros are never of type ratio
+    (t (list (name :sort "ℚ.nz")))))

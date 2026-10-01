@@ -110,7 +110,7 @@
 ;; Literals
 ;;
 
-(defrule literal (or integer-number rational-number fp-number string-literal))
+(defrule literal (or rational-number fp-number integer-number string-literal))
 
 ;;
 ;; Whitespace
