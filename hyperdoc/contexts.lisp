@@ -74,6 +74,8 @@
     (update-dependency-graph context)
     (normalize-declarations cdecls)
     (process-imports cdecls)
+    (setf (gethash (cons hyperbook-id page-id) *contexts*)
+          context)
     (setf (sort-graph-of context)
           (handler-case
               (make-sort-graph (sorts-of cdecls) (subsorts-of cdecls))
@@ -92,8 +94,6 @@
           (make-rules (signature-of context) (rules-of cdecls)))
     (setf (axioms-of context)
           (make-axioms (signature-of context) (axioms-of cdecls)))
-    (setf (gethash (cons hyperbook-id page-id) *contexts*)
-          context)
     context))
 
 (defun update-dependency-graph (context)
