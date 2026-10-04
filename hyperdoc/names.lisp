@@ -79,30 +79,31 @@
 ;; by identifier (a string).
 ;;
 
-(defvar *names*)
+(defvar *names* nil)
 
 (eval-when (:load-toplevel :execute)
-  (setf *names* (make-hash-table :test #'eq))
-  ;; Singleton name kinds: the unique name object is created right here.
-  (setf (gethash :bracket *names*)
-        (make-instance 'bracket-op-name))
-  (setf (gethash :subscript *names*)
-        (make-instance 'subscript-op-name))
-  (setf (gethash :superscript *names*)
-        (make-instance 'superscript-op-name))
-  (setf (gethash :tuple *names*)
-        (make-instance 'tuple-op-name))
-  ;; Name kinds based on an identifier: create an empty hash table.
-  (setf (gethash :prefix *names*)
-        (make-hash-table :test #'equal))
-  (setf (gethash :infix *names*)
-        (make-hash-table :test #'equal))
-  (setf (gethash :noarg *names*)
-        (make-hash-table :test #'equal))
-  (setf (gethash :sort *names*)
-        (make-hash-table :test #'equal))
-  (setf (gethash :var *names*)
-        (make-hash-table :test #'equal)))
+  (unless *names*
+    (setf *names* (make-hash-table :test #'eq))
+    ;; Singleton name kinds: the unique name object is created right here.
+    (setf (gethash :bracket *names*)
+          (make-instance 'bracket-op-name))
+    (setf (gethash :subscript *names*)
+          (make-instance 'subscript-op-name))
+    (setf (gethash :superscript *names*)
+          (make-instance 'superscript-op-name))
+    (setf (gethash :tuple *names*)
+          (make-instance 'tuple-op-name))
+    ;; Name kinds based on an identifier: create an empty hash table.
+    (setf (gethash :prefix *names*)
+          (make-hash-table :test #'equal))
+    (setf (gethash :infix *names*)
+          (make-hash-table :test #'equal))
+    (setf (gethash :noarg *names*)
+          (make-hash-table :test #'equal))
+    (setf (gethash :sort *names*)
+          (make-hash-table :test #'equal))
+    (setf (gethash :var *names*)
+          (make-hash-table :test #'equal))))
 
 (defun name (kind &optional identifier)
   (let ((names-of-kind (gethash kind *names*)))
