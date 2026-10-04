@@ -328,7 +328,8 @@
                 #:context
                 #:find-context
                 #:forget-context
-                #:sort-graph-of)
+                #:sort-graph-of
+                #:declarations-of)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria

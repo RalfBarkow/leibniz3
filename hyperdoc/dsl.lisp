@@ -50,6 +50,7 @@
 (defun context (&key (hyperbook "") page
                      imports builtins
                      sorts subsorts ops rules axioms)
+  (forget-context hyperbook page)
   (let* ((origin (make-instance 'origin
                                 :hyperbook hyperbook
                                 :page page))

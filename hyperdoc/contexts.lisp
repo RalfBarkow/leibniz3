@@ -64,13 +64,13 @@
 
 (defun make-context (hyperbook-id page-id context-declarations)
   (setf (gethash (cons hyperbook-id page-id) *contexts*)
-               :under-construction)
+        :under-construction)
   (let* ((cdecls (clone-instance context-declarations))
          (context (make-instance 'context
                                  :hyperbook-id hyperbook-id
                                  :page-id page-id
                                  :declarations cdecls)))
-    (push context-declarations (origin-of cdecls) )
+    (push context-declarations (origin-of cdecls))
     (update-dependency-graph context)
     (normalize-declarations cdecls)
     (process-imports cdecls)

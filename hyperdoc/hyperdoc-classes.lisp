@@ -51,9 +51,11 @@ derived from them. They can be declarations, context items, or errors.")))
 
 (defmethod hd:load-page :after ((page leibniz-html-page))
   (forget-context (-> page hb:hyperbook-of hb:id-of) (-> page hb:id-of))
-  (setf (declarations-of page) (extract-declarations page))
-  (assign-code-objects-from-declarations (declarations-of page)
-                                         (code-objects-of page)))
+  (let ((declarations (extract-declarations page)))
+    (setf (declarations-of page) declarations)
+    (when declarations
+      (assign-code-objects-from-declarations declarations
+                                             (code-objects-of page)))))
 
 ;;
 ;; Sort graph view on pages
