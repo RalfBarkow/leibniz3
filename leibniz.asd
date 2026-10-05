@@ -16,7 +16,8 @@
                :trivia
                :alexandria
                :serapeum
-               :arrow-macros)
+               :arrow-macros
+               :float-features)
   :components ((:module "hyperdoc"
                 :serial t
                 :components ((:file "packages")

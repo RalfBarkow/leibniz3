@@ -59,3 +59,18 @@
     ((> value 0) (list (name :sort "ℚ.p")))
     ;; Zeros are never of type ratio
     (t (list (name :sort "ℚ.nz")))))
+
+;;
+;; Floats
+;;
+
+(defmethod check-if-allowed ((value double-float) builtins)
+  (declare (ignore value))
+  (unless (member "floats" builtins :test #'equal)
+    (undeclared-builtin-error "floats")))
+
+(defmethod literal-sorts ((value double-float))
+  (cond
+    ((float-features:float-nan-p value) (list (name :sort "FP64.NaN")))
+    ((float-features:float-infinity-p value) (list (name :sort "FP64.inf")))
+    (t (list (name :sort "FP64")))))

@@ -129,3 +129,49 @@
               (rewrite-term *rationals* (term *rationals* "2/3 ≤ 2/5"))))
   (is (equal? (term *rationals* "⊥")
               (rewrite-term *rationals* (term *rationals* "2/5 ≥ 2/3")))))
+
+;; Floats
+
+(defparameter *floats*
+  (context :hyperbook "number-tests"
+           :page "floats-with-non-literals"
+           :imports '(("leibniz" . "Floating-point numbers"))
+           :ops '("a-float : FP64")))
+
+(test float-arithmetic
+  (is (equal? (term *floats* "1.0")
+              (rewrite-term *floats* (term *floats* "0.5 +. 0.5"))))
+  (is (equal? (term *floats* "a-float +. 1.0")
+              (rewrite-term *floats* (term *floats* "a-float +. 1.0"))))
+  (is (equal? (term *floats* "-1.0")
+              (rewrite-term *floats* (term *floats* "1.0 -. 2.0"))))
+  (is (equal? (term *floats* "2.0")
+              (rewrite-term *floats* (term *floats* "1.0 ×. 2.0"))))
+  (is (equal? (term *floats* "0.5")
+              (reduce-term *floats* (term *floats* "1.0 ÷. 2.0"))))
+  (is (equal? (term *floats* "4.0")
+              (rewrite-term *floats* (term *floats* "expt.(2.0, 2)"))))
+  (is (equal? (term *floats* "4.0")
+              (rewrite-term *floats* (term *floats* "expt.(2.0, 2.0)")))))
+
+(test float-comparison
+  (is (equal? (term *floats* "⊤")
+              (rewrite-term *floats* (term *floats* "0.4 < 0.6"))))
+  (is (equal? (term *floats* "⊤")
+              (rewrite-term *floats* (term *floats* "0.6 > 0.4"))))
+  (is (equal? (term *floats* "⊤")
+              (rewrite-term *floats* (term *floats* "0.4 ≤ 0.6"))))
+  (is (equal? (term *floats* "⊤")
+              (rewrite-term *floats* (term *floats* "0.6 ≥ 0.4"))))
+  (is (equal? (term *floats* "⊤")
+              (rewrite-term *floats* (term *floats* "0.6 ≤ 0.6"))))
+  (is (equal? (term *floats* "⊤")
+              (rewrite-term *floats* (term *floats* "0.6 ≥ 0.6"))))
+  (is (equal? (term *floats* "⊥")
+              (rewrite-term *floats* (term *floats* "0.6 < 0.4"))))
+  (is (equal? (term *floats* "⊥")
+              (rewrite-term *floats* (term *floats* "0.4 > 0.6"))))
+  (is (equal? (term *floats* "⊥")
+              (rewrite-term *floats* (term *floats* "0.6 ≤ 0.4"))))
+  (is (equal? (term *floats* "⊥")
+              (rewrite-term *floats* (term *floats* "0.4 ≥ 0.6")))))
