@@ -6,7 +6,8 @@
 
 (eval-when (:compile-toplevel)
   (import '(fiveam:def-suite fiveam:in-suite
-            fiveam:test fiveam:is fiveam:signals)))
+            fiveam:test fiveam:is fiveam:signals
+            fiveam:for-all fiveam:gen-float)))
 
 (def-suite parser :in leibniz.tests:all-tests)
 
@@ -90,25 +91,47 @@
 
 (test parse-floats
   (is (equal? (make-instance 'literal-term% :value 1.0d0)
-              (parse 'fp-number "1.0")))
+              (parse 'fp-literal "1.0")))
   (is (equal? (make-instance 'literal-term% :value -2.0d0)
-              (parse 'fp-number "-2.0")))
+              (parse 'fp-literal "-2.0")))
   (is (equal? (make-instance 'literal-term% :value 1.5d0)
-              (parse 'fp-number "1.5")))
+              (parse 'fp-literal "1.5")))
   (is (equal? (make-instance 'literal-term% :value 100.0d0)
-              (parse 'fp-number "1e2")))
+              (parse 'fp-literal "1e2")))
   (is (equal? (make-instance 'literal-term% :value -150.0d0)
-              (parse 'fp-number "-1.5e2")))
+              (parse 'fp-literal "-1.5e2")))
   (is (equal? (make-instance 'literal-term% :value 0.5d0)
-              (parse 'fp-number "5e-1"))))
+              (parse 'fp-literal "5e-1")))
+  (is (equal? (make-instance 'literal-term%
+                             :value float-features:double-float-nan)
+              (parse 'fp-literal "NaN")))
+  (is (equal? (make-instance 'literal-term%
+                             :value float-features:double-float-positive-infinity)
+              (parse 'fp-literal "Inf")))
+  (is (equal? (make-instance 'literal-term%
+                             :value float-features:double-float-negative-infinity)
+              (parse 'fp-literal "-Inf")))
+  (is (equal? (parse 'fp-literal "Inf")
+              (parse 'fp-literal "+Inf"))))
 
 (test parse-invalid-floats
   (signals esrap-parse-error
     ;; Has neither fractional part nor exponent
-    (parse 'fp-number "1"))
+    (parse 'fp-literal "1"))
   (signals esrap-parse-error
     ;; Has d as an exponent marker
-    (parse 'fp-number "1d0")))
+    (parse 'fp-literal "1d0")))
+
+(defun unparse-parse (x)
+  (let* ((term (make-instance 'literal-term% :value x))
+         (printed (with-output-to-string (s)
+                    (leibniz.unparser:print-leibniz-syntax term s)))
+         (parsed (parse 'fp-literal printed)))
+    (value-of parsed)))
+
+(test unparse-parse-floats
+  (for-all ((x (gen-float :type 'double-float)))
+    (is (> 1.0d-15 (/  (abs (- x (unparse-parse x))) (abs x))))))
 
 ;;
 ;; Strings

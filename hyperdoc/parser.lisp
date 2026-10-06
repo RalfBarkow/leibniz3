@@ -77,10 +77,27 @@
                          (text fractional-part)
                          ".0"))
            (exponent (if exponent-part
-                         (str:concat "e" (princ-to-string (second exponent-part)))
-                         "e0")))
-      (make-instance 'literal-term%
-       :value (parse-float:parse-float (str:concat integer fraction exponent))))))
+                         (str:concat "d" (princ-to-string (second exponent-part)))
+                         "d0")))
+      (parse-float:parse-float (str:concat integer fraction exponent)
+                               :exponent-character #\d
+                               :type 'double-float))))
+
+(defrule fp-infinity (and (? (or "+" "-")) "Inf")
+  (:destructure (sign inf)
+    (declare (ignore inf))
+    (cond
+      ((or (null sign)
+            (string= sign "+"))
+       float-features:double-float-positive-infinity)
+      (t float-features:double-float-negative-infinity))))
+
+(defrule fp-nan "NaN"
+  (:constant float-features:double-float-nan))
+
+(defrule fp-literal (or fp-nan fp-infinity fp-number)
+  (:lambda (value)
+    (make-instance 'literal-term% :value value)))
 
 ;;
 ;; Strings
@@ -110,7 +127,7 @@
 ;; Literals
 ;;
 
-(defrule literal (or rational-number fp-number integer-number string-literal))
+(defrule literal (or rational-number fp-literal integer-number string-literal))
 
 ;;
 ;; Whitespace

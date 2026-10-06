@@ -31,6 +31,10 @@ objects for which no specific method is defined."))
 (defmethod equal? ((a number) (b number))
   (= a b))
 
+(defmethod equal? ((a (eql float-features:double-float-nan))
+                   (b (eql float-features:double-float-nan)))
+  t)
+
 ;; Class instances: compare slotwise
 
 (defmethod equal? ((a standard-object) (b standard-object))

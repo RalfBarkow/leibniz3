@@ -204,7 +204,30 @@
   (print-leibniz-syntax term stream))
 
 (defmethod print-leibniz-syntax ((term literal-term%) stream)
-  (print-object (value-of term) stream))
+  (print-leibniz-syntax (value-of term) stream))
+
+(defmethod print-leibniz-syntax ((s string) stream)
+  (print-object s stream))
+
+(defmethod print-leibniz-syntax ((x number) stream)
+  (print-object x stream))
+
+(defmethod print-leibniz-syntax ((x double-float) stream)
+  (write-string
+   (cond
+     ((float-features:float-nan-p x) "Nan")
+     ((float-features:float-infinity-p x)
+      (if (> 0 x)
+          "Inf"
+          "-Inf"))
+     (t (str:replace-using
+         (list "d" "e"
+               "e0$" ""
+               "\.0$" "."
+               "\.0e" "e")
+         (princ-to-string x)
+         :regex t)))
+   stream))
 
 (defmethod print-object ((fn function-term%) stream)
   (print-leibniz-syntax fn stream))

@@ -61,7 +61,7 @@
   (print-leibniz-syntax term stream))
 
 (defmethod print-leibniz-syntax ((term literal-term) stream)
-  (print-object (value-of term) stream))
+  (print-leibniz-syntax (value-of term) stream))
 
 ;; Make terms from op names and args
 
