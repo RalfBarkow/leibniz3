@@ -73,6 +73,19 @@
                     (symbol-call :fiveam :run!
                                  (find-symbol* :all-tests :leibniz.tests))))
 
+(defsystem :leibniz/examples
+  :description "Leibniz examples"
+  :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
+  :license  "GPL"
+  :version "0.0.1"
+  :source-control (:git "https://codeberg.org/khinsen/leibniz.git")
+  :serial t
+  :depends-on (:leibniz)
+  :components ((:module "examples"
+                :serial t
+                :components ((:file "packages")
+                             (:file "hyperdoc")))))
+
 (defsystem :leibniz/explorer
   :description "Exploration environment for the Leibniz"
   :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
