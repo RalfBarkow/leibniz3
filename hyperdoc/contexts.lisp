@@ -23,7 +23,7 @@
    (sort-graph :accessor sort-graph-of :type sort-graph)
    (signature :accessor signature-of :type signature)
    (rules :accessor rules-of :type (array rule 1))
-   (axioms :accessor axioms-of :type (array axiom 1))))
+   (equations :accessor equations-of :type (array equation 1))))
 
 (defmethod signature-of ((signature signature))
   signature)
@@ -92,8 +92,8 @@
       (return-from make-context context))
     (setf (rules-of context)
           (make-rules (signature-of context) (rules-of cdecls)))
-    (setf (axioms-of context)
-          (make-axioms (signature-of context) (axioms-of cdecls)))
+    (setf (equations-of context)
+          (make-equations (signature-of context) (equations-of cdecls)))
     context))
 
 (defun update-dependency-graph (context)
@@ -118,7 +118,7 @@
 
 (defun normalize-declarations (cdecls)
   (setf (rules-of cdecls) (mapcar #'normalize (rules-of cdecls)))
-  (setf (axioms-of cdecls) (mapcar #'normalize (axioms-of cdecls))))
+  (setf (equations-of cdecls) (mapcar #'normalize (equations-of cdecls))))
 
 (defun process-imports (cdecls)
   (let* ((origin (-> cdecls origin-of alexandria:lastcar))
@@ -151,9 +151,9 @@
                    do (pushnew (add-origin rule origin-hb-id origin-page-id)
                                (rules-of cdecls)
                                :test #'equal?))
-             (loop for axiom in (axioms-of import-cdecls)
-                   do (pushnew (add-origin axiom origin-hb-id origin-page-id)
-                               (axioms-of cdecls)
+             (loop for equation in (equations-of import-cdecls)
+                   do (pushnew (add-origin equation origin-hb-id origin-page-id)
+                               (equations-of cdecls)
                                :test #'equal?))))
   (setf (imports-of cdecls) nil))
 
@@ -179,11 +179,11 @@
       views:👀items
       (views:rename :title "Rules" :priority 4))))
 
-(views:defview 👀axioms (c context)
-  (when-let (axioms (axioms-of c))
-    (-> axioms
+(views:defview 👀equations (c context)
+  (when-let (equations (equations-of c))
+    (-> equations
       views:👀items
-      (views:rename :title "Axioms" :priority 5))))
+      (views:rename :title "Equations" :priority 5))))
 
 (views:defview 👀page (c context)
   (let ((origin (-> c declarations-of origin-of alexandria:lastcar)))

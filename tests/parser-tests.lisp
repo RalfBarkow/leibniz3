@@ -310,19 +310,19 @@
     ;; No spaces around index
     (parse 'rule-declaration "foo[ 1 ]: x ⇒ y")))
 
-(test parse-axiom-declarations
-  (is (equal? (make-instance 'axiom-declaration
+(test parse-equation-declarations
+  (is (equal? (make-instance 'equation-declaration
                              :label nil
                              :left-pattern (parse 'term "x")
                              :right-pattern (parse 'term "y")
                              :condition nil)
-              (parse 'axiom-declaration "x = y")))
-  (is (equal? (make-instance 'axiom-declaration
+              (parse 'equation-declaration "x = y")))
+  (is (equal? (make-instance 'equation-declaration
                              :label "foo"
                              :left-pattern (parse 'term "x")
                              :right-pattern (parse 'term "y")
                              :condition (parse 'term "c"))
-              (parse 'axiom-declaration "foo: x = y | c")))
+              (parse 'equation-declaration "foo: x = y | c")))
   (loop for expr in '("x = y" "x = y | c" "foo: x_:s, y_:t, x_ = y_")
         do (is (equal expr
-                      (->> expr (parse 'axiom-declaration) princ-to-string)))))
+                      (->> expr (parse 'equation-declaration) princ-to-string)))))

@@ -70,7 +70,7 @@
            #:literal-term%
            #:function-term%
            #:rule-declaration
-           #:axiom-declaration
+           #:equation-declaration
            #:context-declarations
           ;; accessors
           #:hyperbook-of #:page-of #:origin-of #:source-of
@@ -81,7 +81,7 @@
           #:label-of :vars-of #:pattern-of #:replacement-of
           #:left-pattern-of #:right-pattern-of
           #:imports-of #:builtins-of #:subsorts-of #:ops-of
-          #:rules-of #:axioms-of
+          #:rules-of #:equations-of
           ;; functions
           #:add-origin
           #:assign-code-objects-from-declarations
@@ -105,7 +105,7 @@
            #:parse-op-declaration
            #:parse-term
            #:parse-rule-declaration
-           #:parse-axiom-declaration
+           #:parse-equation-declaration
            #:extract-declarations))
 
 (defpackage #:leibniz.sorts
@@ -203,7 +203,7 @@
            #:term< #:term>
            #:term<= #:term>=))
 
-(defpackage #:leibniz.rules-axioms
+(defpackage #:leibniz.rules-equations
   (:use #:cl
         #:leibniz.infrastructure
         #:leibniz.names
@@ -220,7 +220,7 @@
                 #:if-let #:when-let #:compose)
   (:export #:rule #:make-rule #:make-rules
            #:term-function
-           #:axiom #:make-axiom #:make-axioms
+           #:equation #:make-equation #:make-equations
            #:signature-of
            #:no-booleans-in-signature
            #:condition-not-boolean))
@@ -232,7 +232,7 @@
         #:leibniz.declarations
         #:leibniz.sorts
         #:leibniz.operators
-        #:leibniz.rules-axioms)
+        #:leibniz.rules-equations)
   (:shadowing-import-from #:leibniz.sorts
                           #:sort)
   (:local-nicknames (#:hb #:hyperbook)
@@ -259,7 +259,7 @@
         #:leibniz.sorts
         #:leibniz.operators
         #:leibniz.terms
-        #:leibniz.rules-axioms
+        #:leibniz.rules-equations
         #:leibniz.contexts)
   (:shadowing-import-from #:leibniz.sorts #:sort)
   (:local-nicknames (#:views #:html-inspector-views))
@@ -280,7 +280,7 @@
         #:leibniz.sorts
         #:leibniz.operators
         #:leibniz.terms
-        #:leibniz.rules-axioms
+        #:leibniz.rules-equations
         #:leibniz.contexts)
   (:shadowing-import-from #:leibniz.sorts
                           #:sort)
@@ -296,7 +296,7 @@
         #:leibniz.sorts
         #:leibniz.operators
         #:leibniz.terms
-        #:leibniz.rules-axioms
+        #:leibniz.rules-equations
         #:leibniz.contexts)
   (:shadowing-import-from #:leibniz.sorts #:sort)
   (:export #:sort-graph
@@ -305,7 +305,7 @@
            #:term
            #:literal
            #:rule #:rules
-           #:axiom #:axioms))
+           #:equation #:equations))
 
 (defpackage #:leibniz
   (:use #:cl
@@ -322,7 +322,7 @@
                 #:👀sort-graph)
   (:import-from #:leibniz.operators
                 #:👀operators)
-  (:import-from #:leibniz.rules-axioms
+  (:import-from #:leibniz.rules-equations
                  #:signature-of)
   (:import-from #:leibniz.contexts
                 #:context

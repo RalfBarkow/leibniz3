@@ -81,7 +81,7 @@
    (args :reader args-of :initarg :args :type list)
    (sorts :reader sorts-of :initarg :sorts :type list)))
 
-;; Rules and axioms can contain arbitrary terms.
+;; Rules and equations can contain arbitrary terms.
 
 (defclass term% () ())
 
@@ -127,7 +127,7 @@
    (replacement :reader replacement-of :initarg :replacement
                 :type term%)))
 
-(defclass axiom-declaration (leibniz-declaration)
+(defclass equation-declaration (leibniz-declaration)
   ((label :reader label-of :initarg :label :initform nil :type (or null string))
    (vars :reader vars-of :initarg :vars :initform nil :type list)
    (left-pattern :reader left-pattern-of :initarg :left-pattern :type term%)
@@ -154,15 +154,15 @@
         :type list)
    (rules :accessor rules-of :initarg :rules :initform nil
           :type list)
-   (axioms :accessor axioms-of :initarg :axioms :initform nil
-           :type list)))
+   (equations :accessor equations-of :initarg :equations :initform nil
+              :type list)))
 
 (defun assign-code-objects-from-declarations (cdecls code-objects)
   (loop for decls in (list (sorts-of cdecls)
                            (subsorts-of cdecls)
                            (ops-of cdecls)
                            (rules-of cdecls)
-                           (axioms-of cdecls))
+                           (equations-of cdecls))
         do (loop for decl in decls
                  for source = (source-of decl)
                  do  (setf (gethash source code-objects) decl))))
@@ -276,7 +276,7 @@
     (write-string " | " stream)
     (print-leibniz-syntax condition stream)))
 
-(defmethod print-leibniz-syntax ((decl axiom-declaration) stream)
+(defmethod print-leibniz-syntax ((decl equation-declaration) stream)
   (when-let (label (label-of decl))
     (print-object label stream)
     (write-string ": " stream))
@@ -440,12 +440,12 @@
                (:span :class "rule-condition"
                       (views:html-representation condition)))))))
 
-(defmethod views:html-representation ((decl axiom-declaration) &optional id)
+(defmethod views:html-representation ((decl equation-declaration) &optional id)
   (views:html
-    (:span :class "axiom" :id id
+    (:span :class "equation" :id id
            (when-let (label (label-of decl))
              (views:html
-               (:span :class "axiom-label"
+               (:span :class "equation-label"
                       (views:esc label)
                       (views:esc ": "))))
            (loop for var in (vars-of decl)
@@ -454,15 +454,15 @@
                              (views:html-representation var))
                       (views:esc ", ")))
            (views:html
-             (:span :class "axiom-left-pattern"
+             (:span :class "equation-left-pattern"
                     (views:html-representation (left-pattern-of decl)))
              (views:esc " = ")
-             (:span :class "axiom-right-pattern"
+             (:span :class "equation-right-pattern"
                     (views:html-representation (right-pattern-of decl))))
            (when-let (condition (condition-of decl))
              (views:html
                (views:esc " | ")
-               (:span :class "axiom-condition"
+               (:span :class "equation-condition"
                       (views:html-representation condition)))))))
 
 (defmethod views:html-representation ((decl erroneous-declaration) &optional id)

@@ -3,7 +3,7 @@
 <p>Imports <leibniz-import page="Rational numbers"/>.
 </p>
 
-<p>Many programming languages use the label "real numbers" for <a page="Floating-point numbers">floating-point numbers</a>.  In Leibniz, real numbers are the real numbers defined in mathematics. Real numbers cannot be represented in a computer, because the information content of a real number is, in general, infinite. Only well-defined subsets, such as the <a page="Rational numbers">rational numbers</a>, can be represented as a finite sequence of bits. However, Leibniz is not a programming language, but a specification language. Even if you cannot compute with real numbers, you can still talk about real numbers, and define axioms and rules in terms of real numbers.
+<p>Many programming languages use the label "real numbers" for <a page="Floating-point numbers">floating-point numbers</a>.  In Leibniz, real numbers are the real numbers defined in mathematics. Real numbers cannot be represented in a computer, because the information content of a real number is, in general, infinite. Only well-defined subsets, such as the <a page="Rational numbers">rational numbers</a>, can be represented as a finite sequence of bits. However, Leibniz is not a programming language, but a specification language. Even if you cannot compute with real numbers, you can still talk about real numbers, and define equations and rules in terms of real numbers.
 </p>
 
 <p>The sort <leibniz-sort>ℝ</leibniz-sort> describes the real numbers. The rational numbers are a subsort: <leibniz-subsort>ℚ ⊆ ℝ</leibniz-subsort>.
@@ -32,9 +32,9 @@
 </p>
 
 <p>Addition is commutative: <br>
-  <leibniz-axiom class="tab">x_:ℝ, y_:ℝ, x_ + y_ = y_ + x_</leibniz-axiom> <br>
+  <leibniz-equation class="tab">x_:ℝ, y_:ℝ, x_ + y_ = y_ + x_</leibniz-equation> <br>
 and associative: <br>
-  <leibniz-axiom class="tab">x_:ℝ, y_:ℝ, z_:ℝ, (x_ + y_) + z_ = x_ + (y_ + z_)</leibniz-axiom>
+  <leibniz-equation class="tab">x_:ℝ, y_:ℝ, z_:ℝ, (x_ + y_) + z_ = x_ + (y_ + z_)</leibniz-equation>
 </p>
 
 <h6>Rules</h6>
@@ -74,13 +74,13 @@ and associative: <br>
 </p>
 
 <p>Multiplication is commutative: <br>
-  <leibniz-axiom class="tab">x_:ℝ, y_:ℝ, x_ × y_ = y_ × x_</leibniz-axiom> <br>
+  <leibniz-equation class="tab">x_:ℝ, y_:ℝ, x_ × y_ = y_ × x_</leibniz-equation> <br>
 and associative: <br>
-  <leibniz-axiom class="tab">x_:ℝ, y_:ℝ, z_:ℝ, (x_ × y_) × z_ = x_ × (y_ × z_)</leibniz-axiom>
+  <leibniz-equation class="tab">x_:ℝ, y_:ℝ, z_:ℝ, (x_ × y_) × z_ = x_ × (y_ × z_)</leibniz-equation>
 </p>
 
 <p>Addition is distributive over multiplication: <br>
-  <leibniz-axiom class="tab">x_:ℝ, y_:ℝ, z_:ℝ, x_ × (y_ + z_) = (x_ × y_) + (x_ × z_)</leibniz-axiom>
+  <leibniz-equation class="tab">x_:ℝ, y_:ℝ, z_:ℝ, x_ × (y_ + z_) = (x_ × y_) + (x_ × z_)</leibniz-equation>
 </p>
 
 <h6>Rules</h6>

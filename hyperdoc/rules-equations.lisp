@@ -1,8 +1,8 @@
-;;;; Rules and axioms
+;;;; Rules and equations
 ;;
 ;;;; Copyright (c) 2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package #:leibniz.rules-axioms)
+(in-package #:leibniz.rules-equations)
 
 ;;
 ;; Rules
@@ -108,10 +108,10 @@
     rules))
 
 ;;
-;; Axioms
+;; Equations
 ;;
 
-(defclass axiom ()
+(defclass equation ()
   ((signature :reader signature-of :initarg :signature
               :type signature)
    (label :reader label-of :initarg :label
@@ -125,13 +125,13 @@
    (condition :reader condition-of :initarg :condition
               :type (or null term))))
 
-(defgeneric make-axiom (signature declaration))
+(defgeneric make-equation (signature declaration))
 
-(defmethod make-axiom (signature (declaration axiom-declaration))
+(defmethod make-equation (signature (declaration equation-declaration))
   (check-signature-for-boolean signature (condition-of declaration))
   (let ((vars (make-var-table declaration))
         (condition (check-condition-for-boolean signature declaration)))
-    (make-instance 'axiom
+    (make-instance 'equation
                    :signature signature
                    :label (label-of declaration)
                    :vars vars
@@ -143,20 +143,21 @@
                                              vars)
                    :condition condition)))
 
-(defmethod make-axiom (signature (declaration erroneous-declaration))
+(defmethod make-equation (signature (declaration erroneous-declaration))
   (signal (condition-of declaration)))
 
-(defun make-axioms (signature axiom-declarations)
-  (let ((axioms (make-array (length axiom-declarations)
-                            :element-type '(or axiom condition)
-                            :initial-element (make-condition 'unbound-variable))))
-    (loop for axiom-decl in axiom-declarations
+(defun make-equations (signature equation-declarations)
+  (let ((equations (make-array (length equation-declarations)
+                               :element-type '(or equation condition)
+                               :initial-element (make-condition
+                                                 'unbound-variable))))
+    (loop for equation-decl in equation-declarations
           for i from 0
-          for axiom = (handler-case
-                          (make-axiom signature axiom-decl)
-                        (error (c) c))
-          do (setf (aref axioms i) axiom))
-    axioms))
+          for equation = (handler-case
+                             (make-equation signature equation-decl)
+                           (error (c) c))
+          do (setf (aref equations i) equation))
+    equations))
 
 ;;
 ;; Print and HTML representations for rules
@@ -248,14 +249,14 @@
                       (views:html-representation condition)))))))
 
 ;;
-;; Print and HTML representations for axioms
+;; Print and HTML representations for equations
 ;;
 
-(defmethod print-object ((axiom axiom) stream)
-  (print-leibniz-syntax axiom stream))
+(defmethod print-object ((equation equation) stream)
+  (print-leibniz-syntax equation stream))
 
-(defmethod print-leibniz-syntax ((axiom axiom) stream)
-  (let ((vars (-> axiom vars-of alexandria:hash-table-alist
+(defmethod print-leibniz-syntax ((equation equation) stream)
+  (let ((vars (-> equation vars-of alexandria:hash-table-alist
                 (cl:sort #'string<
                          :key #'(lambda (v) (-> v car identifier-of))))))
     (loop for var in vars
@@ -263,18 +264,18 @@
              (write-string ":" stream)
              (loop for sort in (cdr var)
                    do (print-leibniz-syntax sort stream)
-                   (write-string ", " stream))))
-  (print-leibniz-syntax (left-pattern-of axiom) stream)
+                      (write-string ", " stream))))
+  (print-leibniz-syntax (left-pattern-of equation) stream)
   (write-string " = " stream)
-  (print-leibniz-syntax (right-pattern-of axiom) stream)
-  (when-let (condition (condition-of axiom))
+  (print-leibniz-syntax (right-pattern-of equation) stream)
+  (when-let (condition (condition-of equation))
     (write-string " | " stream)
     (print-leibniz-syntax condition stream)))
 
-(defmethod views:html-representation ((axiom axiom) &optional id)
+(defmethod views:html-representation ((equation equation) &optional id)
   (views:html
-    (:span :class "axiom" :id id
-           (let ((vars (-> axiom vars-of alexandria:hash-table-alist
+    (:span :class "equation" :id id
+           (let ((vars (-> equation vars-of alexandria:hash-table-alist
                          (cl:sort #'string<
                                   :key #'(lambda (v) (-> v car identifier-of))))))
              (loop for var in vars
@@ -289,13 +290,13 @@
                                                  (views:html-representation sort)))
                                         (views:esc ", "))))))
            (views:html
-             (:span :class "axiom-left-pattern"
-                    (views:html-representation (left-pattern-of axiom)))
+             (:span :class "equation-left-pattern"
+                    (views:html-representation (left-pattern-of equation)))
              (views:esc " = ")
-             (:span :class "axiom-right-pattern"
-                    (views:html-representation (right-pattern-of axiom))))
-           (when-let (condition (condition-of axiom))
+             (:span :class "equation-right-pattern"
+                    (views:html-representation (right-pattern-of equation))))
+           (when-let (condition (condition-of equation))
              (views:html
                (views:esc " | ")
-               (:span :class "axiom-condition"
+               (:span :class "equation-condition"
                       (views:html-representation condition)))))))

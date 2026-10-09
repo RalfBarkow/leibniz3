@@ -69,10 +69,10 @@
   (render-element element)
   t)
 
-(plump:define-tag-dispatcher (leibniz-axiom-tag *leibniz-tags*) (name)
-  (string-equal name "leibniz-axiom"))
+(plump:define-tag-dispatcher (leibniz-equation-tag *leibniz-tags*) (name)
+  (string-equal name "leibniz-equation"))
 
-(plump:define-tag-printer leibniz-axiom-tag (element)
+(plump:define-tag-printer leibniz-equation-tag (element)
   (render-element element)
   t)
 

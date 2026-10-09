@@ -359,7 +359,7 @@
 (def-parser-function op-declaration)
 
 ;;
-;; Rule and axiom declarations
+;; Rule and equation declarations
 ;;
 
 (defrule rule-label (and op-identifier
@@ -370,7 +370,7 @@
     (list id
           (some-> order-in-brackets second value-of))))
 
-(defrule axiom-label (and op-identifier ":")
+(defrule equation-label (and op-identifier ":")
   (:destructure (id colon)
     (declare (ignore colon))
     id))
@@ -433,22 +433,22 @@
 
 (def-parser-function rule-declaration)
 
-(defrule axiom-declaration (and (? axiom-label)
-                                (? (* var-declaration))
-                                term
-                                (? whitespace) "=" (? whitespace)
-                                term
-                                (? condition-clause))
+(defrule equation-declaration (and (? equation-label)
+                                   (? (* var-declaration))
+                                   term
+                                   (? whitespace) "=" (? whitespace)
+                                   term
+                                   (? condition-clause))
   (:destructure (label vars left ws1 arrow ws2 right condition)
     (declare (ignore ws1 ws2 arrow))
-    (make-instance 'axiom-declaration
+    (make-instance 'equation-declaration
                    :label label
                    :vars vars
                    :left-pattern left
                    :right-pattern right
                    :condition condition)))
 
-(def-parser-function axiom-declaration)
+(def-parser-function equation-declaration)
 
 
 ;;
@@ -511,9 +511,9 @@
                    ((equal tag "leibniz-rule")
                     (push (parse-node text #'parse-rule-declaration)
                           (rules-of cdecls)))
-                   ((equal tag "leibniz-axiom")
-                    (push (parse-node text #'parse-axiom-declaration)
-                          (axioms-of cdecls)))
+                   ((equal tag "leibniz-equation")
+                    (push (parse-node text #'parse-equation-declaration)
+                          (equations-of cdecls)))
                    (t nil))))
              (walk (node)
                (loop for child across (plump:children node)
@@ -530,7 +530,7 @@
         (reverse-list subsorts-of)
         (reverse-list ops-of)
         (reverse-list rules-of)
-        (reverse-list axioms-of)))
+        (reverse-list equations-of)))
     ;; If there are no declarations at all, return nil
     (when (or (imports-of cdecls)
               (builtins-of cdecls)
@@ -538,5 +538,5 @@
               (subsorts-of cdecls)
               (ops-of cdecls)
               (rules-of cdecls)
-              (axioms-of cdecls))
+              (equations-of cdecls))
       cdecls)))

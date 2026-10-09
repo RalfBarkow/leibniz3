@@ -39,17 +39,17 @@
   (make-rules signature
               (mapcar #'parse-rule-declaration strings)))
 
-(defun axiom (signature string)
-  (make-axiom signature
-              (parse-axiom-declaration string)))
+(defun equation (signature string)
+  (make-equation signature
+              (parse-equation-declaration string)))
 
-(defun axioms (signature &rest strings)
-  (make-axioms signature
-               (mapcar #'parse-axiom-declaration strings)))
+(defun equations (signature &rest strings)
+  (make-equations signature
+                  (mapcar #'parse-equation-declaration strings)))
 
 (defun context (&key (hyperbook "") page
                      imports builtins
-                     sorts subsorts ops rules axioms)
+                     sorts subsorts ops rules equations)
   (forget-context hyperbook page)
   (let* ((origin (make-instance 'origin
                                 :hyperbook hyperbook
@@ -71,6 +71,6 @@
           (mapcar #'parse-op-declaration ops))
     (setf (rules-of cdecls)
           (mapcar #'parse-rule-declaration rules))
-    (setf (axioms-of cdecls)
-          (mapcar #'parse-axiom-declaration axioms))
+    (setf (equations-of cdecls)
+          (mapcar #'parse-equation-declaration equations))
     (make-context hyperbook page cdecls)))

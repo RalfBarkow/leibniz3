@@ -64,39 +64,39 @@
        "x_:a, y_:b, x_ + y_ ⇒ f(x_, y_) | y_ == 0"
        "y_:b, x_:a, x_:a, x_ + y_ ⇒ f(x_, y_) | y_ == 0")))
 
-(defun normalized-axiom (expected actual)
+(defun normalized-equation (expected actual)
   (equal? (->> actual
-            (parse 'axiom-declaration)
+            (parse 'equation-declaration)
             leibniz.declarations::normalize)
           (->> expected
-            (parse 'axiom-declaration))))
+            (parse 'equation-declaration))))
 
-(test axiom-normalization
+(test equation-normalization
   ;; extraction of var declarations
-  (is (normalized-axiom
+  (is (normalized-equation
        "x_:a, y_:b, x_ + y_ = f(x_, y_)"
        "x_:a + y_:b = f(x_, y_)"))
-  (is (normalized-axiom
+  (is (normalized-equation
        "x_:a, y_:b, x_ + y_ = f(x_, y_)  | x_ > 0"
        "x_:a + y_:b = f(x_, y_) | x_ > 0"))
-  (is (normalized-axiom
+  (is (normalized-equation
        "x_:a, y_:b, x_ + y_ = f(x_, y_)"
        "x_:a + y_ = f(x_, y_:b)"))
-  (is (normalized-axiom
+  (is (normalized-equation
        "x_:a, y_:b, x_ + y_ = f(x_, y_)  | x_ > 0"
        "x_ + y_ = f(x_, y_:b) | x_:a > 0"))
   ;; sorted var declaration list
-  (is (normalized-axiom
+  (is (normalized-equation
        "x_:a, y_:b, x_ + y_ = f(x_, y_)"
        "y_:b, x_:a, x_ + y_ = f(x_, y_)"))
-  (is (normalized-axiom
+  (is (normalized-equation
        "x_:a, y_:b, x_ + y_ = f(x_, y_) | y_ == 0"
        "y_:b, x_:a, x_ + y_ = f(x_, y_) | y_ == 0"))
   ;; deduplication of var declarations
-  (is (normalized-axiom
+  (is (normalized-equation
        "x_:a, y_:b, x_ + y_ = f(x_, y_)"
        "y_:b, x_:a, x_:a, x_ + y_ = f(x_, y_)"))
-  (is (normalized-axiom
+  (is (normalized-equation
        "x_:a, y_:b, x_ + y_ = f(x_, y_) | y_ == 0"
        "y_:b, x_:a, x_:a, x_ + y_ = f(x_, y_) | y_ == 0")))
 
@@ -106,9 +106,9 @@
     leibniz.declarations::normalize
     (typep <> 'leibniz.declarations::erroneous-declaration)))
 
-(defun axiom-with-bad-var-declarations? (axiom)
-  (-<> axiom
-    (parse 'axiom-declaration <>)
+(defun equation-with-bad-var-declarations? (equation)
+  (-<> equation
+    (parse 'equation-declaration <>)
     leibniz.declarations::normalize
     (typep <> 'leibniz.declarations::erroneous-declaration)))
 
@@ -119,7 +119,7 @@
             "x_:a + y_:b ⇒ f(x_:b, y_:a)")))
   (signals normalization-error
     (normalize
-     (parse 'axiom-declaration
+     (parse 'equation-declaration
             "x_:a + y_:b = f(x_:b, y_:a)"))))
 
 (test missing-var-declarations
@@ -129,7 +129,7 @@
             "x_:a + y_ ⇒ f(x_, y_)")))
   (signals normalization-error
     (normalize
-     (parse 'axiom-declaration
+     (parse 'equation-declaration
             "x_:a + y_ = f(x_, y_)"))))
 
 (test condition-with-undefined-vars
@@ -139,7 +139,7 @@
       "x_:a + y_ ⇒ f(x_, y_) | z_:a > 0")))
   (signals normalization-error
     (normalize
-     (parse 'axiom-declaration
+     (parse 'equation-declaration
       "x_:a + y_ = f(x_, y_) | z_:a > 0"))))
 
 (test replacement-term-with-undefined-vars

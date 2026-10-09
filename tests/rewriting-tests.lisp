@@ -9,7 +9,7 @@
         #:leibniz.sorts
         #:leibniz.operators
         #:leibniz.terms
-        #:leibniz.rules-axioms
+        #:leibniz.rules-equations
         #:leibniz.contexts
         #:leibniz.rewriting
         #:leibniz.dsl

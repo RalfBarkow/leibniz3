@@ -1,15 +1,15 @@
-;;;; Rule and axiom tests
+;;;; Rule and equation tests
 ;;
 ;;;; Copyright (c) 2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(defpackage leibniz.rules-axioms.tests
+(defpackage leibniz.rules-equations.tests
   (:use #:cl
         #:leibniz.infrastructure
         #:leibniz.declarations
         #:leibniz.sorts
         #:leibniz.operators
         #:leibniz.terms
-        #:leibniz.rules-axioms
+        #:leibniz.rules-equations
         #:leibniz.dsl
         #:leibniz.parser
         #:fiveam)
@@ -19,11 +19,11 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:serapeum #:dict))
 
-(in-package :leibniz.rules-axioms.tests)
+(in-package :leibniz.rules-equations.tests)
 
-(def-suite rules-axioms :in leibniz.tests:all-tests)
+(def-suite rules-equations :in leibniz.tests:all-tests)
 
-(in-suite rules-axioms)
+(in-suite rules-equations)
 
 (defparameter *signature-without-boolean*
   (signature (sort-graph "A")
@@ -46,7 +46,7 @@
     (rule *signature-without-boolean*
           "a_:A, a_ ⇒ f(a_) | ⊤"))
   (signals no-booleans-in-signature
-    (axiom *signature-without-boolean*
+    (equation *signature-without-boolean*
            "a_:A, a_ = f(a_) | ⊤"))
   (is (equal? *true*
               (condition-of
@@ -54,8 +54,8 @@
                      "a_:A, a_ ⇒ f(a_) | ⊤"))))
   (is (equal? *true*
               (condition-of
-               (axiom *signature-with-boolean*
-                      "a_:A, a_ = f(a_) | ⊤"))))
+               (equation *signature-with-boolean*
+                         "a_:A, a_ = f(a_) | ⊤"))))
   (signals condition-not-boolean
     (rule *signature-with-boolean*
           "a_:A, a_ ⇒ f(a_) | a_")))

@@ -5,7 +5,7 @@
 (in-package #:leibniz.declarations)
 
 ;;
-;; Normalization is performed only for rules and axioms. It involves:
+;; Normalization is performed only for rules and equations. It involves:
 ;;  - extracting all var declarations from pattern terms and
 ;;    sorting them alphabetically
 ;;  - ensuring that all vars have a sort declaration
@@ -79,14 +79,14 @@
                         :condition (cdr condition*)
                         :replacement (cdr replacement*)))))))
 
-(defmethod normalize ((axiom axiom-declaration))
-  (let* ((left-pattern* (-> axiom
+(defmethod normalize ((equation equation-declaration))
+  (let* ((left-pattern* (-> equation
                           left-pattern-of
                           extract-var-terms))
-         (right-pattern* (-> axiom
+         (right-pattern* (-> equation
                            right-pattern-of
                            extract-var-terms))
-         (condition* (some-> axiom
+         (condition* (some-> equation
                        condition-of
                        extract-var-terms)))
     (let* ((left-pattern-vars (normalize-var-decls (car left-pattern*)))
@@ -100,31 +100,31 @@
            (vars* (normalize-var-decls
                    ;; The last argument of append can be modified
                    ;; by the sort operation in normalize-var-decls!
-                   (append (-> axiom vars-of)
+                   (append (-> equation vars-of)
                            left-pattern-vars
                            right-pattern-vars
                            condition-vars))))
       (cond
         ((not (vars-consistent? vars*))
          (error 'inconsistent-var-declarations
-                :origin (-> axiom origin-of)
-                :source (-> axiom source-of)
+                :origin (-> equation origin-of)
+                :source (-> equation source-of)
                 :vars vars*))
         ((find-undeclared-var vars*)
          (error 'missing-var-declaration
-                :origin (-> axiom origin-of)
-                :source (-> axiom source-of)
+                :origin (-> equation origin-of)
+                :source (-> equation source-of)
                 :var-name (-> (find-undeclared-var vars*)
                             var-name-of)))
         (undefined-condition-vars
          (error 'vars-in-condition-not-in-pattern
-                :origin (-> axiom origin-of)
-                :source (-> axiom source-of)
+                :origin (-> equation origin-of)
+                :source (-> equation source-of)
                 :vars undefined-condition-vars)) 
         (t
-         (make-instance 'axiom-declaration
-                        :origin (-> axiom origin-of)
-                        :source (-> axiom source-of)
+         (make-instance 'equation-declaration
+                        :origin (-> equation origin-of)
+                        :source (-> equation source-of)
                         :vars vars*
                         :left-pattern (cdr left-pattern*)
                         :right-pattern (cdr right-pattern*)
