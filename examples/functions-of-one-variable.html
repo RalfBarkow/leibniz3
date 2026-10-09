@@ -1,0 +1,77 @@
+<h1>Functions of one variable</h1>
+
+<p>Imports <leibniz-import hyperbook="leibniz" page="Real numbers"/>.
+</p>
+
+<p>A function from one real number to a real value has the sort <leibniz-sort>ℝ→ℝ</leibniz-sort>.
+</p>
+
+<p>Function application is denoted by square brackets: <br>
+  <leibniz-operator class="tab">ℝ→ℝ[ℝ] : ℝ</leibniz-operator>
+</p>
+
+<p>Functions can be composed: <br>
+  <leibniz-operator class="tab">ℝ→ℝ ⚬ ℝ→ℝ : ℝ→ℝ</leibniz-operator> <br>
+  <leibniz-rule class="tab">f_:ℝ→ℝ, g_:ℝ→ℝ, x_:ℝ, (f_ ⚬ g_)[x_] ⇒ f_[g_[x_]]</leibniz-rule>
+</p>
+
+<p>The sum, difference, product, and quotient of two functions are functions: <br>
+  <leibniz-operator class="tab">ℝ→ℝ + ℝ→ℝ : ℝ→ℝ</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℝ→ℝ - ℝ→ℝ : ℝ→ℝ</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℝ→ℝ × ℝ→ℝ : ℝ→ℝ</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℝ→ℝ ÷ ℝ→ℝ : ℝ→ℝ</leibniz-operator>
+</p>
+
+
+<p>Addition and multiplication are commutative and associative: <br>
+  <leibniz-axiom class="tab">f_:ℝ→ℝ, g_:ℝ→ℝ, f_ + g_ = g_ + f</leibniz-axiom> <br>
+  <leibniz-axiom class="tab">f_:ℝ→ℝ, g_:ℝ→ℝ, f_ × g_ = g_ × f</leibniz-axiom> <br>
+  <leibniz-axiom class="tab">f_:ℝ→ℝ, g_:ℝ→ℝ, h_:ℝ→ℝ, (f_ + g) + h = f_ + (g_ + h)</leibniz-axiom> <br>
+  <leibniz-axiom class="tab">f_:ℝ→ℝ, g_:ℝ→ℝ, h_:ℝ→ℝ, (f_ × g) × h = f_ × (g_ × h)</leibniz-axiom>
+</p>
+
+<p>Addition is distributive over multiplication: <br>
+  <leibniz-axiom class="tab">f_:ℝ→ℝ, g_:ℝ→ℝ, h_:ℝ→ℝ, f_ × (g_ + h) = (f_ × g) + (f_ × h)</leibniz-axiom>
+</p>
+
+<p>Function application is defined as: <br>
+  <leibniz-rule class="tab">f_:ℝ→ℝ, g_:ℝ→ℝ, x_:ℝ, (f_ + g)[x_] ⇒ f[x_] + g[x_]</leibniz-rule> <br>
+  <leibniz-rule class="tab">f_:ℝ→ℝ, g_:ℝ→ℝ, x_:ℝ, (f_ - g)[x_] ⇒ f[x_] - g[x_]</leibniz-rule> <br>
+  <leibniz-rule class="tab">f_:ℝ→ℝ, g_:ℝ→ℝ, x_:ℝ, (f_ × g)[x_] ⇒ f[x_] × g[x_]</leibniz-rule> <br>
+  <leibniz-rule class="tab">f_:ℝ→ℝ, g_:ℝ→ℝ, x_:ℝ, (f_ ÷ g)[x_] ⇒ f[x_] ÷ g[x_]</leibniz-rule>
+</p>
+
+<p>The sum, difference, product, and quotient of_ a function and a number is a function: <br>
+  <leibniz-operator class="tab">ℝ→ℝ + ℝ : ℝ→ℝ</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℝ + ℝ→ℝ : ℝ→ℝ</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℝ→ℝ - ℝ : ℝ→ℝ</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℝ - ℝ→ℝ : ℝ→ℝ</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℝ→ℝ × ℝ : ℝ→ℝ</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℝ × ℝ→ℝ : ℝ→ℝ</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℝ→ℝ ÷ ℝ : ℝ→ℝ</leibniz-operator> <br>
+  <leibniz-operator class="tab">ℝ ÷ ℝ→ℝ : ℝ→ℝ</leibniz-operator>
+</p>
+
+<p>Addition and multiplication are commutative and associative: <br>
+  <leibniz-axiom class="tab">f_:ℝ→ℝ, p_:ℝ, f_ + p_ = p_ + f</leibniz-axiom> <br>
+  <leibniz-axiom class="tab">f_:ℝ→ℝ, p_:ℝ, f_ × p_ = p_ × f</leibniz-axiom> <br>
+</p>
+
+<p>Addition is distributive over multiplication: <br>
+  <leibniz-axiom class="tab">f_:ℝ→ℝ, g_:ℝ→ℝ, p_:ℝ, p_ × (f_ + g) = (p_ × f) + (p_ × g)</leibniz-axiom>
+</p>
+
+<p>Function application is defined as: <br>
+  <leibniz-rule class="tab">f_:ℝ→ℝ, p_:ℝ, x_:ℝ, (f_ + p)[x_] ⇒ f[x_] + p</leibniz-rule> <br>
+  <leibniz-rule class="tab">f_:ℝ→ℝ, p_:ℝ, x_:ℝ, (p_ + f)[x_] ⇒ p_ + f[x_]</leibniz-rule> <br>
+  <leibniz-rule class="tab">f_:ℝ→ℝ, p_:ℝ, x_:ℝ, (f_ - p)[x_] ⇒ f[x_] - p</leibniz-rule> <br>
+  <leibniz-rule class="tab">f_:ℝ→ℝ, p_:ℝ, x_:ℝ, (p_ - f)[x_] ⇒ p_ - f[x_]</leibniz-rule> <br>
+  <leibniz-rule class="tab">f_:ℝ→ℝ, p_:ℝ, x_:ℝ, (f_ × p)[x_] ⇒ f[x_] × p</leibniz-rule> <br>
+  <leibniz-rule class="tab">f_:ℝ→ℝ, p_:ℝ, x_:ℝ, (p_ × f)[x_] ⇒ p_ × f[x_]</leibniz-rule> <br>
+  <leibniz-rule class="tab">f_:ℝ→ℝ, p_:ℝ, x_:ℝ, (f_ ÷ p)[x_] ⇒ f[x_] ÷ p</leibniz-rule> <br>
+  <leibniz-rule class="tab">f_:ℝ→ℝ, p_:ℝ, x_:ℝ, (p_ ÷ f)[x_] ⇒ p_ ÷ f[x_]</leibniz-rule>
+</p>
+
+<p>The derivative operator for functions of one variable is defined as <br>
+  <leibniz-operator class="tab">𝒟(ℝ→ℝ) : ℝ→ℝ</leibniz-operator>
+</p>
