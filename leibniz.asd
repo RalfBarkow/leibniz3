@@ -18,7 +18,7 @@
                :serapeum
                :arrow-macros
                :float-features)
-  :components ((:module "hyperdoc"
+  :components ((:module "leibniz"
                 :serial t
                 :components ((:file "packages")
                              (:file "equality")

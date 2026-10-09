@@ -16,7 +16,7 @@
   :asdf-system-name "leibniz"
   ;; The subdirectory containing the hyperdoc. Must be defined as
   ;; a module in the system definition (hyperdoc-template.asd).
-  :subdirectory "hyperdoc"
+  :subdirectory "leibniz"
   ;; The id of the main page of the Hyperdoc. This is the page
   ;; displayed when you open a Hyperdoc.
   :main-page-id "Leibniz"
