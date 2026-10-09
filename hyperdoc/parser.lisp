@@ -370,6 +370,11 @@
     (list id
           (some-> order-in-brackets second value-of))))
 
+(defrule axiom-label (and op-identifier ":")
+  (:destructure (id colon)
+    (declare (ignore colon))
+    id))
+
 (defrule condition-clause (and (? whitespace) "|" term)
   (:destructure (ws bar condition)
     (declare (ignore ws bar))
@@ -428,14 +433,16 @@
 
 (def-parser-function rule-declaration)
 
-(defrule axiom-declaration (and (? (* var-declaration))
+(defrule axiom-declaration (and (? axiom-label)
+                                (? (* var-declaration))
                                 term
                                 (? whitespace) "=" (? whitespace)
                                 term
                                 (? condition-clause))
-  (:destructure (vars left ws1 arrow ws2 right condition)
+  (:destructure (label vars left ws1 arrow ws2 right condition)
     (declare (ignore ws1 ws2 arrow))
     (make-instance 'axiom-declaration
+                   :label label
                    :vars vars
                    :left-pattern left
                    :right-pattern right

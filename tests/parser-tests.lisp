@@ -312,15 +312,17 @@
 
 (test parse-axiom-declarations
   (is (equal? (make-instance 'axiom-declaration
+                             :label nil
                              :left-pattern (parse 'term "x")
                              :right-pattern (parse 'term "y")
                              :condition nil)
               (parse 'axiom-declaration "x = y")))
   (is (equal? (make-instance 'axiom-declaration
+                             :label "foo"
                              :left-pattern (parse 'term "x")
                              :right-pattern (parse 'term "y")
                              :condition (parse 'term "c"))
-              (parse 'axiom-declaration "x = y | c")))
-  (loop for expr in '("x = y" "x = y | c" "x_:s, y_:t, x_ = y_")
+              (parse 'axiom-declaration "foo: x = y | c")))
+  (loop for expr in '("x = y" "x = y | c" "foo: x_:s, y_:t, x_ = y_")
         do (is (equal expr
                       (->> expr (parse 'axiom-declaration) princ-to-string)))))

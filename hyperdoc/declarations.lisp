@@ -128,7 +128,8 @@
                 :type term%)))
 
 (defclass axiom-declaration (leibniz-declaration)
-  ((vars :reader vars-of :initarg :vars :initform nil :type list)
+  ((label :reader label-of :initarg :label :initform nil :type (or null string))
+   (vars :reader vars-of :initarg :vars :initform nil :type list)
    (left-pattern :reader left-pattern-of :initarg :left-pattern :type term%)
    (right-pattern :reader right-pattern-of :initarg :right-pattern :type term%)
    (condition :reader condition-of :initarg :condition :type (or null term%))))
@@ -276,6 +277,9 @@
     (print-leibniz-syntax condition stream)))
 
 (defmethod print-leibniz-syntax ((decl axiom-declaration) stream)
+  (when-let (label (label-of decl))
+    (print-object label stream)
+    (write-string ": " stream))
   (loop for var in (vars-of decl)
         do (print-leibniz-syntax var stream)
            (write-string ", " stream))
@@ -413,7 +417,6 @@
            (when-let (label (label-of decl))
              (views:html
                (:span :class "rule-label"
-                      (views:html-representation (first label))
                       (views:esc (first label))
                       (when-let (index (second label))
                         (views:esc "[")
@@ -440,6 +443,11 @@
 (defmethod views:html-representation ((decl axiom-declaration) &optional id)
   (views:html
     (:span :class "axiom" :id id
+           (when-let (label (label-of decl))
+             (views:html
+               (:span :class "axiom-label"
+                      (views:esc label)
+                      (views:esc ": "))))
            (loop for var in (vars-of decl)
                  do (views:html
                       (:span :class "var-decl"
@@ -448,7 +456,7 @@
            (views:html
              (:span :class "axiom-left-pattern"
                     (views:html-representation (left-pattern-of decl)))
-             (views:esc " ⇒ ")
+             (views:esc " = ")
              (:span :class "axiom-right-pattern"
                     (views:html-representation (right-pattern-of decl))))
            (when-let (condition (condition-of decl))

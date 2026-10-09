@@ -114,6 +114,8 @@
 (defclass axiom ()
   ((signature :reader signature-of :initarg :signature
               :type signature)
+   (label :reader label-of :initarg :label
+          :type string)
    (vars :reader vars-of :initarg :vars :initform nil
          :type list)
    (left-pattern :reader left-pattern-of :initarg :left-pattern
@@ -131,6 +133,7 @@
         (condition (check-condition-for-boolean signature declaration)))
     (make-instance 'axiom
                    :signature signature
+                   :label (label-of declaration)
                    :vars vars
                    :left-pattern (make-term signature
                                             (left-pattern-of declaration)
