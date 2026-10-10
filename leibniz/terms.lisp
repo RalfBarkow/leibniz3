@@ -123,6 +123,10 @@
                  :value (value-of term%)
                  :sorts (lookup-literal-sorts signature (value-of term%))))
 
+(defmethod make-term (signature (term term-with-origin)
+                      &optional (vars (make-hash-table :test #'eq)))
+  (make-term signature (term-of term) vars))
+
 (define-condition unknown-sort (error)
   ((sort :reader sort-of :initarg :sort :type sort)))
 

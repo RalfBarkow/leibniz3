@@ -59,8 +59,10 @@
 
 (defun make-context-from-page (hyperbook-id page-id)
   (let* ((page (hb:find-page hyperbook-id page-id))
-         (cdecls (leibniz:declarations-of page)))
-    (make-context hyperbook-id page-id cdecls)))
+         (cdecls (leibniz:declarations-of page))
+         (context (make-context hyperbook-id page-id cdecls)))
+    (assign-leibniz-objects-from-context context (leibniz:page-objects-of page))
+    context))
 
 (defun make-context (hyperbook-id page-id context-declarations)
   (setf (gethash (cons hyperbook-id page-id) *contexts*)
@@ -156,6 +158,30 @@
                                (equations-of cdecls)
                                :test #'equal?))))
   (setf (imports-of cdecls) nil))
+
+;;
+;; Make context objects and derived terms accessible from a page
+;;
+
+(defclass term-in-context ()
+  ((term :reader term-of :initarg :term :type term)
+   (context :reader context-of :initarg :context :type context)))
+
+(defmethod print-object ((term term-in-context) stream)
+  (print-object (term-of term) stream))
+
+(defmethod views:html-representation ((term term-in-context) &optional id)
+  (views:html-representation (term-of term) id))
+
+(defun assign-leibniz-objects-from-context (context page-objects)
+  (loop for source being the hash-key of page-objects
+        using (hash-value page-object)
+        when (typep page-object 'term-with-origin)
+          do (setf (gethash source page-objects)
+                   (make-instance 'term-in-context
+                                  :term (make-term (signature-of context)
+                                                   page-object)
+                                  :context context))))
 
 ;;
 ;; Views

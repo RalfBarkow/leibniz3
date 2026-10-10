@@ -83,6 +83,7 @@
           #:left-pattern-of #:right-pattern-of
           #:imports-of #:builtins-of #:subsorts-of #:ops-of
           #:rules-of #:equations-of
+          #:term-of
           ;; functions
           #:add-origin
           #:assign-leibniz-objects-from-declarations
@@ -233,6 +234,7 @@
         #:leibniz.declarations
         #:leibniz.sorts
         #:leibniz.operators
+        #:leibniz.terms
         #:leibniz.rules-equations)
   (:shadowing-import-from #:leibniz.sorts
                           #:sort)
