@@ -259,6 +259,17 @@
          decl))))
 
 ;;
+;; Term in a page, with origin information
+;;
+
+(defrule term-with-origin term
+  (:lambda (term)
+    (make-instance 'term-with-origin
+                   :term term)))
+
+(def-parser-function term-with-origin)
+
+;;
 ;; Builtin declarations
 ;;
 
@@ -514,7 +525,9 @@
                    ((equal tag "leibniz-equation")
                     (push (parse-node text #'parse-equation-declaration)
                           (equations-of cdecls)))
-                   (t nil))))
+                   ((equal tag "leibniz-term")
+                    (push (parse-node text #'parse-term-with-origin)
+                          (leibniz:terms-of page)))                   (t nil))))
              (walk (node)
                (loop for child across (plump:children node)
                      do (when (plump:element-p child)

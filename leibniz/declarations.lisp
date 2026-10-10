@@ -157,7 +157,7 @@
    (equations :accessor equations-of :initarg :equations :initform nil
               :type list)))
 
-(defun assign-code-objects-from-declarations (cdecls code-objects)
+(defun assign-leibniz-objects-from-declarations (cdecls terms page-objects)
   (loop for decls in (list (sorts-of cdecls)
                            (subsorts-of cdecls)
                            (ops-of cdecls)
@@ -165,7 +165,18 @@
                            (equations-of cdecls))
         do (loop for decl in decls
                  for source = (source-of decl)
-                 do  (setf (gethash source code-objects) decl))))
+                 do  (setf (gethash source page-objects) decl)))
+  (loop for term in terms
+        for source = (source-of term)
+        do (setf (gethash source page-objects) term)))
+
+;;
+;; Terms in pages keep track of their origin, just like
+;; a leibniz-declaration.
+;;
+
+(defclass term-with-origin (leibniz-declaration)
+  ((term :reader term-of :initarg :term :type term%)))
 
 ;;
 ;; Text representations for declarations
@@ -297,6 +308,12 @@
                 (-> origin hb:hyperbook-of hb:id-of)
                 (-> origin hb:id-of))
         (write-string "#<context-declarations>" stream))))
+
+(defmethod print-object ((term term-with-origin) stream)
+  (print-leibniz-syntax term stream))
+
+(defmethod print-leibniz-syntax ((term term-with-origin) stream)
+  (print-leibniz-syntax (term-of term) stream))
 
 ;;
 ;; print-object is print-leibniz-syntax for all declarations

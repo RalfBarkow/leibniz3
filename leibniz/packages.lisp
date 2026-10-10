@@ -72,6 +72,7 @@
            #:rule-declaration
            #:equation-declaration
            #:context-declarations
+           #:term-with-origin
           ;; accessors
           #:hyperbook-of #:page-of #:origin-of #:source-of
           #:condition-of #:name-of #:subsort-of #:supersort-of
@@ -84,7 +85,7 @@
           #:rules-of #:equations-of
           ;; functions
           #:add-origin
-          #:assign-code-objects-from-declarations
+          #:assign-leibniz-objects-from-declarations
           #:normalize #:normalization-error))
 
 (defpackage #:leibniz.parser
@@ -106,7 +107,7 @@
            #:parse-term
            #:parse-rule-declaration
            #:parse-equation-declaration
-           #:extract-declarations))
+           #:extract-declarations #:terms-of))
 
 (defpackage #:leibniz.sorts
   (:use #:cl
@@ -317,7 +318,7 @@
   (:import-from #:leibniz.parser
                 #:extract-declarations)
   (:import-from #:leibniz.declarations
-                #:assign-code-objects-from-declarations)
+                #:assign-leibniz-objects-from-declarations)
   (:import-from #:leibniz.sorts
                 #:👀sort-graph)
   (:import-from #:leibniz.operators
@@ -335,5 +336,6 @@
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
   (:export #:leibniz-hyperdoc #:defhyperdoc/leibniz
-           #:leibniz-html-page #:declarations-of #:context-of #:code-objects-of
+           #:leibniz-html-page #:declarations-of #:context-of
+           #:page-objects-of #:terms-of
            #:*hyperdoc*))

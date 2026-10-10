@@ -25,12 +25,13 @@
 
 (defun render-element (element)
   (let* ((source (-> element plump:text str:trim))
-         (code-object (gethash source
-                               (code-objects-of hb:*current-page*)
+         (page-object (gethash source
+                               (page-objects-of hb:*current-page*)
                                source))
          (tag (-> element plump:tag-name))
          (classes (-> element (plump:get-attribute "class")))
-         (classes (if (typep code-object 'leibniz.declarations:erroneous-declaration)
+         (classes (if (typep page-object
+                             'leibniz.declarations:erroneous-declaration)
                       (str:concat classes " parse-error")
                       classes)))
     (views:html
@@ -38,7 +39,7 @@
       (when classes
         (views:fmt " class=\"~a\"" classes))
       (views:fmt ">")
-      (views:object-ref code-object)
+      (views:object-ref page-object)
       (views:fmt "</~a>" tag))))
 
 (plump:define-tag-dispatcher (leibniz-sort-tag *leibniz-tags*) (name)
@@ -96,3 +97,9 @@
     (:leibniz-builtin (views:esc (-> element plump:text str:trim))))
   t)
 
+(plump:define-tag-dispatcher (leibniz-term-tag *leibniz-tags*) (name)
+  (string-equal name "leibniz-term"))
+
+(plump:define-tag-printer leibniz-term-tag (element)
+  (render-element element)
+  t)

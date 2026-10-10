@@ -35,7 +35,9 @@
                  :type (or null context-declarations)
                  :initform nil
                  :documentation "The declarations extracted from the page.")
-   (code-objects :accessor code-objects-of
+   (terms :accessor terms-of :type list :initform nil
+          :documentation "The terms found in the page.")
+   (page-objects :accessor page-objects-of
                  :type hash-table
                  :initform (make-hash-table :test #'equal)
                  :documentation "The mapping from source declarations to object
@@ -54,8 +56,9 @@ derived from them. They can be declarations, context items, or errors.")))
   (let ((declarations (extract-declarations page)))
     (setf (declarations-of page) declarations)
     (when declarations
-      (assign-code-objects-from-declarations declarations
-                                             (code-objects-of page)))))
+      (assign-leibniz-objects-from-declarations
+       declarations (terms-of page)
+       (page-objects-of page)))))
 
 ;;
 ;; Sort graph view on pages

@@ -19,7 +19,10 @@ leibniz-rule {
   color: #660
 }
 leibniz-equation {
-  color: #888
+  color: #680
+}
+leibniz-term {
+  color: #666
 }
 .hyperbook-page .tab {
   margin-left: 2em;
