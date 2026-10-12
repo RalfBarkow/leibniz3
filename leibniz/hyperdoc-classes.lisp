@@ -69,8 +69,8 @@ derived from them. They can be declarations, context items, or errors.")))
     (-> (find-context (-> page hb:hyperbook-of hb:id-of)
                       (-> page hb:id-of))
       sort-graph-of
-      👀sort-graph
-      (views:rename :title "Sorts" :priority 4))))
+      views:thunk
+      (views:delegate #'👀sort-graph :title "Sorts" :priority 4))))
 
 ;;
 ;; Operator view on pages
@@ -81,8 +81,8 @@ derived from them. They can be declarations, context items, or errors.")))
     (-> (find-context (-> page hb:hyperbook-of hb:id-of)
                       (-> page hb:id-of))
       signature-of
-      👀operators
-      (views:rename :title "Operators" :priority 5))))
+      views:thunk
+      (views:delegate #'👀operators :title "Operators" :priority 5))))
 
 ;;
 ;; Context view on pages
