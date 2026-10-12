@@ -10,7 +10,9 @@
   :source-control (:git "https://codeberg.org/khinsen/leibniz.git")
   :serial t
   :depends-on (:html-inspector-views  ;; HTML views
+               :html-inspector-views/standard  ;; View standard library
                :hyperdoc              ;; HyperDoc core
+               :hyperdoc/explorer     ;; HyperDoc GUI code
                :cl-unicode            ;; used by the parser
                :esrap
                :trivia
