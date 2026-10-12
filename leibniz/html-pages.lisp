@@ -1,4 +1,4 @@
-;;;; HTML pages containing Leibniz code
+;;;; Rendering HTML pages containing Leibniz code
 ;;
 ;;;; Copyright (c) 2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
@@ -25,9 +25,11 @@
 
 (defun render-element (element)
   (let* ((source (-> element plump:text str:trim))
-         (page-object (gethash source
-                               (page-objects-of hb:*current-page*)
-                               source))
+         (page hb:*current-page*)
+         (page-object-thunk (views:thunk (gethash source
+                                                  (page-objects-of page)
+                                                  source)))
+         (page-object (views:eval-thunk page-object-thunk))
          (tag (-> element plump:tag-name))
          (classes (-> element (plump:get-attribute "class")))
          (classes (if (typep page-object
@@ -39,7 +41,10 @@
       (when classes
         (views:fmt " class=\"~a\"" classes))
       (views:fmt ">")
-      (views:object-ref page-object)
+      (views:html
+        (:span :class "inspector-inspect"
+               (views:html-representation page-object
+                                          (views:eval-id page-object-thunk))))
       (views:fmt "</~a>" tag))))
 
 (plump:define-tag-dispatcher (leibniz-sort-tag *leibniz-tags*) (name)
