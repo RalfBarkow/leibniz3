@@ -239,7 +239,8 @@
       (:span :class "sort" (views:fmt "~a" sorts)))))
 
 (defmethod views:html-representation ((term literal-term) &optional id)
-  (let ((value-str (-> term value-of princ-to-string)))
+  (let ((value-str (with-output-to-string (s)
+                     (print-leibniz-syntax (value-of term) s))))
     (views:html
       (:span :class "literal" :id id (views:esc value-str)))))
 
