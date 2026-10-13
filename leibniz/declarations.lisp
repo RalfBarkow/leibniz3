@@ -70,11 +70,11 @@
   ((name :reader name-of :initarg :name :type string)))
 
 (defclass sort-declaration (leibniz-declaration)
-  ((name :reader name-of :initarg :name :type op-name)))
+  ((name :reader name-of :initarg :name :type sort-name)))
 
 (defclass subsort-declaration (leibniz-declaration)
-  ((subsort :reader subsort-of :initarg :subsort :type op-name)
-   (supersort :reader supersort-of :initarg :supersort :type op-name)))
+  ((subsort :reader subsort-of :initarg :subsort :type sort-name)
+   (supersort :reader supersort-of :initarg :supersort :type sort-name)))
 
 (defclass op-declaration (leibniz-declaration)
   ((name :reader name-of :initarg :name :type op-name)

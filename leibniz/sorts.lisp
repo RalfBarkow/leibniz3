@@ -215,7 +215,36 @@
   (format stream "#<sort-graph ~{~a~^ ~}>" (kinds sort-graph)))
 
 ;;
-;; Graphviz view
+;; Sorts in the context of their sort graph
+;;
+
+(defclass sort-in-sort-graph ()
+  ((sort :reader sort-of :initarg :sort :type sort-name)
+   (sort-graph :reader sort-graph-of :initarg :sort-graph :type sort-graph)))
+
+(defclass subsort-in-sort-graph ()
+  ((subsort :reader subsort-of :initarg :subsort :type sort-name)
+   (supersort :reader supersort-of :initarg :supersort :type sort-name)
+   (sort-graph :reader sort-graph-of :initarg :sort-graph :type sort-graph)))
+
+(defmethod print-object ((sort sort-in-sort-graph) stream)
+  (print-object (sort-of sort) stream))
+
+(defmethod print-object ((ss subsort-in-sort-graph) stream)
+  (print-object (subsort-of ss) stream)
+  (write-string " ⊆ " stream)
+  (print-object (supersort-of ss) stream))
+
+(defmethod views:html-representation ((sort sort-in-sort-graph) &optional id)
+  (views:html-representation (sort-of sort) id))
+
+(defmethod views:html-representation ((ss subsort-in-sort-graph) &optional id)
+  (views:html-representation (subsort-of ss) id)
+  (views:html (views:esc " ⊆ "))
+  (views:html-representation (subsort-of ss) id))
+
+;;
+;; Graphviz views
 ;;
 
 (views:defview 👀sort-graph (sg sort-graph)
@@ -224,10 +253,36 @@
                        :title "Graph"
                        :priority 1))
 
-(defun dot-graph (sg)
-  (let* ((nodes (sorts sg))
-         (edges (subsort-relations sg))
-         (ids (html-id-table nodes))
+(views:defview 👀sort-graph (sort sort-in-sort-graph)
+  (let ((sg (sort-graph-of sort))
+        (s (sort-of sort)))
+    (views:graphviz-view (views:thunk
+                           (dot-graph sg
+                                      :subset (elements-of (kind sg s))
+                                      :highlight (list s)))
+                         :engine "dot"
+                         :title "Graph"
+                         :priority 1)))
+
+(views:defview 👀sort-graph (ss subsort-in-sort-graph)
+  (let ((sg (sort-graph-of ss))
+        (sub (subsort-of ss))
+        (super (supersort-of ss)))
+    (views:graphviz-view (views:thunk
+                           (dot-graph sg
+                                      :subset (elements-of (kind sg sub))
+                                      :highlight (list sub super)))
+                         :engine "dot"
+                         :title "Graph"
+                         :priority 1)))
+
+(defun dot-graph (sg &key subset highlight)
+  (let* ((nodes (or subset (sorts sg)))
+         (edges (remove-if-not #'(lambda (pair)
+                                   (and (member (car pair) nodes)
+                                        (member (cdr pair) nodes)))
+                               (subsort-relations sg)))
+         (ids (html-id-table nodes sg))
          (layers (sort-layers sg))
          (n-layers (loop for n being the hash-key of layers
                          maximize n)))
@@ -235,9 +290,13 @@
              `(:subgraph ,(format nil "cluster_~d" layer)
                          (= :color :white)
                          ,@(loop for node in nodes
+                                 for highlight-attr = (and (member node highlight)
+                                                           '((:style :filled)
+                                                             (:fillcolor :lightgrey)))
                                  collect `(,(gethash node ids)
                                            (:label ,(princ-to-string node))
-                                           (:shape :box)))))
+                                           (:shape :box)
+                                           ,@highlight-attr))))
            (edge (e)
              `(:-> ()
                 ,(gethash (car e) ids)
@@ -245,7 +304,8 @@
       `(:digraph nil
                  (= :rankdir "BT")
                  ,@(loop for l from 1 to n-layers
-                         collect (subgraph l (gethash l layers)))
+                         collect (subgraph l (intersection (gethash l layers)
+                                                           nodes)))
                  ,@(mapcar #'edge edges)))))
 
 (defun sort-layers (sg)
@@ -261,9 +321,11 @@
                (push node (gethash l nodes))))
     nodes))
 
-(defun html-id-table (nodes)
+(defun html-id-table (nodes sort-graph)
   (let ((ids (make-hash-table :test #'eq)))
     (loop for node in nodes
           do (setf (gethash node ids)
-                   (views:inspect-id node)))
+                   (views:inspect-id (make-instance 'sort-in-sort-graph
+                                                    :sort node
+                                                    :sort-graph sort-graph))))
     ids))

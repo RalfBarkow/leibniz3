@@ -15,6 +15,8 @@
                  :initarg :declarations)
    (dependencies :accessor dependencies-of :type list :initform nil)
    (dependees :accessor dependees-of :type list :initform nil)
+   (source-map :reader source-map-of :type hash-table
+               :initform (make-hash-table :test #'equal))
    ;; The sort graph is also part of the signature. It is stored
    ;; nevertheless, because during context construction the sort
    ;; graph is made before the signature. If an error occurs during
@@ -96,6 +98,7 @@
           (make-rules (signature-of context) (rules-of cdecls)))
     (setf (equations-of context)
           (make-equations (signature-of context) (equations-of cdecls)))
+    (make-source-map context)
     context))
 
 (defun update-dependency-graph (context)
@@ -173,15 +176,34 @@
 (defmethod views:html-representation ((term term-in-context) &optional id)
   (views:html-representation (term-of term) id))
 
+(defun make-source-map (context)
+  (let ((cdecls (declarations-of context)))
+    (loop for sort-decl in (sorts-of cdecls)
+          for source = (source-of sort-decl)
+          do (setf (gethash source (source-map-of context))
+                   (make-instance 'sort-in-sort-graph
+                                  :sort (name-of sort-decl)
+                                  :sort-graph (sort-graph-of context))))
+    (loop for subsort-decl in (subsorts-of cdecls)
+          for source = (source-of subsort-decl)
+          do (setf (gethash source (source-map-of context))
+                   (make-instance 'subsort-in-sort-graph
+                                  :subsort (subsort-of subsort-decl)
+                                  :supersort (supersort-of subsort-decl)
+                                  :sort-graph (sort-graph-of context))))))
+
 (defun assign-leibniz-objects-from-context (context page-objects)
   (loop for source being the hash-key of page-objects
         using (hash-value page-object)
-        when (typep page-object 'term-with-origin)
+        if (typep page-object 'term-with-origin)
           do (setf (gethash source page-objects)
                    (make-instance 'term-in-context
                                   :term (make-term (signature-of context)
                                                    page-object)
-                                  :context context))))
+                                  :context context))
+        else
+          do (when-let (object (gethash source (source-map-of context)))
+               (setf (gethash source page-objects) object))))
 
 ;;
 ;; Views

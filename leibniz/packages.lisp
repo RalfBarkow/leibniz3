@@ -134,6 +134,7 @@
            #:subsorts #:supersorts #:is-subsort?
            #:cycle-in-subsort-relations
            #:topsorts
+           #:sort-in-sort-graph #:subsort-in-sort-graph
            #:👀sort-graph))
 
 (defpackage #:leibniz.operators
