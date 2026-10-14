@@ -360,14 +360,18 @@
         do (views:html
              (views:html-representation item))))
 
+(defmethod views:html-representation ((name var-name) &optional id)
+  (views:html
+    (:span :class "var" :id id (views:esc (identifier-of name)))))
+
 (defmethod views:html-representation ((term var-term%) &optional id)
-  (let ((name (-> term var-name-of identifier-of)))
-    (views:html
-      (:span :class "var" :id id (views:esc name))))
-  (loop for sort in (sorts-of term)
-        do (views:html
-             (views:esc ":")
-             (:span :class "sort" (views:esc (identifier-of sort))))))
+  (views:html
+    (:span :id id
+           (views:html-representation (var-name-of term))
+           (loop for sort in (sorts-of term)
+                 do (views:html
+                      (views:esc ":")
+                      (views:html-representation sort))))))
 
 (defmethod views:html-representation ((term literal-term%) &optional id)
   (let ((value-str (-> term value-of princ-to-string)))
@@ -385,10 +389,14 @@
                       (:span :class "var" (views:esc (identifier-of v)))))
            (views:esc ")"))))
 
+(defmethod views:html-representation ((name sort-name) &optional id)
+  (views:html
+    (:span :class "var" :id id (views:esc (identifier-of name)))))
+
 (defmethod views:html-representation ((decl sort-declaration) &optional id)
-  (let ((sort (-> decl name-of identifier-of)))
-    (views:html
-      (:span :class "sort" :id id (views:esc sort)))))
+  (views:html
+    (:span :id id
+           (views:html-representation (name-of decl)))))
 
 (defmethod views:html-representation ((decl subsort-declaration) &optional id)
   (let ((subsort (-> decl subsort-of identifier-of))

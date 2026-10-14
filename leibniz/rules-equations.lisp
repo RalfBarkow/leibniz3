@@ -22,6 +22,9 @@
    (replacement :reader replacement-of :initarg :replacement
                 :type (or term term-function))))
 
+(defmethod sort-graph-of ((rule rule))
+  (sort-graph-of (signature-of rule)))
+
 (defclass term-function ()
   ((symbol :reader symbol-of :initarg :symbol :type symbol)
    (var-names :reader var-names-of :initarg :var-names :type list)))
@@ -174,21 +177,24 @@
       (print-object (second label) stream)
       (write-string "]" stream))
     (write-string ": " stream))
-  (let ((vars (-> rule vars-of alexandria:hash-table-alist
-                (cl:sort #'string<
-                         :key #'(lambda (v) (-> v car identifier-of))))))
-    (loop for var in vars
-          do (print-leibniz-syntax (car var) stream)
-             (write-string ":" stream)
-             (loop for sort in (cdr var)
-                   do (print-leibniz-syntax sort stream)
-                   (write-string ", " stream))))
+  (loop for var in (var-alist (vars-of rule))
+        do (print-leibniz-syntax (car var) stream)
+           (write-string ":" stream)
+           (loop for sort in (cdr var)
+                 do (print-leibniz-syntax sort stream)
+                    (write-string ", " stream)))
   (print-leibniz-syntax (pattern-of rule) stream)
   (write-string " ⇒ " stream)
   (print-leibniz-syntax (replacement-of rule) stream)
   (when-let (condition (condition-of rule))
     (write-string " | " stream)
     (print-leibniz-syntax condition stream)))
+
+(defun var-alist (var-dict)
+  (-> var-dict
+    alexandria:hash-table-alist
+    (cl:sort #'string<
+             :key #'(lambda (v) (-> v car identifier-of)))))
 
 (defmethod print-object ((tf term-function) stream)
   (print-leibniz-syntax tf stream))
@@ -206,7 +212,7 @@
            (loop for vn in (var-names-of tf)
                  do (views:html
                       (views:esc " ")
-                      (:span :class "var" (views:esc (identifier-of vn)))))
+                      (views:html-representation vn)))
            (views:esc ")"))))
 
 (defmethod views:html-representation ((rule rule) &optional id)
@@ -222,20 +228,14 @@
                         (views:html-representation (second label))
                         (views:esc "]"))
                       (views:esc ": "))))
-           (let ((vars (-> rule vars-of alexandria:hash-table-alist
-                         (cl:sort #'string<
-                                  :key #'(lambda (v) (-> v car identifier-of))))))
-             (loop for var in vars
-                   do (views:html
-                        (:span :class "var-decl"
-                               (:span :class "var"
-                                      (views:html-representation (car var)))
-                               (views:esc ":")
-                               (loop for sort in (cdr var)
-                                     do (views:html
-                                          (:span :class "sort"
-                                                 (views:html-representation sort)))
-                                        (views:esc ", "))))))
+           (loop for var in (var-alist (vars-of rule))
+                 do (views:html
+                      (:span :class "var-decl"
+                             (views:html-representation (car var))
+                             (views:esc ":")
+                             (loop for sort in (cdr var)
+                                   do (views:html-representation sort)
+                                      (views:esc ", ")))))
            (views:html
              (:span :class "rule-pattern"
                     (views:html-representation (pattern-of rule)))
@@ -249,6 +249,51 @@
                       (views:html-representation condition)))))))
 
 ;;
+;; Views for rules
+;;
+
+(views:defview 👀parts (rule rule)
+  (views:html-view :title "Parts" :priority 1
+    (when-let (label (label-of rule))
+      (views:html
+        (:span :class "rule-label"
+               (views:html-representation (first label))
+               (views:esc (first label))
+               (when-let (index (second label))
+                 (views:esc "[")
+                 (views:html-representation (second label))
+                 (views:esc "]"))
+               (views:esc ": "))
+        (:br)))
+    (loop for var in (var-alist (vars-of rule))
+          do (views:html
+               (:span :class "var-decl"
+                      (views:html-representation (car var))
+                      (views:esc ":")
+                      (loop for sort in (cdr var)
+                            do (views:object-ref
+                                (make-instance 'sort-in-sort-graph
+                                               :sort sort
+                                               :sort-graph (sort-graph-of rule)))
+                               (views:esc ", ")))))
+    (unless (zerop (hash-table-count (vars-of rule)))
+      (views:html (:br)))
+    (views:html
+      (:span :class "rule-pattern"
+             (views:object-ref (pattern-of rule)))
+      (:br)
+      (views:esc " ⇒ ")
+      (:br)
+      (:span :class "rule-replacement"
+             (views:object-ref (replacement-of rule))))
+    (when-let (condition (condition-of rule))
+      (views:html
+        (:br)
+        (views:esc " | ")
+        (:span :class "rule-condition"
+               (views:object-ref condition))))))
+
+;;
 ;; Print and HTML representations for equations
 ;;
 
@@ -256,15 +301,12 @@
   (print-leibniz-syntax equation stream))
 
 (defmethod print-leibniz-syntax ((equation equation) stream)
-  (let ((vars (-> equation vars-of alexandria:hash-table-alist
-                (cl:sort #'string<
-                         :key #'(lambda (v) (-> v car identifier-of))))))
-    (loop for var in vars
-          do (print-leibniz-syntax (car var) stream)
-             (write-string ":" stream)
-             (loop for sort in (cdr var)
-                   do (print-leibniz-syntax sort stream)
-                      (write-string ", " stream))))
+  (loop for var in (var-alist (vars-of equation))
+        do (print-leibniz-syntax (car var) stream)
+           (write-string ":" stream)
+           (loop for sort in (cdr var)
+                 do (print-leibniz-syntax sort stream)
+                    (write-string ", " stream)))
   (print-leibniz-syntax (left-pattern-of equation) stream)
   (write-string " = " stream)
   (print-leibniz-syntax (right-pattern-of equation) stream)
@@ -275,20 +317,14 @@
 (defmethod views:html-representation ((equation equation) &optional id)
   (views:html
     (:span :class "equation" :id id
-           (let ((vars (-> equation vars-of alexandria:hash-table-alist
-                         (cl:sort #'string<
-                                  :key #'(lambda (v) (-> v car identifier-of))))))
-             (loop for var in vars
-                   do (views:html
-                        (:span :class "var-decl"
-                               (:span :class "var"
-                                      (views:html-representation (car var)))
-                               (views:esc ":")
-                               (loop for sort in (cdr var)
-                                     do (views:html
-                                          (:span :class "sort"
-                                                 (views:html-representation sort)))
-                                        (views:esc ", "))))))
+           (loop for var in (var-alist (vars-of equation))
+                 do (views:html
+                      (:span :class "var-decl"
+                             (views:html-representation (car var))
+                             (views:esc ":")
+                             (loop for sort in (cdr var)
+                                   do (views:html-representation sort)
+                                      (views:esc ", ")))))
            (views:html
              (:span :class "equation-left-pattern"
                     (views:html-representation (left-pattern-of equation)))

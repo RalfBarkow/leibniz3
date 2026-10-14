@@ -221,22 +221,28 @@
   (if id
       (views:html
         (:span :id id
-               (raw-term-as-html term)))
-      (raw-term-as-html term)))
+               (raw-op-term-as-html term)))
+      (raw-op-term-as-html term)))
 
-(defun raw-term-as-html (term)
+(defun raw-op-term-as-html (term)
   (loop for item in (syntax-items (op-name-of term) (args-of term))
         do (views:html
              (views:html-representation item))))
 
 (defmethod views:html-representation ((term var-term) &optional id)
-  (let ((name (-> term var-name-of identifier-of)))
-    (views:html
-      (:span :class "var" :id id (views:esc name))))
+  (if id
+      (views:html
+        (:span :id id
+               (raw-var-term-as-html term)))
+      (raw-var-term-as-html term)))
+
+(defun raw-var-term-as-html (term)
+  (views:html-representation (var-name-of term))
   (when-let (sorts (some-> term sorts-of))
-    (views:html
-      (views:esc ":")
-      (:span :class "sort" (views:fmt "~a" sorts)))))
+    (loop for sort in sorts
+          do (views:html
+               (views:esc ":")
+               (views:html-representation sort)))))
 
 (defmethod views:html-representation ((term literal-term) &optional id)
   (let ((value-str (with-output-to-string (s)
