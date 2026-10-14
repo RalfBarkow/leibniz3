@@ -236,6 +236,21 @@
    (kinds-of-added-rank :initarg :kinds-of-added-rank :type list)))
 
 ;;
+;; Find a rank for an op
+;;
+
+(defun find-rank (signature op-name arity)
+  (declare (type signature signature) (type op-name op-name))
+  (let* ((sg (sort-graph-of signature))
+         (k-arity (mapcar #'(lambda (s) (kind sg s)) arity))
+         (key (cons op-name k-arity))
+         (op (gethash key (ops-of signature))))
+    (and op
+         (loop for r in (ranks-of op)
+               when (equal? arity (arity-of r))
+                 return r))))
+
+;;
 ;; Lookup sorts for terms
 ;;
 

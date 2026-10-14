@@ -190,7 +190,13 @@
                    (make-instance 'subsort-in-sort-graph
                                   :subsort (subsort-of subsort-decl)
                                   :supersort (supersort-of subsort-decl)
-                                  :sort-graph (sort-graph-of context))))))
+                                  :sort-graph (sort-graph-of context))))
+    (loop for op-decl in (ops-of cdecls)
+          for source = (source-of op-decl)
+          for rank = (find-rank (signature-of context)
+                                (name-of op-decl)
+                                (args-of op-decl))
+          do (setf (gethash source (source-map-of context)) rank))))
 
 (defun assign-leibniz-objects-from-context (context page-objects)
   (loop for source being the hash-key of page-objects
