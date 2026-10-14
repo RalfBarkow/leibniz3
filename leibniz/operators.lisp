@@ -14,23 +14,27 @@
 ;;
 
 (defclass rank ()
-  ((sort-graph :reader sort-graph-of :initarg :sort-graph :type sort-graph)
+  ((op :accessor op-of :type op)
    (arity :reader arity-of :initarg :arity :type list)
    (sorts :reader sorts-of :initarg :sorts :type list)))
 
 (defmethod equal? ((a rank) (b rank))
-  (and (eq (sort-graph-of a) (sort-graph-of b))
+  (and (eq (op-of a) (op-of b))
        (equal? (arity-of a) (arity-of b))
        (equal? (sorts-of a) (sorts-of b))))
 
+(defmethod sort-graph-of ((rank rank))
+  (-> rank op-of sort-graph-of))
+
 (defmethod print-object ((rank rank) stream)
-  (if-let (arity (arity-of rank))
-    (format stream "~{~a~^, ~}" arity)
-    (write-string "∅" stream))
-  (write-string " → " stream)
-  (if-let (sorts (sorts-of rank))
-    (format stream "~{~a~^, ~}" sorts)
-    (write-string "∅" stream)))
+  (print-leibniz-syntax rank stream))
+
+(defmethod print-leibniz-syntax ((rank rank) stream)
+  (loop for item in (syntax-items (-> rank op-of name-of) (-> rank arity-of))
+        do (print-leibniz-syntax item stream))
+  (loop for item in (-> rank sorts-of)
+        do (write-string " : " stream)
+           (print-leibniz-syntax item stream)))
 
 ;;
 ;; Arities have an order that is derived from the subsort relations
@@ -44,8 +48,8 @@
 
 (defun rank<= (a b)
   (declare (type rank a b))
+  (assert (eq (op-of a) (op-of b)))
   (let ((sg (sort-graph-of a)))
-    (assert (eq sg (sort-graph-of b)))
     (let ((arity<= (arity<= sg (arity-of a) (arity-of b)))
           (sorts<= (arity<= sg (sorts-of a) (sorts-of b))))
       (values (and arity<= sorts<=) arity<= sorts<=))))
@@ -90,6 +94,7 @@
 
 (defun add-rank (op rank)
   (declare (type op op) (type rank rank))
+  (setf (op-of rank) op)
   (multiple-value-bind (insert? before after)
       (find-rank-position op rank)
     (when insert?
@@ -174,10 +179,9 @@
   (let* ((name (name-of op-decl))
          (sg (sort-graph-of signature))
          (rank (make-instance 'rank
-                              :sort-graph sg
                               :arity (validate-sorts sg (args-of op-decl))
                               :sorts (validate-sorts sg (sorts-of op-decl))))
-         (k-rank (lift-to-kinds rank))
+         (k-rank (lift-to-kinds sg rank))
          ;; The key that uniquely identifies an operator consists
          ;; of the name and the argument kinds.
          (key (cons name
@@ -188,6 +192,7 @@
                                       :name name
                                       :sort-graph sg
                                       :k-rank k-rank)))))
+    (setf (op-of k-rank) op)
     ;; If a declaration's kind arity matches an existing
     ;; operator, the value kinds must match as well.
     (unless (equal? k-rank (k-rank-of op))
@@ -205,20 +210,18 @@
                     :sort s))
   sorts)
 
-(defun lift-to-kinds (rank)
-  (let ((sg (sort-graph-of rank)))
-    (flet ((k (s) (kind sg s)))
-      (let ((k-rank
-             (make-instance 'rank
-                            :sort-graph sg
-                            :arity (mapcar #'k (arity-of rank))
-                            :sorts (mapcar #'k (sorts-of rank)))))
-        (when (< (-> k-rank sorts-of remove-duplicates length)
-                 (-> k-rank sorts-of length))
-          (error 'sorts-in-same-kind
-                 :sorts (sorts-of rank)
-                 :kinds (sorts-of k-rank)))
-        k-rank))))
+(defun lift-to-kinds (sort-graph rank)
+  (flet ((k (s) (kind sort-graph s)))
+    (let ((k-rank
+            (make-instance 'rank
+                           :arity (mapcar #'k (arity-of rank))
+                           :sorts (mapcar #'k (sorts-of rank)))))
+      (when (< (-> k-rank sorts-of remove-duplicates length)
+               (-> k-rank sorts-of length))
+        (error 'sorts-in-same-kind
+               :sorts (sorts-of rank)
+               :kinds (sorts-of k-rank)))
+      k-rank)))
 
 (defun ops (signature)
   (-> signature ops-of alexandria:hash-table-values))
@@ -299,6 +302,15 @@
                  do (views:esc " : ")
                     (views:html-representation item)))))
 
+(defmethod views:html-representation ((rank rank) &optional id)
+  (views:html
+    (:span :id id
+           (loop for item in (syntax-items (-> rank op-of name-of) (-> rank arity-of))
+                 do (views:html-representation item))
+           (loop for item in (-> rank sorts-of)
+                 do (views:esc " : ")
+                    (views:html-representation item)))))
+
 ;;
 ;; Views on operators
 ;;
@@ -373,15 +385,19 @@
                        when (= 1 (aref adj-m i j))
                          collect (cons (car ri) (car rj))))))
 
-(defun dot-graph (ranks)
+(defun dot-graph (ranks &key highlight)
   (let* ((nodes ranks)
          (adj-m (-> ranks rank-adjacency-matrix minimal-adjacency-matrix))
          (edges (edge-list ranks adj-m))
          (ids (html-id-table nodes)))
     (flet ((node (n)
-             `(,(gethash n ids)
-               (:label ,(princ-to-string n))
-               (:shape :box)))
+             (let ((highlight-attrs (and (member n highlight)
+                                         '((:style :filled)
+                                           (:fillcolor :lightgrey)))))
+               `(,(gethash n ids)
+                 (:label ,(princ-to-string n))
+                 (:shape :box)
+                 ,@highlight-attrs)))
            (edge (e)
              `(:-> ()
                 ,(gethash (car e) ids)
@@ -408,6 +424,14 @@
   (views:list-view (ranks-of op)
                    :title "Ranks"
                    :priority 2))
+
+(views:defview 👀op-graph (rank rank)
+  (views:graphviz-view (views:thunk
+                         (dot-graph (-> rank op-of ranks-of)
+                                    :highlight (list rank)))
+                       :engine "dot"
+                       :title "Graph"
+                       :priority 1))
 
 ;;
 ;; Views on signatures

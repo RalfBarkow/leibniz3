@@ -159,6 +159,7 @@
            #:operator-not-monotonic
            #:sorts-in-same-kind
            #:value-kind-mismatch
+           #:find-rank
            #:lookup-sorts #:lookup-literal-sorts
            #:no-matching-operator #:no-matching-rank
            #:👀operators))
