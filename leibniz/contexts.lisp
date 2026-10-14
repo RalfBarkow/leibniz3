@@ -196,7 +196,18 @@
           for rank = (find-rank (signature-of context)
                                 (name-of op-decl)
                                 (args-of op-decl))
-          do (setf (gethash source (source-map-of context)) rank))))
+          do (setf (gethash source (source-map-of context)) rank))
+    ;; The following loops rely on the fact that make-rules and
+    ;; make-equations return rules/equations in the same order as the
+    ;; input declarations.
+    (loop for rule-decl in (rules-of cdecls)
+          for source = (source-of rule-decl)
+          for rule across (rules-of context)
+          do (setf (gethash source (source-map-of context)) rule))
+    (loop for equation-decl in (equations-of cdecls)
+          for source = (source-of equation-decl)
+          for equation across (equations-of context)
+          do (setf (gethash source (source-map-of context)) equation))))
 
 (defun assign-leibniz-objects-from-context (context page-objects)
   (loop for source being the hash-key of page-objects
