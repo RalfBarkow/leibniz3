@@ -187,12 +187,32 @@
   (is (equal? (parse 'term "2 + 4 + 6 + 8")
               (parse 'term "((2 + 4) + 6) + 8"))))
 
+(defun parse-unparse (text)
+  (with-output-to-string (s)
+    (leibniz.unparser:print-leibniz-syntax (parse 'term text) s)))
+
+(test parse-unparse-terms
+  (is (equal "a + b + c"
+             (parse-unparse "a + b + c")))
+  (is (equal "(a + b) - c"
+             (parse-unparse "(a + b) - c")))
+  (is (equal "a - (b + c)"
+             (parse-unparse "a - (b + c)")))
+  (is (equal "(a + b)[0]"
+             (parse-unparse "(a + b)[0]")))
+  (is (equal "(a + b)\\(0)"
+             (parse-unparse "(a + b)\\(0)")))
+  (is (equal "(a + b)^(0)"
+             (parse-unparse "(a + b)^(0)"))))
+
 (test parse-invalid-terms
   (signals esrap-parse-error
     ;; No chains of infix operators, unless all are the same,
     ;; because there are no precedence rules.
     (parse 'term "a + b * c")))
 
+(test unparse-parse-terms
+  (parse 'term "(a + b)[0]"))
 ;;
 ;; Declarations
 ;;

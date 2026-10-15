@@ -111,15 +111,27 @@ on which print-leibniz-syntax is defined."))
 
 (defmethod syntax-items ((name bracket-op-name) args)
   (assert (< 1 (length args)))
-  `(,(first args) ,*left-bracket* ,@(insert-commas (rest args)) ,*right-bracket*))
+  (if (typep (op-name (first args)) 'infix-op-name)
+      `(,*left-parenthesis* ,(first args) ,*right-parenthesis*
+          ,*left-bracket* ,@(insert-commas (rest args)) ,*right-bracket*)
+      `(,(first args)
+          ,*left-bracket* ,@(insert-commas (rest args)) ,*right-bracket*)))
 
 (defmethod syntax-items ((name subscript-op-name) args)
   (assert (< 1 (length args)))
-  `(,(first args) ,*subscript* ,@(insert-commas (rest args)) ,*un-subscript*))
+  (if (typep (op-name (first args)) 'infix-op-name)
+      `(,*left-parenthesis* ,(first args) ,*right-parenthesis*
+          ,*subscript* ,@(insert-commas (rest args)) ,*un-subscript*)
+      `(,(first args)
+          ,*subscript* ,@(insert-commas (rest args)) ,*un-subscript*)))
 
 (defmethod syntax-items ((name superscript-op-name) args)
   (assert (< 1 (length args)))
-  `(,(first args) ,*superscript* ,@(insert-commas (rest args)) ,*un-superscript*))
+  (if (typep (op-name (first args)) 'infix-op-name)
+      `(,*left-parenthesis* ,(first args) ,*right-parenthesis*
+          ,*superscript* ,@(insert-commas (rest args)) ,*un-subscript*)
+      `(,(first args)
+          ,*superscript* ,@(insert-commas (rest args)) ,*un-subscript*)))
 
 (defmethod syntax-items ((name tuple-op-name) args)
   (assert (< 1 (length args)))
