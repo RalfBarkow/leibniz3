@@ -9,6 +9,32 @@
 ;; represented by a name and the list of ranks for which a declaration
 ;; has been made.
 ;;
+;; The operator class stores a partially sorted rank list in which no
+;; rank comes before a higher rank. In addition it stores the
+;; kind-rank common to all its ranks.
+;;
+
+(defclass op ()
+  ((sort-graph :reader sort-graph-of :initarg :sort-graph :type sort-graph)
+   (name :reader name-of :initarg :name :type op-name)
+   (k-rank :accessor k-rank-of :initarg :k-rank :type rank)
+   (ranks :accessor ranks-of :initform nil :type list)))
+
+(defmethod print-object ((op op) stream)
+  (print-leibniz-syntax op stream))
+
+(defmethod print-leibniz-syntax ((op op) stream)
+  (loop for item in (syntax-items (name-of op) (-> op k-rank-of arity-of))
+        do (print-leibniz-syntax item stream))
+  (loop for item in (-> op k-rank-of sorts-of)
+        do (write-string " : " stream)
+           (print-leibniz-syntax item stream)))
+
+(defmethod op-name ((kind kind))
+  (declare (ignore kind))
+  nil)
+
+;;
 ;; A rank combines an arity (the list of argument sorts) and a list
 ;; of the value sorts of the operator.
 ;;
@@ -62,32 +88,6 @@
         unless (is-subsort? sg (car sa) (car sb))
           return nil
         finally (return t)))
-
-;;
-;; The operator class stores sort graph, name, and a partially sorted
-;; rank list in which no rank comes before a higher rank. In addition
-;; it stores the kind-rank common to all its ranks.
-;;
-
-(defclass op ()
-  ((sort-graph :reader sort-graph-of :initarg :sort-graph :type sort-graph)
-   (name :reader name-of :initarg :name :type op-name)
-   (k-rank :accessor k-rank-of :initarg :k-rank :type rank)
-   (ranks :accessor ranks-of :initform nil :type list)))
-
-(defmethod print-object ((op op) stream)
-  (print-leibniz-syntax op stream))
-
-(defmethod print-leibniz-syntax ((op op) stream)
-  (loop for item in (syntax-items (name-of op) (-> op k-rank-of arity-of))
-        do (print-leibniz-syntax item stream))
-  (loop for item in (-> op k-rank-of sorts-of)
-        do (write-string " : " stream)
-           (print-leibniz-syntax item stream)))
-
-(defmethod op-name ((kind kind))
-  (declare (ignore kind))
-  nil)
 
 ;; Adding a rank to an operator requires scanning the rank list
 ;; until the right position for insertion is found.
