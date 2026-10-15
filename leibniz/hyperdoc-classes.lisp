@@ -30,11 +30,13 @@
        ;; Build all contexts
        (build-all-contexts ,var-symbol))))
 
+(defun build-context (page)
+  (find-context (-> page hb:hyperbook-of hb:id-of)
+                (-> page hb:id-of)))
+
 (defun build-all-contexts (hd)
   (loop for page in (hd:text-pages hd)
-        do (format t "Considering page ~A~%" page)
-        do (find-context (-> page hb:hyperbook-of hb:id-of)
-                         (-> page hb:id-of))))
+        do (build-context page)))
 
 ;;
 ;; A page subclass adds slots for the code-related data structures.
@@ -71,11 +73,19 @@ derived from them. They can be declarations, context items, or errors.")))
     (when declarations
       (assign-leibniz-objects-from-declarations
        declarations (terms-of page)
-       (page-objects-of page))
-      ;; (unless (errors?-of declarations)
-      ;;   (make-context-from-page (-> page hb:hyperbook-of hb:id-of) (-> page hb:id-of)))
-      )))
+       (page-objects-of page)))))
 
+;;
+;; Make the reload button build the context after reloading the page
+;;
+
+(defmethod views:title-bar-action-buttons ((page leibniz-html-page))
+  (when (hd:writable-of (hb:hyperbook-of page))
+    (views:action-button "Reload"
+                         (views:thunk
+                           (hd:load-page page)
+                           (build-context page)
+                           t))))
 ;;
 ;; Sort graph view on pages
 ;;
