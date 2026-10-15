@@ -480,11 +480,13 @@
                      (normalize parsed)
                      parsed)
                  (esrap:esrap-parse-error (c)
+                   (setf (errors?-of cdecls) t)
                    (make-instance 'erroneous-declaration
                                   :source source
                                   :origin origin
                                   :condition c))
                  (normalization-error (c)
+                   (setf (errors?-of cdecls) t)
                    (make-instance 'erroneous-declaration
                                   :source source
                                   :origin origin

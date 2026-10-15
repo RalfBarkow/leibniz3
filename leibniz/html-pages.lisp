@@ -26,25 +26,21 @@
 (defun render-element (element)
   (let* ((source (-> element plump:text str:trim))
          (page hb:*current-page*)
-         (page-object-thunk (views:thunk (gethash source
-                                                  (page-objects-of page)
-                                                  source)))
-         (page-object (views:eval-thunk page-object-thunk))
+         (page-object (gethash source (page-objects-of page) source))
+         (error? (typep page-object 'leibniz.declarations:erroneous-declaration))
          (tag (-> element plump:tag-name))
          (classes (-> element (plump:get-attribute "class")))
-         (classes (if (typep page-object
-                             'leibniz.declarations:erroneous-declaration)
-                      (str:concat classes " parse-error")
+         (classes (if error?
+                      (str:concat classes " leibniz-error")
                       classes)))
     (views:html
       (views:fmt "<~a title=\"~a\"" tag source)
       (when classes
         (views:fmt " class=\"~a\"" classes))
       (views:fmt ">")
-      (views:html
-        (:span :class "inspector-inspect"
-               (views:html-representation page-object
-                                          (views:eval-id page-object-thunk))))
+      (if error?
+          (views:object-ref page-object :display source)
+          (views:object-ref page-object))
       (views:fmt "</~a>" tag))))
 
 (plump:define-tag-dispatcher (leibniz-sort-tag *leibniz-tags*) (name)
@@ -86,12 +82,19 @@
   (string-equal name "leibniz-import"))
 
 (plump:define-tag-printer leibniz-import-tag (element)
-  (let ((page-id (plump:get-attribute element "page"))
-        (hb-id (or (plump:get-attribute element "hyperbook")
-                   (-> hb:*current-hyperbook* hb:id-of))))
+  (let* ((page-id (plump:get-attribute element "page"))
+         (hb-id (or (plump:get-attribute element "hyperbook")
+                   (-> hb:*current-hyperbook* hb:id-of)))
+         (page (hb:find-page hb-id page-id))
+         (label (format nil "Page ~S in hyperbook ~S" page-id hb-id)))
     (views:html
-      (:leibniz-import :title (format nil "Page ~S in hyperbook ~S" page-id hb-id)
-                       (views:object-ref (hb:find-page hb-id page-id)))))
+      (:leibniz-import :title label
+                       (if page
+                           (views:object-ref page)
+                           (views:html
+                             (:span :class "leibniz-error"
+                                    (views:esc label)
+                                    (views:esc " not found")))))))
   t)
 
 (plump:define-tag-dispatcher (leibniz-builtin-tag *leibniz-tags*) (name)

@@ -82,7 +82,7 @@
           #:label-of :vars-of #:pattern-of #:replacement-of
           #:left-pattern-of #:right-pattern-of
           #:imports-of #:builtins-of #:subsorts-of #:ops-of
-          #:rules-of #:equations-of
+          #:rules-of #:equations-of #:errors?-of
           #:term-of
           ;; functions
           #:add-origin
@@ -322,6 +322,7 @@
   (:import-from #:leibniz.parser
                 #:extract-declarations)
   (:import-from #:leibniz.declarations
+                #:errors?-of
                 #:assign-leibniz-objects-from-declarations)
   (:import-from #:leibniz.sorts
                 #:👀sort-graph)

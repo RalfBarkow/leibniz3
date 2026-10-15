@@ -142,6 +142,7 @@
 (defclass context-declarations ()
   ((origin :accessor origin-of :initarg :origin :initform nil
            :type list)
+   (errors? :accessor errors?-of :initform nil :type boolean)
    (imports :accessor imports-of :initarg :imports :initform nil
             :type list)
    (builtins :accessor builtins-of :initarg :builtins :initform nil

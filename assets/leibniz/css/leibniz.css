@@ -27,7 +27,7 @@ leibniz-term {
 .hyperbook-page .tab {
   margin-left: 2em;
 }
-.parse-error {
+.leibniz-error {
   color: #f00;
 }
 .sort {
