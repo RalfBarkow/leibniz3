@@ -251,7 +251,7 @@
            #:hyperbook-id-of #:page-id-of
            #:declarations-of
            #:dependencies-of #:dependees-of
-           #:find-context
+           #:find-context #:context-exists?
            #:forget-context
            #:*contexts*))
 
@@ -332,7 +332,9 @@
                  #:signature-of)
   (:import-from #:leibniz.contexts
                 #:context
+                #:context-exists?
                 #:find-context
+                #:make-context-from-page
                 #:forget-context
                 #:sort-graph-of
                 #:declarations-of)

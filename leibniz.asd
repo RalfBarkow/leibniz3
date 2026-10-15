@@ -34,7 +34,6 @@
                              ;; The code in esrap-views should be moved
                              ;; elsewhere; it is not specific to Leibniz.
                              (:file "esrap-views")
-                             (:file "hyperdoc")
                              (:file "sorts")
                              (:file "operators")
                              (:file "builtins")
@@ -44,7 +43,8 @@
                              (:file "rewriting")
                              (:file "truth")
                              (:file "dsl")
-                             (:file "html-pages"))))
+                             (:file "html-pages")
+                             (:file "hyperdoc"))))
   :in-order-to ((test-op (test-op :leibniz/test))))
 
 (defsystem :leibniz/test

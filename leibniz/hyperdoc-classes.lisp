@@ -13,7 +13,7 @@
 
 (defmacro defhyperdoc/leibniz (var-symbol
                                &key id title asdf-system-name subdirectory
-                                    main-page-id tools data)
+                                 main-page-id tools data)
   `(progn
      (hyperdoc:defhyperdoc ,var-symbol
        :id ,id
@@ -24,7 +24,17 @@
        :tools ,tools
        :data ,data)
      (eval-when (:load-toplevel)
-       (change-class ,var-symbol 'leibniz-hyperdoc))))
+       (change-class ,var-symbol 'leibniz-hyperdoc)
+       ;; Load all pages
+       (hd:ensure-pages-loaded ,var-symbol)
+       ;; Build all contexts
+       (build-all-contexts ,var-symbol))))
+
+(defun build-all-contexts (hd)
+  (loop for page in (hd:text-pages hd)
+        do (format t "Considering page ~A~%" page)
+        do (find-context (-> page hb:hyperbook-of hb:id-of)
+                         (-> page hb:id-of))))
 
 ;;
 ;; A page subclass adds slots for the code-related data structures.
@@ -47,6 +57,9 @@ derived from them. They can be declarations, context items, or errors.")))
   (declare (ignore hd))
   (find-class 'leibniz-html-page))
 
+(defmethod declarations-of ((page hb:page))
+  nil)
+
 ;;
 ;; Process Leibniz code elements after a page has been loaded
 ;;
@@ -58,28 +71,37 @@ derived from them. They can be declarations, context items, or errors.")))
     (when declarations
       (assign-leibniz-objects-from-declarations
        declarations (terms-of page)
-       (page-objects-of page)))))
+       (page-objects-of page))
+      ;; (unless (errors?-of declarations)
+      ;;   (make-context-from-page (-> page hb:hyperbook-of hb:id-of) (-> page hb:id-of)))
+      )))
 
 ;;
 ;; Sort graph view on pages
 ;;
 
 (views:defview 👀sort-graph (page leibniz-html-page)
-  (when (declarations-of page)
-    (-> (find-context (-> page hb:hyperbook-of hb:id-of)
-                      (-> page hb:id-of))
+  (when-let (context (context-or-nil page))
+    (-> context
       sort-graph-of
       views:thunk
       (views:delegate #'👀sort-graph :title "Sorts" :priority 4))))
+
+(defun context-or-nil (page)
+  (when-let (decls (declarations-of page))
+    (unless (errors?-of decls)
+      (let ((hb-id (-> page hb:hyperbook-of hb:id-of))
+            (page-id (-> page hb:id-of)))
+        (when (context-exists? hb-id page-id)
+          (find-context hb-id page-id))))))
 
 ;;
 ;; Operator view on pages
 ;;
 
 (views:defview 👀operators (page leibniz-html-page)
-  (when (declarations-of page)
-    (-> (find-context (-> page hb:hyperbook-of hb:id-of)
-                      (-> page hb:id-of))
+  (when-let (context (context-or-nil page))
+    (-> context
       signature-of
       views:thunk
       (views:delegate #'👀operators :title "Operators" :priority 5))))
@@ -89,14 +111,7 @@ derived from them. They can be declarations, context items, or errors.")))
 ;;
 
 (views:defview 👀context (page leibniz-html-page)
-  (when (declarations-of page)
-    (let ((context-slots-thunk
-            (views:thunk
-              (handler-case
-                  (-> (find-context (-> page hb:hyperbook-of hb:id-of)
-                                    (-> page hb:id-of))
-                    views/standard::slot-values)
-                (error (c) (list (cons "error" c)))))))
-      (views:key-value-table-view context-slots-thunk
-                                  :title "Context"
-                                  :priority 7))))
+  (when-let (context (context-or-nil page))
+    (-> context
+      views/standard::slot-values
+      (views:key-value-table-view :title "Context" :priority 7))))

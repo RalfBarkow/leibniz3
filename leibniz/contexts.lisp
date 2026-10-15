@@ -50,6 +50,10 @@
 
 (defvar *contexts* (make-hash-table :test #'equal))
 
+(defun context-exists? (hyperbook-id page-id)
+  (and (gethash (cons hyperbook-id page-id) *contexts*)
+       t))
+
 (defun find-context (hyperbook-id page-id)
   (let ((context (gethash (cons hyperbook-id page-id) *contexts*)))
     (cond
@@ -62,8 +66,11 @@
 (defun make-context-from-page (hyperbook-id page-id)
   (let* ((page (hb:find-page hyperbook-id page-id))
          (cdecls (leibniz:declarations-of page))
-         (context (make-context hyperbook-id page-id cdecls)))
-    (assign-leibniz-objects-from-context context (leibniz:page-objects-of page))
+         (context (and cdecls
+                       (not (errors?-of cdecls))
+                       (make-context hyperbook-id page-id cdecls))))
+    (when context
+      (assign-leibniz-objects-from-context context (leibniz:page-objects-of page)))
     context))
 
 (defun make-context (hyperbook-id page-id context-declarations)
@@ -106,8 +113,9 @@
         for hb-id = (hyperbook-of import)
         for page-id = (page-of import)
         for imported-context = (find-context hb-id page-id)
-        do (pushnew imported-context (dependencies-of context))
-           (pushnew context (dependees-of imported-context))))
+        when imported-context
+          do (pushnew imported-context (dependencies-of context))
+             (pushnew context (dependees-of imported-context))))
 
 (defun forget-context (hyperbook-id page-id)
   (when-let (context (gethash (cons hyperbook-id page-id)
@@ -135,31 +143,33 @@
           for hb-id = (hyperbook-of import)
           for page-id = (page-of import)
           for imported-context = (find-context hb-id page-id)
-          for import-cdecls = (declarations-of imported-context)
-          do (loop for builtin in (builtins-of import-cdecls)
-                   do (pushnew (add-origin builtin origin-hb-id origin-page-id)
-                               (builtins-of cdecls)
-                               :test #'equal?))
-             (loop for sort in (sorts-of import-cdecls)
-                   do (pushnew (add-origin sort origin-hb-id origin-page-id)
-                               (sorts-of cdecls)
-                               :test #'equal?))
-             (loop for subsort in (subsorts-of import-cdecls)
-                   do (pushnew (add-origin subsort origin-hb-id origin-page-id)
-                               (subsorts-of cdecls)
-                               :test #'equal?))
-             (loop for op in (ops-of import-cdecls)
-                   do (pushnew (add-origin op origin-hb-id origin-page-id)
-                               (ops-of cdecls)
-                               :test #'equal?))
-             (loop for rule in (rules-of import-cdecls)
-                   do (pushnew (add-origin rule origin-hb-id origin-page-id)
-                               (rules-of cdecls)
-                               :test #'equal?))
-             (loop for equation in (equations-of import-cdecls)
-                   do (pushnew (add-origin equation origin-hb-id origin-page-id)
-                               (equations-of cdecls)
-                               :test #'equal?))))
+          for import-cdecls = (and imported-context
+                                   (declarations-of imported-context))
+          when import-cdecls
+            do (loop for builtin in (builtins-of import-cdecls)
+                     do (pushnew (add-origin builtin origin-hb-id origin-page-id)
+                                 (builtins-of cdecls)
+                                 :test #'equal?))
+               (loop for sort in (sorts-of import-cdecls)
+                     do (pushnew (add-origin sort origin-hb-id origin-page-id)
+                                 (sorts-of cdecls)
+                                 :test #'equal?))
+               (loop for subsort in (subsorts-of import-cdecls)
+                     do (pushnew (add-origin subsort origin-hb-id origin-page-id)
+                                 (subsorts-of cdecls)
+                                 :test #'equal?))
+               (loop for op in (ops-of import-cdecls)
+                     do (pushnew (add-origin op origin-hb-id origin-page-id)
+                                 (ops-of cdecls)
+                                 :test #'equal?))
+               (loop for rule in (rules-of import-cdecls)
+                     do (pushnew (add-origin rule origin-hb-id origin-page-id)
+                                 (rules-of cdecls)
+                                 :test #'equal?))
+               (loop for equation in (equations-of import-cdecls)
+                     do (pushnew (add-origin equation origin-hb-id origin-page-id)
+                                 (equations-of cdecls)
+                                 :test #'equal?))))
   (setf (imports-of cdecls) nil))
 
 ;;
@@ -214,10 +224,12 @@
         using (hash-value page-object)
         if (typep page-object 'term-with-origin)
           do (setf (gethash source page-objects)
-                   (make-instance 'term-in-context
-                                  :term (make-term (signature-of context)
-                                                   page-object)
-                                  :context context))
+                   (handler-case
+                       (make-instance 'term-in-context
+                                      :term (make-term (signature-of context)
+                                                       page-object)
+                                      :context context)
+                     (error (c) c)))
         else
           do (when-let (object (gethash source (source-map-of context)))
                (setf (gethash source page-objects) object))))
