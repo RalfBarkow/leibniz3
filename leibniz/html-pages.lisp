@@ -27,7 +27,8 @@
   (let* ((source (-> element plump:text str:trim))
          (page hb:*current-page*)
          (page-object (gethash source (page-objects-of page) source))
-         (error? (typep page-object 'leibniz.declarations:erroneous-declaration))
+         (error? (or (typep page-object 'leibniz.declarations:erroneous-declaration)
+                     (typep page-object 'error)))
          (tag (-> element plump:tag-name))
          (classes (-> element (plump:get-attribute "class")))
          (classes (if error?
