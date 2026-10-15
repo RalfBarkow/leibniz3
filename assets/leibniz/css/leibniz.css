@@ -1,28 +1,34 @@
 /* CSS for Leibniz elements */
 
 leibniz-builtin {
-  color: #844
+  color: #844;
 }
 leibniz-import {
-  color: #844
+  color: #844;
 }
 leibniz-sort {
-  color: #080
+  color: #080;
 }
 leibniz-subsort {
-  color: #080
+  color: #080;
 }
 leibniz-operator {
-  color: #008
+  color: #008;
 }
 leibniz-rule {
-  color: #660
+  color: #660;
+}
+leibniz-rule .var-decl {
+  color: #A0A066;
 }
 leibniz-equation {
-  color: #680
+  color: #680;
+}
+leibniz-equation .var-decl {
+  color: #A0B366;
 }
 leibniz-term {
-  color: #666
+  color: #666;
 }
 .hyperbook-page .tab {
   margin-left: 2em;
@@ -38,4 +44,7 @@ leibniz-term {
 }
 .var-trailing-underscore {
   display: none;
+}
+.var-decl {
+  color: #666666;
 }
