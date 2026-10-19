@@ -18,15 +18,15 @@ leibniz-operator {
 leibniz-rule {
   color: #660;
 }
-leibniz-rule .var-decl {
-  color: #A0A066;
-}
+/* leibniz-rule .var-decl {
+   color: #A0A066;
+   } */
 leibniz-equation {
   color: #680;
 }
-leibniz-equation .var-decl {
-  color: #A0B366;
-}
+/* leibniz-equation .var-decl {
+   color: #A0B366;
+   } */
 leibniz-term {
   color: #666;
 }
@@ -45,6 +45,9 @@ leibniz-term {
 .var-trailing-underscore {
   display: none;
 }
+/* .var-decl {
+   color: #666666;
+   } */
 .var-decl {
-  color: #666666;
+  font-size: 80%;
 }
