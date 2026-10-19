@@ -267,3 +267,36 @@
     (when (typep origin 'leibniz:leibniz-html-page)
       (-> (views:👀content origin)
         (views:rename :title "Page" :priority 6)))))
+
+(views:defview 👀term (t-i-c term-in-context)
+  (views:html-view :title "Term" :priority 1
+    (views:html
+      (:table (term-with-children (term-of t-i-c) t-i-c 0)))))
+
+(defgeneric term-with-children (term context indent))
+
+(defmethod term-with-children ((term term) t-i-c indent)
+  (row-for-term term t-i-c indent))
+
+(defmethod term-with-children ((term op-term) t-i-c indent)
+  (row-for-term term t-i-c indent)
+  (when-let (args (args-of term))
+    (views:html
+      (:tr
+       (:td)
+       (:td (:span :style (format nil "margin-left: ~dem;" (* 2 (1+ indent)))
+                   (views:object-ref (op-name-of term)))))
+      (loop for arg in args
+            do (term-with-children arg
+                                   (make-instance 'term-in-context
+                                                  :term arg
+                                                  :context (context-of t-i-c))
+                                   (1+ indent))))))
+
+(defun row-for-term (term t-i-c indent)
+  (views:html
+    (:tr
+     (:td (loop for sort in (sorts-of term)
+                do (views:object-ref sort)))
+     (:td (:span :style (format nil "margin-left: ~dem;" (1+ (* 2 indent)))
+                 (views:object-ref t-i-c))))))
