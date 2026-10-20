@@ -344,11 +344,6 @@
 ;; HTML representations for declarations
 ;;
 
-(defmethod views:html-representation ((name op-name) &optional id)
-  (declare (ignore id))
-  (views:html
-    (views:esc (identifier-of name))))
-
 (defmethod views:html-representation ((term op-term%) &optional id)
   (if id
       (views:html

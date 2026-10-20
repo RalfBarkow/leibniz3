@@ -10,6 +10,7 @@
 (defpackage #:leibniz.names
   (:use #:cl
         #:leibniz.infrastructure)
+  (:local-nicknames (#:views #:html-inspector-views))
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:export #:name

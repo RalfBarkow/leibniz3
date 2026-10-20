@@ -161,3 +161,20 @@
 
 (defmethod print-object ((name tuple-op-name) stream)
   (write-string "(•, •, …)" stream))
+
+;;
+;; HTML representations for names
+;;
+
+(defmethod views:html-representation ((name op-name) &optional id)
+  (declare (ignore id))
+  (views:html
+    (views:esc (princ-to-string name))))
+
+;; For identifier-based names, the HTML representation is used to
+;; render terms, so it must be just the identifier.
+
+(defmethod views:html-representation ((name identifier-op-name) &optional id)
+  (declare (ignore id))
+  (views:html
+    (views:esc (identifier-of name))))
