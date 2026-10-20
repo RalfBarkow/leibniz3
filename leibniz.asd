@@ -40,6 +40,7 @@
                              (:file "terms")
                              (:file "rules-equations")
                              (:file "contexts")
+                             (:file "contextual-data")
                              (:file "rewriting")
                              (:file "truth")
                              (:file "dsl")

@@ -227,7 +227,8 @@
            #:equation #:make-equation #:make-equations
            #:signature-of
            #:no-booleans-in-signature
-           #:condition-not-boolean))
+           #:condition-not-boolean
+           #:parts-of-rule-view))
 
 (defpackage #:leibniz.contexts
   (:use #:cl
@@ -253,7 +254,11 @@
            #:dependencies-of #:dependees-of
            #:find-context #:context-exists?
            #:forget-context
-           #:*contexts*))
+           #:*contexts*
+           #:term-in-context
+           #:sort-in-context
+           #:rule-in-context
+           #:equation-in-context))
 
 (defpackage #:leibniz.rewriting
   (:use #:cl

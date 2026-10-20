@@ -15,6 +15,9 @@
   ((op-name :reader op-name-of :initarg :op-name :type op-name)
    (args :reader args-of :initarg :args :type list)))
 
+(defmethod args-of ((term term))
+  nil)
+
 (defmethod equal? ((a op-term) (b op-term))
   (and (eq (op-name-of a) (op-name-of b))
        (equal? (args-of a) (args-of b))))

@@ -253,6 +253,9 @@
 ;;
 
 (views:defview 👀parts (rule rule)
+  (parts-of-rule-view rule))
+
+(defun parts-of-rule-view (rule)
   (views:html-view :title "Parts" :priority 1
     (when-let (label (label-of rule))
       (views:html
