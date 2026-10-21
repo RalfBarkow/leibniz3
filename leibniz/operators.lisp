@@ -169,7 +169,9 @@
   (declare (type sort-graph sg) (type list op-declarations))
   (let ((signature (make-instance 'signature
                                   :sort-graph sg
-                                  :builtins (mapcar #'name-of builtin-declarations))))
+                                  :builtins (mapcar #'(lambda (decl)
+                                                        (builtin (name-of decl)))
+                                                    builtin-declarations))))
     (loop for op-decl in op-declarations
           do (add-op signature op-decl))
     signature))

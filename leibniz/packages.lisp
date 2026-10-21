@@ -152,11 +152,14 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
-  (:export #:signature
+  (:export #:builtin
+           #:signature
            #:make-signature
            #:sort-graph-of
            #:add-op
            #:ops
+           #:op #:sort-graph-of #:name-of #:k-rank-of #:ranks-of
+           #:rank  #:op-of #:arity-of #:sorts-of
            #:operator-not-monotonic
            #:sorts-in-same-kind
            #:value-kind-mismatch

@@ -35,8 +35,8 @@
                              ;; elsewhere; it is not specific to Leibniz.
                              (:file "esrap-views")
                              (:file "sorts")
-                             (:file "operators")
                              (:file "builtins")
+                             (:file "operators")
                              (:file "terms")
                              (:file "rules-equations")
                              (:file "contexts")

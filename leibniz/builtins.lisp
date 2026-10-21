@@ -5,6 +5,15 @@
 (in-package #:leibniz.operators)
 
 ;;
+;; Builtins are internally represented by interned names in order to
+;; allow eql specializers.
+;;
+
+(defun builtin (name)
+  (declare (type string name))
+  (leibniz.names:name :noarg name))
+
+;;
 ;; Given a Lisp value for use in a literal term,
 ;; find its sorts and raise an error if this value
 ;; is not admitted by the signature.
@@ -24,7 +33,7 @@
   (error 'undeclared-builtin :name name))
 
 (define-condition undeclared-builtin (error)
-  ((name :reader name-of :initarg :name :type string)))
+  ((name :reader name-of :initarg :name :type noarg-op-name)))
 
 (define-condition unknown-builtin (error)
   ((value :reader value-of :initarg value)))
@@ -33,10 +42,18 @@
 ;; Integers
 ;;
 
+(defvar *integers* (builtin "integers"))
+
 (defmethod check-if-allowed ((value integer) builtins)
   (declare (ignore value))
-  (unless (member "integers" builtins :test #'equal)
-    (undeclared-builtin-error "integers")))
+  (unless (member *integers* builtins :test #'equal?)
+    (undeclared-builtin-error *integers*)))
+
+(defmethod sorts-of ((builtin (eql *integers*)))
+  (list (name :sort "zero")
+        (name :sort "one")
+        (name :sort "ℕ.nz")
+        (name :sort "ℤ.nz")))
 
 (defmethod literal-sorts ((value integer))
   (cond
@@ -49,10 +66,16 @@
 ;; Rationals
 ;;
 
+(defvar *rationals* (builtin "rationals"))
+
 (defmethod check-if-allowed ((value ratio) builtins)
   (declare (ignore value))
-  (unless (member "rationals" builtins :test #'equal)
-    (undeclared-builtin-error "rationals")))
+  (unless (member *rationals* builtins :test #'equal?)
+    (undeclared-builtin-error *rationals*)))
+
+(defmethod sorts-of ((builtin (eql *rationals*)))
+  (list (name :sort "ℚ.p")
+        (name :sort "ℚ.nz")))
 
 (defmethod literal-sorts ((value ratio))
   (cond
@@ -64,10 +87,17 @@
 ;; Floats
 ;;
 
+(defvar *floats* (builtin "floats"))
+
 (defmethod check-if-allowed ((value double-float) builtins)
   (declare (ignore value))
-  (unless (member "floats" builtins :test #'equal)
-    (undeclared-builtin-error "floats")))
+  (unless (member *floats* builtins :test #'equal?)
+    (undeclared-builtin-error *floats*)))
+
+(defmethod sorts-of ((builtin (eql *floats*)))
+  (list (name :sort "FP64")
+        (name :sort "FP64.NaN")
+        (name :sort "FP64.inf")))
 
 (defmethod literal-sorts ((value double-float))
   (cond
