@@ -38,7 +38,7 @@
 (define-condition unknown-builtin (error)
   ((value :reader value-of :initarg value)))
 
-(defgeneric random-value (builtin sort))
+(defgeneric random-value (signature builtin sort))
 
 ;;
 ;; Integers
@@ -46,13 +46,13 @@
 
 (defvar *integers* (builtin "integers"))
 
-(defvar *integer-sort-graph* nil)
+;; (defvar *integer-sort-graph* nil)
 
-(defun integer-sort-graph ()
-  (or *integer-sort-graph*
-      (setf *integer-sort-graph*
-            (-> (leibniz.contexts:find-context "leibniz" "Integers")
-              sort-graph-of))))
+;; (defun integer-sort-graph ()
+;;   (or *integer-sort-graph*
+;;       (setf *integer-sort-graph*
+;;             (-> (leibniz.contexts:find-context "leibniz" "Integers")
+;;               sort-graph-of))))
 
 (defmethod check-if-allowed ((value integer) builtins)
   (declare (ignore value))
@@ -72,8 +72,8 @@
     ((> value 0) (list (name :sort "ℕ.nz")))
     (t (list (name :sort "ℤ.nz")))))
 
-(defmethod random-value ((builtin (eql *integers*)) sort)
-  (let ((sg (integer-sort-graph)))
+(defmethod random-value (signature (builtin (eql *integers*)) sort)
+  (let ((sg (sort-graph-of signature)))
     (cond
       ((eq sort (name :sort "zero")) 0)
       ((eq sort (name :sort "one")) 1)
@@ -86,13 +86,29 @@
       ((is-subsort? sg (name :sort "ℕ") sort)
        (random 101))
       ((is-subsort? sg (name :sort "ℕ.nz") sort)
-       (1+ (random 100))))))
+       (1+ (random 100)))
+      (t (error 'illegal-sort-for-random-value
+                :signature signature
+                :builtin builtin
+                :sort sort)))))
 
+(define-condition illegal-sort-for-random-value (error)
+  ((signature :reader signature-of :initarg :signature :type signature)
+   (builtin :reader builtin-of :initarg :builtin :type op-name)
+   (sort :reader sort-of :initarg :sort :type sort-name)))
 ;;
 ;; Rationals
 ;;
 
 (defvar *rationals* (builtin "rationals"))
+
+;; (defvar *rational-sort-graph* nil)
+
+;; (defun rational-sort-graph ()
+;;   (or *rational-sort-graph*
+;;       (setf *rational-sort-graph*
+;;             (-> (leibniz.contexts:find-context "leibniz" "Rational numbers")
+;;               sort-graph-of))))
 
 (defmethod check-if-allowed ((value ratio) builtins)
   (declare (ignore value))
@@ -108,6 +124,28 @@
     ((> value 0) (list (name :sort "ℚ.p")))
     ;; Zeros are never of type ratio
     (t (list (name :sort "ℚ.nz")))))
+
+(defmethod random-value (signature (builtin (eql *rationals*)) sort)
+  (let ((sg (sort-graph-of signature)))
+    (cond
+      ((is-subsort? sg sort (name :sort "ℤ"))
+       (random-value signature *integers* sort))
+      ((is-subsort? sg (name :sort "ℚ") sort)
+       (/ (- (random 19) 9)
+          (1+ (random 9))))
+      ((is-subsort? sg (name :sort "ℚ.nz") sort)
+       (/ (if (zerop (random 2))
+              (1+ (random 9))
+              (- (1+ (random 9))))
+          (1+ (random 9))))
+      ((is-subsort? sg (name :sort "ℚ.nn") sort)
+       (/ (random 10) (1+ (random 9))))
+      ((is-subsort? sg (name :sort "ℚ.p") sort)
+       (/ (1+ (random 9)) (1+ (random 9))))
+      (t (error 'illegal-sort-for-random-value
+                :signature signature
+                :builtin builtin
+                :sort sort)))))
 
 ;;
 ;; Floats
