@@ -41,6 +41,7 @@
                              (:file "rules-equations")
                              (:file "contexts")
                              (:file "contextual-data")
+                             (:file "random-data")
                              (:file "rewriting")
                              (:file "truth")
                              (:file "dsl")

@@ -38,11 +38,21 @@
 (define-condition unknown-builtin (error)
   ((value :reader value-of :initarg value)))
 
+(defgeneric random-value (builtin sort))
+
 ;;
 ;; Integers
 ;;
 
 (defvar *integers* (builtin "integers"))
+
+(defvar *integer-sort-graph* nil)
+
+(defun integer-sort-graph ()
+  (or *integer-sort-graph*
+      (setf *integer-sort-graph*
+            (-> (leibniz.contexts:find-context "leibniz" "Integers")
+              sort-graph-of))))
 
 (defmethod check-if-allowed ((value integer) builtins)
   (declare (ignore value))
@@ -61,6 +71,22 @@
     ((= 1 value) (list (name :sort "one")))
     ((> value 0) (list (name :sort "ℕ.nz")))
     (t (list (name :sort "ℤ.nz")))))
+
+(defmethod random-value ((builtin (eql *integers*)) sort)
+  (let ((sg (integer-sort-graph)))
+    (cond
+      ((eq sort (name :sort "zero")) 0)
+      ((eq sort (name :sort "one")) 1)
+      ((is-subsort? sg (name :sort "ℤ") sort)
+       (- (random 201) 100))
+      ((is-subsort? sg (name :sort "ℤ.nz") sort)
+       (if (zerop (random 2))
+           (1+ (random 100))
+           (- (1+ (random 100)))))
+      ((is-subsort? sg (name :sort "ℕ") sort)
+       (random 101))
+      ((is-subsort? sg (name :sort "ℕ.nz") sort)
+       (1+ (random 100))))))
 
 ;;
 ;; Rationals

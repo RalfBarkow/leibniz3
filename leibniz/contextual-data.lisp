@@ -52,10 +52,10 @@
 (defgeneric term-with-children (term context indent))
 
 (defmethod term-with-children ((term term) t-i-c indent)
-  (row-for-term term t-i-c indent))
+  (row-for-term t-i-c indent))
 
 (defmethod term-with-children ((term op-term) t-i-c indent)
-  (row-for-term term t-i-c indent)
+  (row-for-term t-i-c indent)
   (when-let (args (args-of term))
     (views:html
       (:tr
@@ -69,7 +69,7 @@
                                                   :context (context-of t-i-c))
                                    (1+ indent))))))
 
-(defun row-for-term (term t-i-c indent)
+(defun row-for-term (t-i-c indent)
   (views:html
     (:tr
      (:td (loop for sort in (sorts-of t-i-c)

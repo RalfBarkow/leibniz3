@@ -292,6 +292,37 @@
    (op :reader op-of :initarg :op :type rank)))
 
 ;;
+;; Find operator ranks that yield a given sort
+;;
+
+(defun ranks-yielding-sort (signature sort)
+  (let* ((kind (kind (sort-graph-of signature) sort))
+         (ops (remove-if-not #'(lambda (op)
+                                 (member kind (-> op k-rank-of sorts-of)))
+                             (ops signature))))
+    (loop for op in ops
+          for rank = (highest-rank-for-sort op sort)
+          when rank
+            collect rank)))
+
+(defun highest-rank-for-sort (op sort)
+  (let (highest-rank
+        (sg (-> op sort-graph-of)))
+    (loop for rank in (ranks-of op)
+          when (some #'(lambda (s)
+                         (is-subsort? sg s sort)) 
+                     (sorts-of rank))
+            do (setf highest-rank rank))
+    highest-rank))
+
+(defun builtins-yielding-sort (signature sort)
+  (remove-if-not #'(lambda (b)
+                     (some #'(lambda (s)
+                               (is-subsort? (sort-graph-of signature) s sort))
+                           (sorts-of b)))
+                 (builtins-of signature)))
+
+;;
 ;; HTML representations for operators
 ;;
 

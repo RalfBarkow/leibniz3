@@ -166,6 +166,8 @@
            #:find-rank
            #:lookup-sorts #:lookup-literal-sorts
            #:no-matching-operator #:no-matching-rank
+           #:ranks-yielding-sort #:builtins-yielding-sort
+           #:random-value
            #:👀operators))
 
 (defpackage #:leibniz.terms
@@ -263,6 +265,22 @@
            #:sort-in-context
            #:rule-in-context
            #:equation-in-context))
+
+(defpackage #:leibniz.random
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.names
+        #:leibniz.sorts
+        #:leibniz.operators
+        #:leibniz.terms
+        #:leibniz.rules-equations
+        #:leibniz.contexts)
+  (:shadowing-import-from #:leibniz.sorts #:sort)
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:alexandria
+                #:if-let #:when-let #:compose)
+  (:export #:random-term))
 
 (defpackage #:leibniz.rewriting
   (:use #:cl
