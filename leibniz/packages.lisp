@@ -74,21 +74,21 @@
            #:equation-declaration
            #:context-declarations
            #:term-with-origin
-          ;; accessors
-          #:hyperbook-of #:page-of #:origin-of #:source-of
-          #:condition-of #:name-of #:subsort-of #:supersort-of
-          #:op-name-of #:args-of #:var-name-of
-          #:sorts-of #:sort-of
-          #:value-of #:symbol-of #:var-names-of
-          #:label-of :vars-of #:pattern-of #:replacement-of
-          #:left-pattern-of #:right-pattern-of
-          #:imports-of #:builtins-of #:subsorts-of #:ops-of
-          #:rules-of #:equations-of #:errors?-of
-          #:term-of
-          ;; functions
-          #:add-origin
-          #:assign-leibniz-objects-from-declarations
-          #:normalize #:normalization-error))
+           ;; accessors
+           #:hyperbook-of #:page-of #:origin-of #:source-of
+           #:condition-of #:name-of #:subsort-of #:supersort-of
+           #:op-name-of #:args-of #:var-name-of
+           #:sorts-of #:sort-of
+           #:value-of #:symbol-of #:var-names-of
+           #:label-of :vars-of #:pattern-of #:replacement-of
+           #:left-pattern-of #:right-pattern-of
+           #:imports-of #:builtins-of #:subsorts-of #:ops-of
+           #:rules-of #:equations-of #:errors?-of
+           #:term-of
+           ;; functions
+           #:add-origin
+           #:assign-leibniz-objects-from-declarations
+           #:normalize #:normalization-error))
 
 (defpackage #:leibniz.parser
   (:use #:cl
@@ -108,8 +108,7 @@
            #:parse-op-declaration
            #:parse-term
            #:parse-rule-declaration
-           #:parse-equation-declaration
-           #:extract-declarations #:terms-of))
+           #:parse-equation-declaration))
 
 (defpackage #:leibniz.sorts
   (:use #:cl
@@ -122,20 +121,14 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
-  (:export #:sort #:name-of
-           #:kind #:elements-of
-           #:sort-graph #:subsorts-of #:supersorts-of #:kinds-of
-           #:make-sort-graph
-           #:add-sort #:add-subsort-relation
+  (:export #:sort
+           #:kind #:sorts-of #:context-of
+           #:sort-graph #:make-sort-graph
            #:sorts #:kinds #:direct-subsorts #:direct-supersorts
            #:subsort-relations
-           #:has-sort? #:assert-has-sort
-           #:traverse-subsorts-depth-first #:traverse-subsorts-upwards
-           #:traverse-sorts-upwards
            #:subsorts #:supersorts #:is-subsort?
-           #:cycle-in-subsort-relations
            #:topsorts
-           #:sort-in-sort-graph #:subsort-in-sort-graph
+           #:cycle-in-subsort-relations
            #:👀sort-graph))
 
 (defpackage #:leibniz.operators
@@ -326,18 +319,20 @@
         #:leibniz.parser
         #:leibniz.declarations
         #:leibniz.sorts
-        #:leibniz.operators
-        #:leibniz.terms
-        #:leibniz.rules-equations
-        #:leibniz.contexts)
+        ;; #:leibniz.operators
+        ;; #:leibniz.terms
+        ;; #:leibniz.rules-equations
+        ;; #:leibniz.contexts
+        )
   (:shadowing-import-from #:leibniz.sorts #:sort)
   (:export #:sort-graph
            #:sort
-           #:signature
-           #:term
-           #:literal
-           #:rule #:rules
-           #:equation #:equations))
+           ;; #:signature
+           ;; #:term
+           ;; #:literal
+           ;; #:rule #:rules
+           ;; #:equation #:equations
+           ))
 
 (defpackage #:leibniz
   (:use #:cl
@@ -346,25 +341,23 @@
                     (#:hd #:hyperdoc)
                     (#:views #:html-inspector-views)
                     (#:views/standard #:html-inspector-views/standard))
-  (:import-from #:leibniz.parser
-                #:extract-declarations)
   (:import-from #:leibniz.declarations
                 #:errors?-of
                 #:assign-leibniz-objects-from-declarations)
-  (:import-from #:leibniz.sorts
-                #:👀sort-graph)
-  (:import-from #:leibniz.operators
-                #:👀operators)
-  (:import-from #:leibniz.rules-equations
-                 #:signature-of)
-  (:import-from #:leibniz.contexts
-                #:context
-                #:context-exists?
-                #:find-context
-                #:make-context-from-page
-                #:forget-context
-                #:sort-graph-of
-                #:declarations-of)
+  ;; (:import-from #:leibniz.sorts
+  ;;               #:👀sort-graph)
+  ;; (:import-from #:leibniz.operators
+  ;;               #:👀operators)
+  ;; (:import-from #:leibniz.rules-equations
+  ;;                #:signature-of)
+  ;; (:import-from #:leibniz.contexts
+  ;;               #:context
+  ;;               #:context-exists?
+  ;;               #:find-context
+  ;;               #:make-context-from-page
+  ;;               #:forget-context
+  ;;               #:sort-graph-of
+  ;;               #:declarations-of)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria

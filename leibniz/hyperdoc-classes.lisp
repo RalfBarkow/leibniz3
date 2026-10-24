@@ -87,6 +87,16 @@ derived from them. They can be declarations, context items, or errors.")))
                            (build-context page)
                            t))))
 ;;
+;; Declaration view on pages
+;;
+
+(views:defview 👀declarations (page leibniz:leibniz-html-page)
+  (when-let (cdecls (leibniz:declarations-of page))
+    (-> cdecls
+        views/standard:👀slots
+        (views:rename :title "Declarations" :priority 3))))
+
+;;
 ;; Sort graph view on pages
 ;;
 

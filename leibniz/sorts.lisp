@@ -5,8 +5,10 @@
 (in-package #:leibniz.sorts)
 
 ;;
-;; Sorts are represented by instances of leibniz.names:sort-name,
+;; Sorts are named by instances of leibniz.names:sort-name,
 ;; which are interned and can therefore be compared using #'eq.
+;; Outside of a sort graph, sorts are represented by a name
+;; plus a reference to the sort graph.
 ;;
 ;; Kinds are sets of sorts that are the nodes of a connected
 ;; component of the sort graph.
@@ -15,9 +17,20 @@
 ;; declarations for efficient lookup.
 ;;
 
+(defclass sort ()
+  ((name :reader name-of :initarg :name :type sort-name)
+   (context :reader context-of :initarg :context :type sort-graph)))
+
+(defmethod equal? ((a sort) (b sort))
+  ;; Within a sort graph, sorts are unique.
+  (eq a b))
+
+(defmethod print-object ((s sort) stream)
+  (print-object (name-of s) stream))
+
 (defclass kind ()
-  ((sort-graph :reader sort-graph-of :initarg :sort-graph)
-   (elements :accessor elements-of :initarg :elements :type list)))
+  ((sorts :accessor sorts-of :initarg :sorts :type list)
+   (context :reader context-of :initarg :context :type sort-graph)))
 
 (defmethod equal? ((a kind) (b kind))
   ;; Within a sort graph, there cannot be two kind objects
@@ -25,13 +38,14 @@
   (eq a b))
 
 (defmethod print-object ((k kind) stream)
-  (format stream "[~{~a~^, ~}]" (topsorts (sort-graph-of k) k)))
+  (format stream "[~{~a~^, ~}]" (topsorts k)))
 
 (defclass sort-graph ()
-  ;; The two maps "subsorts" and "supersorts" are equivalent and
-  ;; any one can be derived from the other. Both are stored for
-  ;; lookup efficiency.
-  ((subsorts :reader subsorts-of :initform (make-hash-table :test #'eq)
+  ((sorts :reader sorts-of :initform (make-hash-table :test #'eq))
+   ;; The two maps "subsorts" and "supersorts" are equivalent and
+   ;; any one can be derived from the other. Both are stored for
+   ;; lookup efficiency.
+   (subsorts :reader subsorts-of :initform (make-hash-table :test #'eq)
              :documentation "Maps sorts to their direct subsorts.")
    (supersorts :reader supersorts-of :initform (make-hash-table :test #'eq)
                :documentation "Maps sorts to their direct supersorts.")
@@ -39,9 +53,6 @@
    ;; as well.
    (kinds :reader kinds-of :initform (make-hash-table :test #'eq)
           :documentation "Maps sorts to their kinds.")))
-
-(defmethod sort-graph-of ((sort-graph sort-graph))
-  sort-graph)
 
 (defmethod equal? ((a sort-graph) (b sort-graph))
   ;; Assuming the sort graph has been correctly constructed, comparing
@@ -52,47 +63,56 @@
 ;; Sort graph construction
 ;;
 
-(defun add-sort (sg sort)
-  (declare (type sort-graph sg) (type sort-name sort))
-  (unless (has-sort? sg sort)
-    (setf (gethash sort (subsorts-of sg))
-          nil)
-    (setf (gethash sort (supersorts-of sg))
-          nil)
-    (setf (gethash sort (kinds-of sg))
-          (make-instance 'kind :sort-graph sg :elements (list sort))))
+(defun add-sort (sg sort-name)
+  (declare (type sort-graph sg) (type sort-name sort-name))
+  (unless (gethash sort-name (sorts-of sg))
+    (let ((sort (make-instance 'sort
+                               :name sort-name
+                               :context sg)))
+      (setf (gethash sort-name (sorts-of sg))
+            sort)
+      (setf (gethash sort (subsorts-of sg))
+            nil)
+      (setf (gethash sort (supersorts-of sg))
+            nil)
+      (setf (gethash sort (kinds-of sg))
+            (make-instance 'kind
+                           :context sg
+                           :sorts (list sort)))))
   sg)
 
 (defun merge-kinds (a b)
   (declare (type kind a b))
-  (let ((el-a (elements-of a))
-        (el-b (elements-of b))
-        (sg-a (sort-graph-of a))
-        (sg-b (sort-graph-of b)))
-    (assert (eq sg-a sg-b))
-    (make-instance 'kind :sort-graph sg-a
-                         :elements (union el-a el-b :test #'eq))))
+  (let ((el-a (sorts-of a))
+        (el-b (sorts-of b))
+        (c-a (context-of a))
+        (c-b (context-of b)))
+    (assert (eq c-a c-b))
+    (make-instance 'kind :context c-a
+                         :sorts (union el-a el-b :test #'eq))))
 
 (defun add-subsort-relation (sg sub super)
   (declare (type sort-graph sg) (type sort-name sub super))
   (add-sort sg sub)
   (unless (eq sub super)
     (add-sort sg super)
-    (when (is-subsort? sg super sub)
-      (error 'cycle-in-subsort-relations :subsort sub :supersort super))
-    (pushnew sub (gethash super (subsorts-of sg))
-             :test #'eq)
-    (pushnew super (gethash sub (supersorts-of sg))
-             :test #'eq)
-    (let ((merged-kind (merge-kinds (gethash sub (kinds-of sg))
-                                    (gethash super (kinds-of sg)))))
-      (loop for s in (elements-of merged-kind)
-            do (setf (gethash s (kinds-of sg)) merged-kind))))
+    (let ((sub (gethash sub (sorts-of sg)))
+          (super (gethash super (sorts-of sg))))
+      (when (is-subsort? super sub)
+        (error 'cycle-in-subsort-relations :subsort sub :supersort super))
+      (pushnew sub (gethash super (subsorts-of sg))
+               :test #'eq)
+      (pushnew super (gethash sub (supersorts-of sg))
+               :test #'eq)
+      (let ((merged-kind (merge-kinds (gethash sub (kinds-of sg))
+                                      (gethash super (kinds-of sg)))))
+        (loop for s in (sorts-of merged-kind)
+              do (setf (gethash s (kinds-of sg)) merged-kind)))))
   sg)
 
 (define-condition cycle-in-subsort-relations (error)
-  ((subsort :reader subsort-of :initarg subsort :type sort-name)
-   (supersort :reader supersort-of :initarg supersort :type sort-name)))
+  ((subsort :reader subsort-of :initarg subsort :type sort)
+   (supersort :reader supersort-of :initarg supersort :type sort)))
 
 (defun make-sort-graph (sort-declarations subsort-declarations)
   (let ((sg (make-instance 'sort-graph)))
@@ -112,51 +132,53 @@
 ;;
 
 (defun sorts (sg)
-  (alexandria:hash-table-keys (subsorts-of sg)))
+  (alexandria:hash-table-values (sorts-of sg)))
 
 (defun kinds (sg)
   (-> sg kinds-of alexandria:hash-table-values remove-duplicates))
 
-(defun direct-subsorts (sg sort)
-  (gethash sort (subsorts-of sg)))
+(defgeneric sort (sg name))
 
-(defun direct-supersorts (sg sort)
-  (gethash sort (supersorts-of sg)))
+(defmethod sort (sg (name sort-name))
+  (gethash name (sorts-of sg)))
+
+(defmethod sort (sg (name string))
+  (sort sg (name :sort name)))
+
+(defun direct-subsorts (sort)
+  (gethash sort (subsorts-of (context-of sort))))
+
+(defun direct-supersorts (sort)
+  (gethash sort (supersorts-of (context-of sort))))
 
 (defun subsort-relations (sg)
   (loop for sub being the hash-keys 
           using (hash-value supers) of (supersorts-of sg)
         append (mapcar #'(lambda (s) (cons sub s)) supers)))
 
-(defun kind (sg sort)
-  (gethash sort (kinds-of sg)))
-
-(defun has-sort? (sg sort)
-  (declare (type sort-graph sg) (type sort-name sort))
-  (nth-value 1 (gethash sort (subsorts-of sg))))
-
-(defun assert-has-sort (sg sort)
-  (declare (type sort-graph sg) (type sort-name sort))
-  (assert (has-sort? sg sort)))
+(defun kind (sort)
+  (gethash sort (kinds-of (context-of sort))))
 
 ;;
 ;; Graph traversal
 ;;
 
-(defun traverse-subsorts-depth-first (sg sort fn)
+(defun traverse-subsorts-depth-first (sort fn)
+  (declare (type sort sort))
   (let (done)
     (labels ((traverse (s)
-               (loop for ss in (direct-subsorts sg s)
+               (loop for ss in (direct-subsorts s)
                      unless (member ss done)
                        do (funcall fn ss)
                           (push ss done)
                           (traverse ss))))
       (traverse sort))))
 
-(defun traverse-subsorts-upwards (sg sort fn)
+(defun traverse-subsorts-upwards (sort fn)
+  (declare (type sort sort))
   (let (done)
     (labels ((traverse (s)
-               (loop for ss in (direct-subsorts sg s)
+               (loop for ss in (direct-subsorts s)
                      do (traverse ss)
                         (unless (member ss done)
                           (funcall fn ss)
@@ -167,7 +189,7 @@
   (declare (type sort-graph sg))
   (let (done)
     (labels ((traverse (s)
-               (loop for ss in (direct-subsorts sg s)
+               (loop for ss in (direct-subsorts s)
                      do (traverse ss)
                         (unless (member ss done)
                           (funcall fn ss)
@@ -178,34 +200,35 @@
                  (funcall fn s)
                  (push s done))))))
 
-(defun is-subsort? (sg sub super)
-  (declare (type sort-graph sg) (type sort-name sub super))
-  (or (eq sub super)
-      (let ((ss (gethash super (subsorts-of sg))))
-        (or (member sub ss)
-            (loop for s in ss
-                  when (is-subsort? sg sub s)
-                    return t
-                  finally (return nil))))))
+(defun is-subsort? (sub super)
+  (declare (type sort sub super))
+  (let ((sg (context-of sub)))
+    (assert (eq sg (context-of super)))
+    (or (eq sub super)
+        (let ((ss (gethash super (subsorts-of sg))))
+          (or (member sub ss)
+              (loop for s in ss
+                    when (is-subsort? sub s)
+                      return t
+                    finally (return nil)))))))
 
-(defun subsorts (sg sort)
-  (declare (type sort-graph sg) (type sort-name sort))
-  (loop for ss in (direct-subsorts sg sort)
-        append (cons ss (subsorts sg ss))))
+(defun subsorts (sort)
+  (declare (type sort sort))
+  (loop for ss in (direct-subsorts sort)
+        append (cons ss (subsorts ss))))
 
-(defun supersorts (sg sort)
-  (declare (type sort-graph sg) (type sort-name sort))
-  (loop for ss in (direct-supersorts sg sort)
-        append (cons ss (supersorts sg ss))))
+(defun supersorts (sort)
+  (declare (type sort sort))
+  (loop for ss in (direct-supersorts sort)
+        append (cons ss (supersorts ss))))
 
-(defun topsorts (sg &optional kind)
-  (declare (type sort-graph sg) (type (or null kind) kind))
-  (let ((sorts (if kind
-                   (elements-of kind)
-                   (sorts sg))))
-    (remove-if #'(lambda (s)
-                   (direct-supersorts sg s))
-               sorts)))
+(defgeneric topsorts (item))
+
+(defmethod topsorts ((sg sort-graph))
+  (remove-if #'direct-supersorts (sorts sg)))
+
+(defmethod topsorts ((kind kind))
+  (remove-if #'direct-supersorts (sorts-of kind)))
 
 ;;
 ;; Print and HTML representations
@@ -215,30 +238,19 @@
   (format stream "#<sort-graph ~{~a~^ ~}>" (kinds sort-graph)))
 
 ;;
-;; Sorts in the context of their sort graph
+;; Subsort relation
 ;;
 
-(defclass sort-in-sort-graph ()
-  ((sort :reader sort-of :initarg :sort :type sort-name)
-   (sort-graph :reader sort-graph-of :initarg :sort-graph :type sort-graph)))
+(defclass subsort ()
+  ((subsort :reader subsort-of :initarg :subsort :type sort)
+   (supersort :reader supersort-of :initarg :supersort :type sort)))
 
-(defclass subsort-in-sort-graph ()
-  ((subsort :reader subsort-of :initarg :subsort :type sort-name)
-   (supersort :reader supersort-of :initarg :supersort :type sort-name)
-   (sort-graph :reader sort-graph-of :initarg :sort-graph :type sort-graph)))
-
-(defmethod print-object ((sort sort-in-sort-graph) stream)
-  (print-object (sort-of sort) stream))
-
-(defmethod print-object ((ss subsort-in-sort-graph) stream)
+(defmethod print-object ((ss subsort) stream)
   (print-object (subsort-of ss) stream)
   (write-string " ⊆ " stream)
   (print-object (supersort-of ss) stream))
 
-(defmethod views:html-representation ((sort sort-in-sort-graph) &optional id)
-  (views:html-representation (sort-of sort) id))
-
-(defmethod views:html-representation ((ss subsort-in-sort-graph) &optional id)
+(defmethod views:html-representation ((ss subsort) &optional id)
   (views:html-representation (subsort-of ss) id)
   (views:html (views:esc " ⊆ "))
   (views:html-representation (subsort-of ss) id))
@@ -253,24 +265,21 @@
                        :title "Graph"
                        :priority 1))
 
-(views:defview 👀sort-graph (sort sort-in-sort-graph)
-  (let ((sg (sort-graph-of sort))
-        (s (sort-of sort)))
-    (views:graphviz-view (views:thunk
-                           (dot-graph sg
-                                      :subset (elements-of (kind sg s))
-                                      :highlight (list s)))
-                         :engine "dot"
-                         :title "Graph"
-                         :priority 1)))
+(views:defview 👀sort-graph (sort sort)
+  (views:graphviz-view (views:thunk
+                         (dot-graph (context-of sort)
+                                    :subset (sorts-of (kind sort))
+                                    :highlight (list sort)))
+                       :engine "dot"
+                       :title "Graph"
+                       :priority 1))
 
-(views:defview 👀sort-graph (ss subsort-in-sort-graph)
-  (let ((sg (sort-graph-of ss))
-        (sub (subsort-of ss))
+(views:defview 👀sort-graph (ss subsort)
+  (let ((sub (subsort-of ss))
         (super (supersort-of ss)))
     (views:graphviz-view (views:thunk
-                           (dot-graph sg
-                                      :subset (elements-of (kind sg sub))
+                           (dot-graph (context-of sub)
+                                      :subset (sorts-of (kind sub))
                                       :highlight (list sub super)))
                          :engine "dot"
                          :title "Graph"
@@ -282,7 +291,7 @@
                                    (and (member (car pair) nodes)
                                         (member (cdr pair) nodes)))
                                (subsort-relations sg)))
-         (ids (html-id-table nodes sg))
+         (ids (html-id-table nodes))
          (layers (sort-layers sg))
          (n-layers (loop for n being the hash-key of layers
                          maximize n)))
@@ -313,7 +322,7 @@
         (nodes (make-hash-table :test #'eql)))
     (flet ((compute-layer (s)
              (setf (gethash s layer)
-                   (1+ (loop for ss in (direct-subsorts sg s)
+                   (1+ (loop for ss in (direct-subsorts s)
                              maximize (gethash ss layer))))))
       (traverse-sorts-upwards sg #'compute-layer))
     (loop for node in (sorts sg)
@@ -321,11 +330,9 @@
                (push node (gethash l nodes))))
     nodes))
 
-(defun html-id-table (nodes sort-graph)
+(defun html-id-table (nodes)
   (let ((ids (make-hash-table :test #'eq)))
     (loop for node in nodes
           do (setf (gethash node ids)
-                   (views:inspect-id (make-instance 'sort-in-sort-graph
-                                                    :sort node
-                                                    :sort-graph sort-graph))))
+                   (views:inspect-id node)))
     ids))

@@ -304,11 +304,14 @@
 
 (defmethod print-object ((cdecls context-declarations) stream)
   (let ((origin (alexandria:lastcar (origin-of cdecls))))
-    (if (typep origin 'leibniz:leibniz-html-page)
+    (handler-case
+        ;; This fails if origin is not a html-page
         (format stream "#<context-declarations :hyperbook ~S :page ~S>"
                 (-> origin hb:hyperbook-of hb:id-of)
                 (-> origin hb:id-of))
-        (write-string "#<context-declarations>" stream))))
+      (error (c)
+        (declare (ignore c))
+        (write-string "#<context-declarations>" stream)))))
 
 (defmethod print-object ((term term-with-origin) stream)
   (print-leibniz-syntax term stream))
@@ -497,10 +500,13 @@
   (let ((origin (alexandria:lastcar (origin-of cdecls))))
     (views:html
       (:span :id id
-             (if (typep origin 'leibniz:leibniz-html-page)
+             (handler-case
+                 ;; This fails if origin is not a html-page.
                  (views:fmt "Declarations from page ~s"
                             (-> origin hb:title-of))
-                 (views:fmt "Declarations"))))))
+               (error (c)
+                 (declare (ignore c))
+                 (views:fmt "Declarations")))))))
 
 ;;
 ;; Add a "copy source to clipboard" button to views
@@ -536,12 +542,3 @@
     (-> (views:👀content page)
       (views:rename :title "Page content" :priority 1))))
 
-;;
-;; Declaration view on page objects
-;;
-
-(views:defview 👀declarations (page leibniz:leibniz-html-page)
-  (when-let (cdecls (leibniz:declarations-of page))
-    (-> cdecls
-        views/standard:👀slots
-        (views:rename :title "Declarations" :priority 3))))
