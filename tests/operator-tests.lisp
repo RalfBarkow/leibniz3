@@ -15,6 +15,7 @@
                 #:integer-sort-graph)
   (:shadowing-import-from #:fiveam #:!)
   (:shadowing-import-from #:leibniz.sorts #:sort)
+  (:shadowing-import-from #:leibniz.dsl #:ops)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:serapeum #:dict))
@@ -27,15 +28,18 @@
 
 (defun incomplete-integer-addition-signature ()
   (signature (integer-sort-graph)
-             '("integers")
-             "ℤ + ℤ : ℤ"
-             "ℕ + ℕ : ℕ"))
+             (ops "ℤ + ℤ : ℤ"
+                  "ℕ + ℕ : ℕ")
+             (builtins "integers")))
 
 (defun integer-addition-signature ()
-  (-> (incomplete-integer-addition-signature)
-    (add-op (parse-op-declaration "ℕ + ℕ.nz : ℕ.nz"))
-    (add-op (parse-op-declaration "ℕ.nz + ℕ.nz : ℕ.nz"))
-    (add-op (parse-op-declaration "ℕ.nz + ℕ : ℕ.nz"))))
+  (signature (integer-sort-graph)
+             (ops "ℤ + ℤ : ℤ"
+                  "ℕ + ℕ : ℕ"
+                  "ℕ + ℕ.nz : ℕ.nz"
+                  "ℕ.nz + ℕ.nz : ℕ.nz"
+                  "ℕ.nz + ℕ : ℕ.nz")
+             (builtins "integers")))
 
 (defun ranks-in-order? (ranks)
   (loop for r on ranks
@@ -47,20 +51,20 @@
         finally (return t)))
 
 (test integer-addition-signature
-  (is (= (-> (integer-addition-signature) ops length)
+  (is (= (-> (integer-addition-signature) leibniz.operators:ops length)
          1))
   (is (-> (integer-addition-signature)
-        ops first
+        leibniz.operators:ops first
         leibniz.operators::ranks-of
         ranks-in-order?)))
 
 (test integer-signature-errors
   (signals operator-not-monotonic
     (-> (incomplete-integer-addition-signature)
-      (add-op (parse-op-declaration "ℕ.nz + ℕ : ℤ"))))
+      (leibniz.operators::add-op (parse-op-declaration "ℕ.nz + ℕ : ℤ"))))
   (signals value-kind-mismatch
     (-> (incomplete-integer-addition-signature)
-      (add-op (parse-op-declaration "ℕ.nz + ℕ : 𝔹"))))
+      (leibniz.operators::add-op (parse-op-declaration "ℕ.nz + ℕ : 𝔹"))))
   (signals sorts-in-same-kind
     (-> (incomplete-integer-addition-signature)
-      (add-op (parse-op-declaration "ℕ * ℕ : ℕ.nz : ℕ")))))
+      (leibniz.operators::add-op (parse-op-declaration "ℕ * ℕ : ℕ.nz : ℕ")))))

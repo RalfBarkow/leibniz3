@@ -15,7 +15,7 @@
 ;;
 
 (defclass op ()
-  ((sort-graph :reader sort-graph-of :initarg :sort-graph :type sort-graph)
+  ((context :reader context-of :initarg :context :type sort-graph)
    (name :reader name-of :initarg :name :type op-name)
    (k-rank :accessor k-rank-of :initarg :k-rank :type rank)
    (ranks :accessor ranks-of :initform nil :type list)))
@@ -49,8 +49,8 @@
        (equal? (arity-of a) (arity-of b))
        (equal? (sorts-of a) (sorts-of b))))
 
-(defmethod sort-graph-of ((rank rank))
-  (-> rank op-of sort-graph-of))
+(defmethod context-of ((rank rank))
+  (-> rank op-of context-of))
 
 (defmethod print-object ((rank rank) stream)
   (print-leibniz-syntax rank stream))
@@ -75,17 +75,16 @@
 (defun rank<= (a b)
   (declare (type rank a b))
   (assert (eq (op-of a) (op-of b)))
-  (let ((sg (sort-graph-of a)))
-    (let ((arity<= (arity<= sg (arity-of a) (arity-of b)))
-          (sorts<= (arity<= sg (sorts-of a) (sorts-of b))))
-      (values (and arity<= sorts<=) arity<= sorts<=))))
+  (let ((arity<= (arity<= (arity-of a) (arity-of b)))
+        (sorts<= (arity<= (sorts-of a) (sorts-of b))))
+    (values (and arity<= sorts<=) arity<= sorts<=)))
 
-(defun arity<= (sg a b)
-  (declare (type sort-graph sg) (type list a b))
+(defun arity<= (a b)
+  (declare (type list a b))
   (assert (= (length a) (length b)))
   (loop for sa on a
         for sb on b
-        unless (is-subsort? sg (car sa) (car sb))
+        unless (is-subsort? (car sa) (car sb))
           return nil
         finally (return t)))
 
@@ -156,34 +155,62 @@
    (lower-or-unrelated-ranks :initarg :lower-or-unrelated-ranks :type list)))
 
 ;;
-;; A signature maps op names plus kind arities to ops. Two ops with the same
-;; name but distinct kind arities are considered fully distinct.
+;; A builtin is defined by its name and its context/sort-graph.
+;; Comparison is by eq (allowing for eql specializers).
 ;;
 
-(defclass signature ()
-  ((sort-graph :reader sort-graph-of :initarg :sort-graph :type sort-graph)
-   (builtins :accessor builtins-of :initarg :builtins :type list)
+(defclass builtin ()
+  ((context :reader context-of :initarg :context :type sort-graph)
+   (name :reader name-of :initarg :name :type op-name)))
+
+(defmethod equal? ((a builtin) (b builtin))
+  (eq a b))
+
+(defun builtin (sg name)
+  (declare (type sort-graph sg) (type string name))
+  (make-instance 'builtin
+                 :name (leibniz.names:name :noarg name)
+                 :context sg))
+
+(defgeneric sorts-of-literals (signature builtin))
+
+(defmethod sorts-of ((builtin builtin))
+  (sorts-of-literals (context-of builtin) (name-of builtin)))
+
+;;
+;; A signature includes a sort graph and adds operators and builtins.
+;; Operators are stores as a map from names plus kind arities to ops.
+;; Two ops with the same name but distinct kind arities are considered
+;; fully distinct.
+;;
+
+(defclass signature (sort-graph)
+  ((builtins :accessor builtins-of :initarg :builtins :type list)
    (ops :reader ops-of :type hash-table :initform (make-hash-table :test #'equal))))
 
-(defun make-signature (sg &optional op-declarations builtin-declarations)
+(defmethod print-object ((signature signature) stream)
+  (format stream "#<signature ~{~a~^ ~} ~{~a~^ ~}>"
+          (kinds signature)
+          (mapcar #'name-of (ops signature))))
+
+(defun extend-to-signature (sg &optional op-declarations builtin-declarations)
   (declare (type sort-graph sg) (type list op-declarations))
-  (let ((signature (make-instance 'signature
-                                  :sort-graph sg
-                                  :builtins (mapcar #'(lambda (decl)
-                                                        (builtin (name-of decl)))
-                                                    builtin-declarations))))
-    (loop for op-decl in op-declarations
-          do (add-op signature op-decl))
-    signature))
+  (change-class sg 'signature)
+  (setf (builtins-of sg)
+        (mapcar #'(lambda (decl)
+                    (builtin sg (name-of decl)))
+                builtin-declarations))
+  (loop for op-decl in op-declarations
+        do (add-op sg op-decl))
+  sg)
 
 (defun add-op (signature op-decl)
   (declare (type signature signature) (type op-declaration op-decl))
   (let* ((name (name-of op-decl))
-         (sg (sort-graph-of signature))
          (rank (make-instance 'rank
-                              :arity (validate-sorts sg (args-of op-decl))
-                              :sorts (validate-sorts sg (sorts-of op-decl))))
-         (k-rank (lift-to-kinds sg rank))
+                              :arity (find-sorts signature (args-of op-decl))
+                              :sorts (find-sorts signature (sorts-of op-decl))))
+         (k-rank (lift-to-kinds rank))
          ;; The key that uniquely identifies an operator consists
          ;; of the name and the argument kinds.
          (key (cons name
@@ -191,8 +218,8 @@
          (op (or (gethash key (ops-of signature))
                  (setf (gethash key (ops-of signature))
                        (make-instance 'op
+                                      :context signature
                                       :name name
-                                      :sort-graph sg
                                       :k-rank k-rank)))))
     (setf (op-of k-rank) op)
     ;; If a declaration's kind arity matches an existing
@@ -204,32 +231,33 @@
     (add-rank op rank))
   signature)
 
-(defun validate-sorts (sg sorts)
-  (loop for s in sorts
-        unless (has-sort? sg s)
+(defun find-sorts (sort-graph sort-names)
+  (loop for sn in sort-names
+        for sort = (sort sort-graph sn)
+        if (null sort)
           do (error 'undeclared-sort
-                    :sort-graph sg
-                    :sort s))
-  sorts)
+             :context sort-graph
+             :sort-name sn)
+        else
+          collect sort))
 
-(defun lift-to-kinds (sort-graph rank)
-  (flet ((k (s) (kind sort-graph s)))
-    (let ((k-rank
-            (make-instance 'rank
-                           :arity (mapcar #'k (arity-of rank))
-                           :sorts (mapcar #'k (sorts-of rank)))))
-      (when (< (-> k-rank sorts-of remove-duplicates length)
-               (-> k-rank sorts-of length))
-        (error 'sorts-in-same-kind
-               :sorts (sorts-of rank)
-               :kinds (sorts-of k-rank)))
-      k-rank)))
+(defun lift-to-kinds (rank)
+  (let ((k-rank
+          (make-instance 'rank
+                         :arity (mapcar #'kind (arity-of rank))
+                         :sorts (mapcar #'kind (sorts-of rank)))))
+    (when (< (-> k-rank sorts-of remove-duplicates length)
+             (-> k-rank sorts-of length))
+      (error 'sorts-in-same-kind
+             :sorts (sorts-of rank)
+             :kinds (sorts-of k-rank)))
+    k-rank))
 
 (defun ops (signature)
   (-> signature ops-of alexandria:hash-table-values))
 
 (define-condition undeclared-sort (error)
-  ((sort-graph :reader sort-graph-of :initarg :sort-graph :type sort-graph)
+  ((context :reader context-of :initarg :context :type sort-graph)
    (sort :reader sort-of :initarg :sort :type sort-name)))
 
 (define-condition sorts-in-same-kind (error)
@@ -246,8 +274,7 @@
 
 (defun find-rank (signature op-name arity)
   (declare (type signature signature) (type op-name op-name))
-  (let* ((sg (sort-graph-of signature))
-         (k-arity (mapcar #'(lambda (s) (kind sg s)) arity))
+  (let* ((k-arity (mapcar #'kind arity))
          (key (cons op-name k-arity))
          (op (gethash key (ops-of signature))))
     (and op
@@ -263,26 +290,25 @@
   (declare (type signature signature) (type op-name op-name))
   ;; For now: restriction to a single sort for each arg
   (assert (every #'null (mapcar #'cdr arg-sorts)))
-  (let* ((sg (sort-graph-of signature))
-         (arity (mapcar #'car arg-sorts))
-         (k-arity (mapcar #'(lambda (s) (kind sg s)) arity))
+  (let* ((arity (mapcar #'car arg-sorts))
+         (k-arity (mapcar #'kind arity))
          (key (cons op-name k-arity))
          (op (gethash key (ops-of signature))))
     (unless op
       (error 'no-matching-operator
-             :signature signature
+             :context signature
              :op-name op-name
              :arity arity
              :k-arity k-arity))
     (loop for r in (ranks-of op)
-          when (arity<= sg arity (arity-of r))
+          when (arity<= arity (arity-of r))
             return (sorts-of r)
           finally (error 'no-matching-rank
                          :arity arity
                          :op op))))
 
 (define-condition no-matching-operator (error)
-  ((signature :reader signature-of :initarg :signature :type signature)
+  ((context :reader context-of :initarg :context :type signature)
    (op-name :reader op-name-of :initarg :op-name :type op-name)
    (arity :reader arity-of :initarg :arity :type list)
    (k-arity :reader k-arity-of :initarg :k-arity :type list)))
@@ -296,21 +322,20 @@
 ;;
 
 (defun ranks-yielding-sort (signature sort)
-  (let* ((kind (kind (sort-graph-of signature) sort))
+  (let* ((kind (kind sort))
          (ops (remove-if-not #'(lambda (op)
                                  (member kind (-> op k-rank-of sorts-of)))
-                             (ops signature))))
+                             (ops-of signature))))
     (loop for op in ops
           for rank = (highest-rank-for-sort op sort)
           when rank
             collect rank)))
 
 (defun highest-rank-for-sort (op sort)
-  (let (highest-rank
-        (sg (-> op sort-graph-of)))
+  (let (highest-rank)
     (loop for rank in (ranks-of op)
           when (some #'(lambda (s)
-                         (is-subsort? sg s sort)) 
+                         (is-subsort? s sort)) 
                      (sorts-of rank))
             do (setf highest-rank rank))
     highest-rank))
@@ -318,7 +343,7 @@
 (defun builtins-yielding-sort (signature sort)
   (remove-if-not #'(lambda (b)
                      (some #'(lambda (s)
-                               (is-subsort? (sort-graph-of signature) s sort))
+                               (is-subsort? s sort))
                            (sorts-of b)))
                  (builtins-of signature)))
 
@@ -338,7 +363,8 @@
 (defmethod views:html-representation ((rank rank) &optional id)
   (views:html
     (:span :id id
-           (loop for item in (syntax-items (-> rank op-of name-of) (-> rank arity-of))
+           (loop for item in (syntax-items (-> rank op-of name-of)
+                                           (-> rank arity-of))
                  do (views:html-representation item))
            (loop for item in (-> rank sorts-of)
                  do (views:esc " : ")
@@ -469,11 +495,6 @@
 ;;
 ;; Views on signatures
 ;;
-
-(views:defview 👀sort-graph (s signature)
-  (-> s sort-graph-of
-    👀sort-graph
-    (views:rename :title "Sort graph" :priority 1)))
 
 (views:defview 👀operators (s signature)
   (when-let (ops (-> s ops-of alexandria:hash-table-values))

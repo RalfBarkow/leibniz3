@@ -147,11 +147,9 @@
                 #:if-let #:when-let #:compose)
   (:export #:builtin
            #:signature
-           #:make-signature
-           #:sort-graph-of
-           #:add-op
+           #:extend-to-signature
            #:ops
-           #:op #:sort-graph-of #:name-of #:k-rank-of #:ranks-of
+           #:op #:context-of #:name-of #:k-rank-of #:ranks-of
            #:rank  #:op-of #:arity-of #:sorts-of
            #:operator-not-monotonic
            #:sorts-in-same-kind
@@ -319,15 +317,16 @@
         #:leibniz.parser
         #:leibniz.declarations
         #:leibniz.sorts
-        ;; #:leibniz.operators
+        #:leibniz.operators
         ;; #:leibniz.terms
         ;; #:leibniz.rules-equations
         ;; #:leibniz.contexts
         )
   (:shadowing-import-from #:leibniz.sorts #:sort)
+  (:shadow #:ops)
   (:export #:sort-graph
            #:sort
-           ;; #:signature
+           #:signature #:ops #:builtins
            ;; #:term
            ;; #:literal
            ;; #:rule #:rules

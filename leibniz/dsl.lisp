@@ -14,15 +14,18 @@
             do (push decl subsort-declarations))
     (make-sort-graph sort-declarations subsort-declarations)))
 
-;; (defun sort (string)
-;;   (leibniz.names:name :sort string))
+(defun builtins (&rest declarations)
+  (mapcar #'(lambda (n)
+              (make-instance 'builtin-declaration :name n))
+          declarations))
 
-;; (defun signature (sort-graph builtins &rest declarations)
-;;   (make-signature sort-graph
-;;                   (mapcar #'parse-op-declaration declarations)
-;;                   (mapcar #'(lambda (n)
-;;                               (make-instance 'builtin-declaration :name n))
-;;                           builtins)))
+(defun ops (&rest declarations)
+  (mapcar #'parse-op-declaration declarations))
+
+(defun signature (sort-graph op-declarations &optional builtin-declarations)
+  (extend-to-signature (clone-instance sort-graph)
+                       op-declarations
+                       builtin-declarations))
 
 ;; (defun term (signature-or-context string)
 ;;   (make-term (signature-of signature-or-context) (parse-term string)))
