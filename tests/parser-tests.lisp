@@ -54,13 +54,13 @@
 ;;
 
 (test parse-integers
-  (is (equal? (make-instance 'literal-term% :value 0)
+  (is (equal? (make-instance 'literal-term# :value 0)
               (parse 'integer-number "0")))
-  (is (equal? (make-instance 'literal-term% :value 42)
+  (is (equal? (make-instance 'literal-term# :value 42)
               (parse 'integer-number "42")))
-  (is (equal? (make-instance 'literal-term% :value -1)
+  (is (equal? (make-instance 'literal-term# :value -1)
               (parse 'integer-number "-1")))
-  (is (equal? (make-instance 'literal-term% :value 0)
+  (is (equal? (make-instance 'literal-term# :value 0)
               (parse 'integer-number "-0"))))
 
 (test parse-invalid-integers
@@ -72,13 +72,13 @@
     (parse 'integer-number "1e-2")))
 
 (test parse-rationals
-  (is (equal? (make-instance 'literal-term% :value 1/3)
+  (is (equal? (make-instance 'literal-term# :value 1/3)
               (parse 'rational-number "1/3")))
-  (is (equal? (make-instance 'literal-term% :value -1/3)
+  (is (equal? (make-instance 'literal-term# :value -1/3)
               (parse 'rational-number "-1/3")))
-  (is (equal? (make-instance 'literal-term% :value 0)
+  (is (equal? (make-instance 'literal-term# :value 0)
               (parse 'rational-number "0/2")))
-  (is (equal? (make-instance 'literal-term% :value 21/17)
+  (is (equal? (make-instance 'literal-term# :value 21/17)
               (parse 'rational-number "21/17"))))
 
 (test parse-invalid-rationals
@@ -90,25 +90,25 @@
     (parse 'rational-number "1/-2")))
 
 (test parse-floats
-  (is (equal? (make-instance 'literal-term% :value 1.0d0)
+  (is (equal? (make-instance 'literal-term# :value 1.0d0)
               (parse 'fp-literal "1.0")))
-  (is (equal? (make-instance 'literal-term% :value -2.0d0)
+  (is (equal? (make-instance 'literal-term# :value -2.0d0)
               (parse 'fp-literal "-2.0")))
-  (is (equal? (make-instance 'literal-term% :value 1.5d0)
+  (is (equal? (make-instance 'literal-term# :value 1.5d0)
               (parse 'fp-literal "1.5")))
-  (is (equal? (make-instance 'literal-term% :value 100.0d0)
+  (is (equal? (make-instance 'literal-term# :value 100.0d0)
               (parse 'fp-literal "1e2")))
-  (is (equal? (make-instance 'literal-term% :value -150.0d0)
+  (is (equal? (make-instance 'literal-term# :value -150.0d0)
               (parse 'fp-literal "-1.5e2")))
-  (is (equal? (make-instance 'literal-term% :value 0.5d0)
+  (is (equal? (make-instance 'literal-term# :value 0.5d0)
               (parse 'fp-literal "5e-1")))
-  (is (equal? (make-instance 'literal-term%
+  (is (equal? (make-instance 'literal-term#
                              :value float-features:double-float-nan)
               (parse 'fp-literal "NaN")))
-  (is (equal? (make-instance 'literal-term%
+  (is (equal? (make-instance 'literal-term#
                              :value float-features:double-float-positive-infinity)
               (parse 'fp-literal "Inf")))
-  (is (equal? (make-instance 'literal-term%
+  (is (equal? (make-instance 'literal-term#
                              :value float-features:double-float-negative-infinity)
               (parse 'fp-literal "-Inf")))
   (is (equal? (parse 'fp-literal "Inf")
@@ -123,7 +123,7 @@
     (parse 'fp-literal "1d0")))
 
 (defun unparse-parse (x)
-  (let* ((term (make-instance 'literal-term% :value x))
+  (let* ((term (make-instance 'literal-term# :value x))
          (printed (with-output-to-string (s)
                     (leibniz.unparser:print-leibniz-syntax term s)))
          (parsed (parse 'fp-literal printed)))
@@ -138,11 +138,11 @@
 ;;
 
 (test parse-strings
-  (is (equal? (make-instance 'literal-term% :value "abc")
+  (is (equal? (make-instance 'literal-term# :value "abc")
               (parse 'string-literal (prin1-to-string "abc"))))
-  (is (equal? (make-instance 'literal-term% :value "")
+  (is (equal? (make-instance 'literal-term# :value "")
               (parse 'string-literal (prin1-to-string ""))))
-  (is (equal? (make-instance 'literal-term% :value "x\"y")
+  (is (equal? (make-instance 'literal-term# :value "x\"y")
               (parse 'string-literal (prin1-to-string "x\"y")))))
 
 ;;
@@ -150,37 +150,37 @@
 ;;
 
 (test parse-terms
-  (is (equal? (make-instance 'op-term% :op-name (name :noarg "x") :args nil)
+  (is (equal? (make-instance 'op-term# :op-name (name :noarg "x") :args nil)
               (parse 'term "x")))
-  (is (equal? (make-instance 'var-term% :var-name (name :var "x"))
+  (is (equal? (make-instance 'var-term# :var-name (name :var "x"))
               (parse 'term "x_")))
-  (is (equal? (make-instance 'op-term%
+  (is (equal? (make-instance 'op-term#
                              :op-name (name :prefix "f")
-                             :args (list (make-instance 'op-term%
+                             :args (list (make-instance 'op-term#
                                                         :op-name (name :noarg "x"))))
               (parse 'term "f(x)")))
-  (is (equal? (let ((x (make-instance 'op-term% :op-name (name :noarg "x")))
-                    (y (make-instance 'op-term% :op-name (name :noarg "y"))))
-                (make-instance 'op-term%
+  (is (equal? (let ((x (make-instance 'op-term# :op-name (name :noarg "x")))
+                    (y (make-instance 'op-term# :op-name (name :noarg "y"))))
+                (make-instance 'op-term#
                                :op-name (name :prefix "f")
                                :args (list x y)))
               (parse 'term "f(x, y)")))
-  (is (equal? (let ((a (make-instance 'op-term% :op-name (name :noarg "a")))
-                    (b (make-instance 'op-term% :op-name (name :noarg "b"))))
-                (make-instance 'op-term%
+  (is (equal? (let ((a (make-instance 'op-term# :op-name (name :noarg "a")))
+                    (b (make-instance 'op-term# :op-name (name :noarg "b"))))
+                (make-instance 'op-term#
                                :op-name (name :infix "+")
                                :args (list a b)))
               (parse 'term "a + b")))
-  (is (equal? (let* ((x (make-instance 'op-term% :op-name (name :noarg "x")))
-                     (one (make-instance 'literal-term% :value 1))
-                     (two (make-instance 'literal-term% :value 2))
-                     (arg1 (make-instance 'op-term%
+  (is (equal? (let* ((x (make-instance 'op-term# :op-name (name :noarg "x")))
+                     (one (make-instance 'literal-term# :value 1))
+                     (two (make-instance 'literal-term# :value 2))
+                     (arg1 (make-instance 'op-term#
                                           :op-name (name :bracket)
                                           :args (list x one)))
-                     (arg2 (make-instance 'op-term%
+                     (arg2 (make-instance 'op-term#
                                           :op-name (name :bracket)
                                           :args (list x two))))
-                (make-instance 'op-term%
+                (make-instance 'op-term#
                                :op-name (name :infix "+")
                                :args (list arg1 arg2)))
               (parse 'term "x[1] + x[2]")))

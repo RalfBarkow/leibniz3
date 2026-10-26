@@ -53,7 +53,7 @@
 
 (defrule integer-number raw-integer
   (:lambda (i)
-    (make-instance 'literal-term% :value i)))
+    (make-instance 'literal-term# :value i)))
 
 (defrule rational-number (and raw-integer
                               "/"
@@ -63,7 +63,7 @@
     (let ((denominator (parse-integer
                         (text (cons first-denominator-digit denominator-digits))
                         :radix 10)))
-      (make-instance 'literal-term% :value (/ numerator denominator)))))
+      (make-instance 'literal-term# :value (/ numerator denominator)))))
 
 (defrule fp-number (and raw-integer
                         (& (or "." "e" "E"))
@@ -97,7 +97,7 @@
 
 (defrule fp-literal (or fp-nan fp-infinity fp-number)
   (:lambda (value)
-    (make-instance 'literal-term% :value value)))
+    (make-instance 'literal-term# :value value)))
 
 ;;
 ;; Strings
@@ -121,7 +121,7 @@
 (defrule string-literal (and #\" (* string-item) #\")
   (:destructure (left-quote string right-quote)
     (declare (ignore left-quote right-quote))
-    (make-instance 'literal-term% :value (text string))))
+    (make-instance 'literal-term# :value (text string))))
 
 ;;
 ;; Literals
@@ -157,18 +157,18 @@
                          (? whitespace) (? ",") (? whitespace) ")")
   (:destructure (ws1 lp args ws2 comma ws3 rp)
     (declare (ignore ws1 ws2 ws3 lp rp comma))
-    (make-instance 'op-term% :op-name (name :tuple) :args args)))
+    (make-instance 'op-term# :op-name (name :tuple) :args args)))
 
 (defrule prefix-op-term (and (? whitespace) op-identifier
                              "(" arg-list (? whitespace) ")")
   (:destructure (ws1 op lp args ws2 rp)
     (declare (ignore ws1 ws2 lp rp))
-    (make-instance 'op-term% :op-name (name :prefix op) :args args)))
+    (make-instance 'op-term# :op-name (name :prefix op) :args args)))
 
 (defrule noarg-op-term (and (? whitespace) op-identifier)
   (:function second)
   (:lambda (string)
-    (make-instance 'op-term% :op-name (name :noarg string))))
+    (make-instance 'op-term# :op-name (name :noarg string))))
 
 (defrule sort-specification (+ (and (? whitespace) ":" (? whitespace)
                                     op-identifier)))
@@ -177,7 +177,7 @@
                        (? sort-specification))
   (:destructure (ws var-id sort-specs)
   (declare (ignore ws))
-  (make-instance 'var-term% :var-name (name :var var-id)
+  (make-instance 'var-term# :var-name (name :var var-id)
                             :sorts (mapcar #'(lambda (sp)
                                                (name :sort (fourth sp)))
                                            sort-specs))))
@@ -192,17 +192,17 @@
 (defrule bracket-term (and simple-term "[" arg-list "]")
   (:destructure (term lb args rb)
     (declare (ignore lb rb))
-    (make-instance 'op-term% :op-name (name :bracket) :args (list* term args))))
+    (make-instance 'op-term# :op-name (name :bracket) :args (list* term args))))
 
 (defrule subscript-term (and simple-term (? whitespace) "\\(" arg-list ")")
   (:destructure (term ws lb args rb)
     (declare (ignore ws lb rb))
-    (make-instance 'op-term% :op-name (name :subscript) :args (list* term args))))
+    (make-instance 'op-term# :op-name (name :subscript) :args (list* term args))))
 
 (defrule superscript-term (and simple-term (? whitespace) "^(" arg-list ")")
   (:destructure (term ws lb args rb)
     (declare (ignore ws lb rb))
-    (make-instance 'op-term% :op-name (name :superscript) :args (list* term args))))
+    (make-instance 'op-term# :op-name (name :superscript) :args (list* term args))))
 
 (defrule non-infix-term (or bracket-term
                             subscript-term
@@ -224,7 +224,7 @@
       (reduce #'(lambda (term op-arg)
                   (let ((op (second op-arg))
                         (arg (fourth op-arg)))
-                    (make-instance 'op-term%
+                    (make-instance 'op-term#
                                    :op-name (name :infix op)
                                    :args (list term arg))))
               right-args
@@ -397,7 +397,7 @@
                               (? whitespace) "," (? whitespace))
   (:destructure (ws1 var-id sort-specs ws2 comma ws3)
   (declare (ignore ws1 ws2 ws3 comma))
-  (make-instance 'var-term%
+  (make-instance 'var-term#
                  :var-name (name :var var-id)
                  :sorts (mapcar #'(lambda (sp)
                                     (name :sort (fourth sp)))
@@ -420,7 +420,7 @@
 
   (:destructure (prefix fn-name var-names postfix)
     (declare (ignore prefix postfix))
-    (make-instance 'function-term%
+    (make-instance 'function-term#
                    :symbol (with-input-from-string (s fn-name)
                              (read s))
                    :var-names (mapcar #'(lambda (v)

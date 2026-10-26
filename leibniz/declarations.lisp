@@ -83,35 +83,35 @@
 
 ;; Rules and equations can contain arbitrary terms.
 
-(defclass term% () ())
+(defclass term# () ())
 
-(defclass op-term% (term%)
+(defclass op-term# (term#)
   ((op-name :reader op-name-of :initarg :op-name :type op-name)
    (args :reader args-of :initarg :args :initform nil :type list)))
 
-(defmethod equal? ((a op-term%) (b op-term%))
+(defmethod equal? ((a op-term#) (b op-term#))
   (and (eq (op-name-of a) (op-name-of b))
        (equal? (args-of a) (args-of b))))
 
-(defclass var-term% (term%)
+(defclass var-term# (term#)
   ((var-name :reader var-name-of :initarg :var-name :type var-name)
    (sorts :reader sorts-of :initarg :sorts :initform nil :type list)))
 
-(defmethod equal? ((a var-term%) (b var-term%))
+(defmethod equal? ((a var-term#) (b var-term#))
   (and (eq (var-name-of a) (var-name-of b))
        (equal? (sorts-of a) (sorts-of b))))
 
-(defclass literal-term% (term%)
+(defclass literal-term# (term#)
   ((value :reader value-of :initarg :value :type (or number string))))
 
-(defmethod equal? ((a literal-term%) (b literal-term%))
+(defmethod equal? ((a literal-term#) (b literal-term#))
   (equal? (value-of a) (value-of b)))
 
-(defclass function-term% (term%)
+(defclass function-term# (term#)
   ((symbol :reader symbol-of :initarg :symbol :type symbol)
    (var-names :reader var-names-of :initarg :var-names :type list)))
 
-(defmethod equal? ((f1 function-term%) (f2 function-term%))
+(defmethod equal? ((f1 function-term#) (f2 function-term#))
   (and (eq (symbol-of f1) (symbol-of f2))
        (equal? (var-names-of f1) (var-names-of f2))))
 
@@ -121,18 +121,18 @@
    (vars :reader vars-of :initarg :vars :initform nil
          :type list)
    (pattern :reader pattern-of :initarg :pattern 
-            :type term%)
+            :type term#)
    (condition :reader condition-of :initarg :condition
-              :type (or null term%))
+              :type (or null term#))
    (replacement :reader replacement-of :initarg :replacement
-                :type term%)))
+                :type term#)))
 
 (defclass equation-declaration (leibniz-declaration)
   ((label :reader label-of :initarg :label :initform nil :type (or null string))
    (vars :reader vars-of :initarg :vars :initform nil :type list)
-   (left-pattern :reader left-pattern-of :initarg :left-pattern :type term%)
-   (right-pattern :reader right-pattern-of :initarg :right-pattern :type term%)
-   (condition :reader condition-of :initarg :condition :type (or null term%))))
+   (left-pattern :reader left-pattern-of :initarg :left-pattern :type term#)
+   (right-pattern :reader right-pattern-of :initarg :right-pattern :type term#)
+   (condition :reader condition-of :initarg :condition :type (or null term#))))
 
 ;;
 ;; Context declarations are collections of all the declarations
@@ -177,46 +177,46 @@
 ;;
 
 (defclass term-with-origin (leibniz-declaration)
-  ((term :reader term-of :initarg :term :type term%)))
+  ((term :reader term-of :initarg :term :type term#)))
 
 ;;
 ;; Text representations for declarations
 ;;
 
-(defmethod op-name ((term op-term%))
+(defmethod op-name ((term op-term#))
   (op-name-of term))
 
-(defmethod op-name ((term var-term%))
+(defmethod op-name ((term var-term#))
   (declare (ignore term))
   nil)
 
-(defmethod op-name ((term literal-term%))
+(defmethod op-name ((term literal-term#))
   (declare (ignore term))
   nil)
 
 (defmethod op-name ((sort-name op-name))
   nil)
 
-(defmethod print-object ((term op-term%) stream)
+(defmethod print-object ((term op-term#) stream)
   (print-leibniz-syntax term stream))
 
-(defmethod print-leibniz-syntax ((term op-term%) stream)
+(defmethod print-leibniz-syntax ((term op-term#) stream)
   (loop for item in (syntax-items (op-name-of term) (args-of term))
         do (print-leibniz-syntax item stream)))
 
-(defmethod print-object ((term var-term%) stream)
+(defmethod print-object ((term var-term#) stream)
   (print-leibniz-syntax term stream))
 
-(defmethod print-leibniz-syntax ((term var-term%) stream)
+(defmethod print-leibniz-syntax ((term var-term#) stream)
   (print-leibniz-syntax (var-name-of term) stream)
   (loop for sort in (sorts-of term)
         do (write-string ":" stream)
            (print-leibniz-syntax sort stream)))
 
-(defmethod print-object ((term literal-term%) stream)
+(defmethod print-object ((term literal-term#) stream)
   (print-leibniz-syntax term stream))
 
-(defmethod print-leibniz-syntax ((term literal-term%) stream)
+(defmethod print-leibniz-syntax ((term literal-term#) stream)
   (print-leibniz-syntax (value-of term) stream))
 
 (defmethod print-leibniz-syntax ((s string) stream)
@@ -242,10 +242,10 @@
          :regex t)))
    stream))
 
-(defmethod print-object ((fn function-term%) stream)
+(defmethod print-object ((fn function-term#) stream)
   (print-leibniz-syntax fn stream))
 
-(defmethod print-leibniz-syntax ((fn function-term%) stream)
+(defmethod print-leibniz-syntax ((fn function-term#) stream)
   (format stream "Lisp:(~a ~{~a ~})"
           (str:downcase (symbol-name (symbol-of fn)))
           (var-names-of fn)))
@@ -347,7 +347,7 @@
 ;; HTML representations for declarations
 ;;
 
-(defmethod views:html-representation ((term op-term%) &optional id)
+(defmethod views:html-representation ((term op-term#) &optional id)
   (if id
       (views:html
         (:span :id id
@@ -363,7 +363,7 @@
   (views:html
     (:span :class "var" :id id (views:esc (identifier-of name)))))
 
-(defmethod views:html-representation ((term var-term%) &optional id)
+(defmethod views:html-representation ((term var-term#) &optional id)
   (views:html
     (:span :id id
            (views:html-representation (var-name-of term))
@@ -372,12 +372,12 @@
                       (views:esc ":")
                       (views:html-representation sort))))))
 
-(defmethod views:html-representation ((term literal-term%) &optional id)
+(defmethod views:html-representation ((term literal-term#) &optional id)
   (let ((value-str (-> term value-of princ-to-string)))
     (views:html
       (:span :class "literal" :id id (views:esc value-str)))))
 
-(defmethod views:html-representation ((fn function-term%) &optional id)
+(defmethod views:html-representation ((fn function-term#) &optional id)
   (views:html
     (:span :id id :class "function"
            (views:esc "Lisp:(")

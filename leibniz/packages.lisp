@@ -66,10 +66,10 @@
            #:sort-declaration
            #:subsort-declaration
            #:op-declaration
-           #:op-term%
-           #:var-term%
-           #:literal-term%
-           #:function-term%
+           #:op-term#
+           #:var-term#
+           #:literal-term#
+           #:function-term#
            #:rule-declaration
            #:equation-declaration
            #:context-declarations

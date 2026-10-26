@@ -131,18 +131,18 @@
                         :condition (cdr condition*)))))))
 
 (defun-match extract-var-terms (term)
-  ((op-term% :op-name op-name :args args)
+  ((op-term# :op-name op-name :args args)
    (let ((args* (mapcar #'extract-var-terms args)))
      (cons (apply #'append (mapcar #'car args*))
-           (make-instance 'op-term%
+           (make-instance 'op-term#
                           :op-name op-name
                           :args (mapcar #'cdr args*)))))
-  ((var-term% :var-name name :sorts _)
+  ((var-term# :var-name name :sorts _)
    (cons (list term)
-         (make-instance 'var-term% :var-name name)))
-  ((function-term% :symbol _ :var-names names)
+         (make-instance 'var-term# :var-name name)))
+  ((function-term# :symbol _ :var-names names)
    (cons (mapcar #'(lambda (n)
-                     (make-instance 'var-term% :var-name n))
+                     (make-instance 'var-term# :var-name n))
                  names)
          term))
   ;; All other terms are literals
