@@ -27,12 +27,12 @@
                        op-declarations
                        builtin-declarations))
 
-;; (defun term (signature-or-context string)
-;;   (make-term (signature-of signature-or-context) (parse-term string)))
+(defun term (signature string)
+  (make-term signature (parse-term string)))
 
-;; (defun literal (signature-or-context value)
-;;   (make-term (signature-of signature-or-context)
-;;              (make-instance 'literal-term% :value value)))
+(defun literal (signature value)
+  (make-term signature
+             (make-instance 'literal-term# :value value)))
 
 ;; (defun rule (signature string)
 ;;   (make-rule signature

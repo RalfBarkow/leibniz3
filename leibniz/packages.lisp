@@ -73,7 +73,7 @@
            #:rule-declaration
            #:equation-declaration
            #:context-declarations
-           #:term-with-origin
+           #:term#-with-origin
            ;; accessors
            #:hyperbook-of #:page-of #:origin-of #:source-of
            #:condition-of #:name-of #:subsort-of #:supersort-of
@@ -178,8 +178,8 @@
   (:import-from #:serapeum
                 #:dict)
   (:export #:term #:op-term #:var-term #:literal-term
-           #:make-term #:make-term*
-           #:make-literal-term #:is-literal?
+           #:make-op-term #:make-literal-term #:is-literal?
+           #:make-term
            #:match-term
            #:substitute-vars))
 
@@ -318,7 +318,7 @@
         #:leibniz.declarations
         #:leibniz.sorts
         #:leibniz.operators
-        ;; #:leibniz.terms
+        #:leibniz.terms
         ;; #:leibniz.rules-equations
         ;; #:leibniz.contexts
         )
@@ -327,8 +327,8 @@
   (:export #:sort-graph
            #:sort
            #:signature #:ops #:builtins
-           ;; #:term
-           ;; #:literal
+           #:term
+           #:literal
            ;; #:rule #:rules
            ;; #:equation #:equations
            ))

@@ -264,8 +264,8 @@
 
 (defrule term-with-origin term
   (:lambda (term)
-    (make-instance 'term-with-origin
-                   :term term)))
+    (make-instance 'term#-with-origin
+                   :term# term)))
 
 (def-parser-function term-with-origin)
 

@@ -13,7 +13,7 @@
 (defun lookup-literal-sorts (signature value)
   (declare (type signature signature))
   (loop for builtin in (builtins-of signature)
-        for sorts = (literal-sorts signature value builtin)
+        for sorts = (literal-sorts signature value (name-of builtin))
         when sorts
           return sorts
         finally

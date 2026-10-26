@@ -176,8 +176,8 @@
 ;; a leibniz-declaration.
 ;;
 
-(defclass term-with-origin (leibniz-declaration)
-  ((term :reader term-of :initarg :term :type term#)))
+(defclass term#-with-origin (leibniz-declaration)
+  ((term# :reader term-of :initarg :term# :type term#)))
 
 ;;
 ;; Text representations for declarations
@@ -313,10 +313,10 @@
         (declare (ignore c))
         (write-string "#<context-declarations>" stream)))))
 
-(defmethod print-object ((term term-with-origin) stream)
+(defmethod print-object ((term term#-with-origin) stream)
   (print-leibniz-syntax term stream))
 
-(defmethod print-leibniz-syntax ((term term-with-origin) stream)
+(defmethod print-leibniz-syntax ((term term#-with-origin) stream)
   (print-leibniz-syntax (term-of term) stream))
 
 ;;

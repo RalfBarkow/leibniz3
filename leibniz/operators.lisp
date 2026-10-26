@@ -172,6 +172,9 @@
                  :name (leibniz.names:name :noarg name)
                  :context sg))
 
+(defmethod print-object ((b builtin) stream)
+  (format stream "#<builtin \"~S\">" (name-of b)))
+
 (defgeneric sorts-of-literals (signature builtin))
 
 (defmethod sorts-of ((builtin builtin))

@@ -4,10 +4,21 @@
 
 (in-package #:leibniz.terms)
 
+;;
+;; All terms keep a reference to their context/signature and
+;; a list of their sorts. Specific term subclasses add
+;; other required information.
+;;
+
 ;; The term base class
 
 (defclass term ()
-  ((sorts :reader sorts-of :initarg :sorts :type list)))
+  ((context :reader context-of :initarg :context :type signature)
+   (sorts :reader sorts-of :initarg :sorts :type list)))
+
+(defgeneric children (term)
+  (:method ((term term))
+    nil))
 
 ;; Operator-based terms
 
@@ -15,15 +26,13 @@
   ((op-name :reader op-name-of :initarg :op-name :type op-name)
    (args :reader args-of :initarg :args :type list)))
 
-(defmethod args-of ((term term))
-  nil)
-
 (defmethod equal? ((a op-term) (b op-term))
-  (and (eq (op-name-of a) (op-name-of b))
+  (and (eq (context-of a) (context-of b))
+       (eq (op-name-of a) (op-name-of b))
        (equal? (args-of a) (args-of b))))
 
-(defmethod op-name ((term op-term))
-  (op-name-of term))
+(defmethod children ((term op-term))
+  (args-of term))
 
 (defmethod print-object ((term op-term) stream)
   (print-leibniz-syntax term stream))
@@ -38,7 +47,8 @@
   ((var-name :reader var-name-of :initarg :var-name :type var-name)))
 
 (defmethod equal? ((a var-term) (b var-term))
-  (eq (var-name-of a) (var-name-of b)))
+  (and (eq (context-of a) (context-of b))
+       (eq (var-name-of a) (var-name-of b))))
 
 (defmethod op-name ((term var-term))
   nil)
@@ -55,7 +65,8 @@
   ((value :reader value-of :initarg :value :type (or number string))))
 
 (defmethod equal? ((a literal-term) (b literal-term))
-  (equal? (value-of a) (value-of b)))
+  (and (eq (context-of a) (context-of b))
+       (equal? (value-of a) (value-of b))))
 
 (defmethod op-name ((term literal-term))
   nil)
@@ -66,11 +77,12 @@
 (defmethod print-leibniz-syntax ((term literal-term) stream)
   (print-leibniz-syntax (value-of term) stream))
 
-;; Make terms from op names and args
+;; Make op terms from op names and args
 
-(defun make-term* (signature op-name args)
+(defun make-op-term (signature op-name args)
   (let* ((sorts (lookup-sorts signature op-name (mapcar #'sorts-of args))))
     (make-instance 'op-term
+                   :context signature
                    :op-name op-name
                    :args args
                    :sorts sorts)))
@@ -79,6 +91,7 @@
 
 (defun make-literal-term (signature value)
   (make-instance 'literal-term
+                 :context signature
                  :value value
                  :sorts (lookup-literal-sorts signature value)))
 
@@ -87,78 +100,82 @@
 
 ;; Make terms from declarations and signatures
 
-(defgeneric make-term (signature term% &optional vars))
+(defgeneric make-term (signature term# &optional vars))
 
-(defmethod make-term (signature (term% op-term%)
+(defmethod make-term (signature (term# op-term#)
                       &optional (vars (make-hash-table :test #'eq)))
-  (let* ((op-name (op-name-of term%))
-         (args (mapcar #'(lambda (arg%)
-                           (make-term signature arg% vars))
-                       (args-of term%))))
-    (make-term* signature op-name args)))
+  (let* ((op-name (op-name-of term#))
+         (args (mapcar #'(lambda (arg#)
+                           (make-term signature arg# vars))
+                       (args-of term#))))
+    (make-op-term signature op-name args)))
 
-(defmethod make-term (signature (term% var-term%)
+(defmethod make-term (signature (term# var-term#)
                       &optional (vars (make-hash-table :test #'eq)))
-  (let* ((name (var-name-of term%))
-         (sorts-from-var (sorts-of term%))
+  (let* ((name (var-name-of term#))
+         (sorts-from-term# (mapcar #'(lambda (sn)
+                                       (sort signature sn))
+                                   (sorts-of term#)))
          (sorts-from-environment (gethash name vars)))
-    (when (and sorts-from-var
+    (when (some #'null sorts-from-term#)
+      (error 'unknown-sort :sort-names (sorts-of term#)))
+    (when (and sorts-from-term#
                sorts-from-environment
-               (not (equal? sorts-from-var
+               (not (equal? sorts-from-term#
                             sorts-from-environment)))
       (error 'inconsistent-sorts
-             :var term%
+             :var term#
              :environment vars))
-    (let ((sorts (or sorts-from-var
+    (let ((sorts (or sorts-from-term#
                      sorts-from-environment)))
-      (loop for sort in sorts
-            unless (has-sort? (sort-graph-of signature) sort)
-              do (error 'unknown-sort :sort sort))
       (setf (gethash name vars) sorts)
       (make-instance 'var-term
+                     :context signature
                      :var-name name
                      :sorts sorts))))
 
-(defmethod make-term (signature (term% literal-term%)
+(defmethod make-term (signature (term# literal-term#)
                       &optional vars)
   (declare (ignore vars))
   (make-instance 'literal-term
-                 :value (value-of term%)
-                 :sorts (lookup-literal-sorts signature (value-of term%))))
+                 :context signature
+                 :value (value-of term#)
+                 :sorts (lookup-literal-sorts signature (value-of term#))))
 
-(defmethod make-term (signature (term term-with-origin)
-                      &optional (vars (make-hash-table :test #'eq)))
+(defmethod make-term (signature (term term#-with-origin)
+                       &optional (vars (make-hash-table :test #'eq)))
   (make-term signature (term-of term) vars))
 
 (define-condition unknown-sort (error)
-  ((sort :reader sort-of :initarg :sort :type sort)))
+  ((sort-names :reader sort-names-of :initarg :sort-names :type list)))
 
 (define-condition inconsistent-sorts (error)
-  ((var :reader var-of :initarg :var :type var-term%)
+  ((var :reader var-of :initarg :var :type var-term)
    (environment :reader environment-of :initarg :environment :type hash-table)))
 
 ;;
 ;; Matching a term to a pattern
 ;;
 
-(defgeneric match-term (sort-graph pattern term))
+(defgeneric match-term (pattern term))
 
-(defmethod match-term (sort-graph (pattern term) (term term))
+(defmethod match-term ((pattern term) (term term))
   (equal? pattern term))
 
-(defmethod match-term (sort-graph (pattern op-term) (term op-term))
-  (and (eq (op-name-of pattern) (op-name-of term))
+(defmethod match-term ((pattern op-term) (term op-term))
+  (and (eq (context-of pattern) (context-of term))
+       (eq (op-name-of pattern) (op-name-of term))
        (= (length (args-of pattern)) (length (args-of term)))
        (loop for arg-p in (args-of pattern)
              for arg-t in (args-of term)
-             for m-p-t = (match-term sort-graph arg-p arg-t)
+             for m-p-t = (match-term arg-p arg-t)
              for m = m-p-t then (combine-matches m m-p-t)
              finally (return m))))
 
-(defmethod match-term (sort-graph (var var-term) (term term))
+(defmethod match-term ((var var-term) (term term))
   (loop for sort-v in (sorts-of var)
         unless (some #'(lambda (sort-t)
-                         (is-subsort? sort-graph sort-t sort-v))
+                         (is-subsort? sort-t sort-v))
                      (sorts-of term))
           do (return-from match-term nil))
   (dict #'eq (var-name-of var) term))
@@ -193,27 +210,26 @@
 ;; Substituting variables in a pattern
 ;;
 
-(defgeneric substitute-vars (signature pattern bindings))
+(defgeneric substitute-vars (pattern bindings))
 
-(defmethod substitute-vars (signature (pattern t) (bindings (eql t)))
-  (declare (ignore signature bindings))
+(defmethod substitute-vars ((pattern t) (bindings (eql t)))
+  (declare (ignore bindings))
   pattern)
 
-(defmethod substitute-vars (signature (pattern op-term) (bindings hash-table))
-  (make-term* signature
-              (op-name-of pattern)
-              (mapcar #'(lambda (arg)
-                          (substitute-vars signature arg bindings))
-                      (args-of pattern))))
+(defmethod substitute-vars ((pattern op-term) (bindings hash-table))
+  (make-op-term (context-of pattern)
+                (op-name-of pattern)
+                (mapcar #'(lambda (arg)
+                            (substitute-vars arg bindings))
+                        (args-of pattern))))
 
-(defmethod substitute-vars (signature (pattern var-term) (bindings hash-table))
-  (declare (ignore signature))
+(defmethod substitute-vars ((pattern var-term) (bindings hash-table))
   (let* ((name (var-name-of pattern))
          (value (gethash name bindings)))
     (or value pattern)))
 
-(defmethod substitute-vars (signature (pattern literal-term) (bindings hash-table))
-  (declare (ignore signature bindings))
+(defmethod substitute-vars ((pattern literal-term) (bindings hash-table))
+  (declare (ignore bindings))
   pattern)
 
 ;;
