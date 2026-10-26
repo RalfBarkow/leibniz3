@@ -34,21 +34,21 @@
   (make-term signature
              (make-instance 'literal-term# :value value)))
 
-;; (defun rule (signature string)
-;;   (make-rule signature
-;;              (parse-rule-declaration string)))
+(defun rule (signature string)
+  (make-rule signature
+             (parse-rule-declaration string)))
 
-;; (defun rules (signature &rest strings)
-;;   (make-rules signature
-;;               (mapcar #'parse-rule-declaration strings)))
+(defun rules (signature &rest strings)
+  (make-rules signature
+              (mapcar #'parse-rule-declaration strings)))
 
-;; (defun equation (signature string)
-;;   (make-equation signature
-;;               (parse-equation-declaration string)))
+(defun equation (signature string)
+  (make-equation signature
+                 (parse-equation-declaration string)))
 
-;; (defun equations (signature &rest strings)
-;;   (make-equations signature
-;;                   (mapcar #'parse-equation-declaration strings)))
+(defun equations (signature &rest strings)
+  (make-equations signature
+                  (mapcar #'parse-equation-declaration strings)))
 
 ;; (defun context (&key (hyperbook "") page
 ;;                      imports builtins

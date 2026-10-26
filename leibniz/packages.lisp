@@ -298,7 +298,7 @@
         #:leibniz.sorts
         #:leibniz.operators
         #:leibniz.terms
-        ;; #:leibniz.rules-equations
+        #:leibniz.rules-equations
         ;; #:leibniz.contexts
         )
   (:shadowing-import-from #:leibniz.sorts #:sort)
@@ -308,9 +308,8 @@
            #:signature #:ops #:builtins
            #:term
            #:literal
-           ;; #:rule #:rules
-           ;; #:equation #:equations
-           ))
+           #:rule #:rules
+           #:equation #:equations))
 
 (defpackage #:leibniz
   (:use #:cl

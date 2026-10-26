@@ -15,6 +15,7 @@
         #:fiveam)
   (:shadowing-import-from #:fiveam #:!)
   (:shadowing-import-from #:leibniz.sorts #:sort)
+  (:shadowing-import-from #:leibniz.dsl #:ops)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:serapeum #:dict))
@@ -27,17 +28,16 @@
 
 (defparameter *signature-without-boolean*
   (signature (sort-graph "A")
-             nil
-             "an-A : A"
-             "f(A) : A"))
+             (ops "an-A : A"
+                  "f(A) : A")))
 
 (defparameter *signature-with-boolean*
-  (signature (sort-graph "A" "𝔹")
-             nil
-             "an-A : A"
-             "f(A) : A"
-             "⊤ : 𝔹"
-             "⊥ : 𝔹"))
+  (signature (sort-graph "A"
+                         "𝔹")
+             (ops "an-A : A"
+                  "f(A) : A"
+                  "⊤ : 𝔹"
+                  "⊥ : 𝔹")))
 
 (defparameter *true* (term *signature-with-boolean* "⊤"))
 

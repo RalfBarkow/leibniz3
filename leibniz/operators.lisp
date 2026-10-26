@@ -261,7 +261,7 @@
 
 (define-condition undeclared-sort (error)
   ((context :reader context-of :initarg :context :type sort-graph)
-   (sort :reader sort-of :initarg :sort :type sort-name)))
+   (sort-name :reader sort-of :initarg :sort :type sort-name)))
 
 (define-condition sorts-in-same-kind (error)
   ((sorts :reader sorts-of :initarg sorts :type list)
