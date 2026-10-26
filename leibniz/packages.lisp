@@ -183,27 +183,6 @@
            #:match-term
            #:substitute-vars))
 
-(defpackage #:leibniz.term-functions
-  (:use #:cl
-        #:leibniz.infrastructure
-        #:leibniz.names
-        #:leibniz.declarations
-        #:leibniz.sorts
-        #:leibniz.operators
-        #:leibniz.terms)
-  (:shadowing-import-from #:leibniz.sorts #:sort)
-  (:import-from #:arrow-macros
-                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
-  (:import-from #:alexandria
-                #:if-let #:when-let #:compose)
-  (:export #:term+
-           #:term-
-           #:term*
-           #:term/ #:term-div #:term-rem
-           #:term-exp
-           #:term< #:term>
-           #:term<= #:term>=))
-
 (defpackage #:leibniz.rules-equations
   (:use #:cl
         #:leibniz.infrastructure
