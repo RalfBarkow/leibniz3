@@ -14,18 +14,25 @@
             do (push decl subsort-declarations))
     (make-sort-graph sort-declarations subsort-declarations)))
 
-(defun builtins (&rest declarations)
-  (mapcar #'(lambda (n)
-              (make-instance 'builtin-declaration :name n))
-          declarations))
-
-(defun ops (&rest declarations)
-  (mapcar #'parse-op-declaration declarations))
-
-(defun signature (sort-graph op-declarations &optional builtin-declarations)
-  (extend-to-signature (clone-instance sort-graph)
-                       op-declarations
-                       builtin-declarations))
+(defmacro signature (sort-graph &body declarations)
+  (let (op-strings builtin-strings)
+    (match declarations
+      ((list* (list* 'ops strings) _)
+       (setf op-strings strings)
+       (setf declarations (rest declarations)))
+      (_ (error "second subform must be 'ops")))
+    (match declarations
+      ((list* (list* 'builtins strings) _)
+       (setf builtin-strings strings)
+       (setf declarations (rest declarations))))
+    `(let ((sg ,sort-graph))
+       (extend-to-signature sg
+                            (mapcar #'parse-op-declaration
+                                    (list ,@op-strings))
+                            (mapcar #'(lambda (n)
+                                        (make-instance 'builtin-declaration :name n))
+                                    (list ,@builtin-strings)))
+       sg)))
 
 (defun term (signature string)
   (make-term signature (parse-term string)))

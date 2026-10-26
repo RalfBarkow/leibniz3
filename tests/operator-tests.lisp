@@ -15,7 +15,6 @@
                 #:integer-sort-graph)
   (:shadowing-import-from #:fiveam #:!)
   (:shadowing-import-from #:leibniz.sorts #:sort)
-  (:shadowing-import-from #:leibniz.dsl #:ops)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:serapeum #:dict))

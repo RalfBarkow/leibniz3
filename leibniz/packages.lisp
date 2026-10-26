@@ -302,7 +302,8 @@
         ;; #:leibniz.contexts
         )
   (:shadowing-import-from #:leibniz.sorts #:sort)
-  (:shadow #:ops)
+  (:import-from #:trivia
+                #:match)
   (:export #:sort-graph
            #:sort
            #:signature #:ops #:builtins
