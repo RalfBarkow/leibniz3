@@ -76,7 +76,7 @@
      ((typep (replacement-of rule) 'term-function)
       (if-let (result (apply-function (replacement-of rule) bindings))
         (values result t)
-        (values  term nil)))
+        (values term nil)))
      ;; Standard rule with replacement pattern.
      (t (values (substitute-vars (replacement-of rule) bindings)
                 t)))))

@@ -36,7 +36,7 @@
          (args (mapcar #'(lambda (s)
                            (random-term* signature s (1- depth)))
                        arg-sorts)))
-    (make-term* signature op-name args)))
+    (make-op-term% signature op-name args)))
 
 (defun random-literal-term (signature builtin sort)
   (make-literal-term signature (random-value signature builtin sort)))

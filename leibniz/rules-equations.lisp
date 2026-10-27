@@ -69,7 +69,7 @@
                                nil))
                            (list bool-sort)))
         (error 'no-booleans-in-signature
-               :signature signature)))))
+               :context signature)))))
 
 (defun check-condition-for-boolean (signature condition-decl)
   (let* ((vars (make-var-table signature condition-decl))
@@ -85,7 +85,7 @@
     condition))
 
 (define-condition no-booleans-in-signature (error)
-  ((signature :reader signature-of :initarg :signature :type signature)))
+  ((context :reader context-of :initarg :context :type signature)))
 
 (define-condition condition-not-boolean (error)
   ((condition :reader condition-of :initarg condition :type term)))

@@ -96,30 +96,40 @@
                                     (list ,@equation-strings)))
          ,sg-symbol))))
 
-;; (defun page-context (&key (hyperbook "") page
-;;                        imports builtins
-;;                        sorts subsorts ops rules equations)
-;;   (forget-context hyperbook page)
-;;   (let* ((origin (make-instance 'origin
-;;                                 :hyperbook hyperbook
-;;                                 :page page))
-;;          (cdecls (make-instance 'context-declarations)))
-;;     (loop for import in imports
-;;           do (push (make-instance 'import-declaration
-;;                                   :origin origin
-;;                                   :hyperbook (car import)
-;;                                   :page (cdr import))
-;;                    (imports-of cdecls)))
-;;     (setf (builtins-of cdecls)
-;;           (mapcar #'parse-builtin-declaration builtins))
-;;     (setf (sorts-of cdecls)
-;;           (mapcar #'parse-sort-declaration sorts))
-;;     (setf (subsorts-of cdecls)
-;;           (mapcar #'parse-subsort-declaration subsorts))
-;;     (setf (ops-of cdecls)
-;;           (mapcar #'parse-op-declaration ops))
-;;     (setf (rules-of cdecls)
-;;           (mapcar #'parse-rule-declaration rules))
-;;     (setf (equations-of cdecls)
-;;           (mapcar #'parse-equation-declaration equations))
-;;     (make-context hyperbook page cdecls)))
+(defun page-context (&key (hyperbook "") page
+                       imports builtins
+                       sorts subsorts ops rules equations)
+  (forget-context hyperbook page)
+  (let* ((origin (make-instance 'origin
+                                :hyperbook hyperbook
+                                :page page))
+         (cdecls (make-instance 'context-declarations)))
+    (loop for import in imports
+          do (push (make-instance 'import-declaration
+                                  :origin origin
+                                  :hyperbook (car import)
+                                  :page (cdr import))
+                   (imports-of cdecls)))
+    (setf (builtins-of cdecls)
+          (mapcar #'parse-builtin-declaration builtins))
+    (setf (sorts-of cdecls)
+          (mapcar #'parse-sort-declaration sorts))
+    (setf (subsorts-of cdecls)
+          (mapcar #'parse-subsort-declaration subsorts))
+    (setf (ops-of cdecls)
+          (mapcar #'parse-op-declaration ops))
+    (setf (rules-of cdecls)
+          (mapcar #'parse-rule-declaration rules))
+    (setf (equations-of cdecls)
+          (mapcar #'parse-equation-declaration equations))
+    (leibniz.pages::normalize-declarations cdecls)
+    (leibniz.pages::process-imports cdecls)
+    (let ((context (make-context cdecls)))
+      (change-class context 'page-context
+                    :hyperbook-id hyperbook
+                    :page-id page
+                    :declarations cdecls)
+      (leibniz.pages::update-dependency-graph context)
+      (setf (gethash (cons hyperbook page) leibniz.pages:*page-contexts*)
+              context)
+      context)))

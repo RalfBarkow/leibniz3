@@ -106,7 +106,7 @@
            #:parse-subsort-declaration
            #:parse-sort-or-subsort-declaration
            #:parse-op-declaration
-           #:parse-term
+           :parse-term :parse-term-with-origin
            #:parse-rule-declaration
            #:parse-equation-declaration))
 
@@ -129,6 +129,7 @@
            #:subsorts #:supersorts #:is-subsort?
            #:topsorts
            #:cycle-in-subsort-relations
+           #:subsort
            #:👀sort-graph))
 
 (defpackage #:leibniz.operators
@@ -201,7 +202,7 @@
   (:export #:rule #:make-rule #:make-rules
            #:term-function
            #:equation #:make-equation #:make-equations
-           #:signature-of
+           #:context-of
            #:no-booleans-in-signature
            #:condition-not-boolean
            #:parts-of-rule-view))
@@ -224,14 +225,7 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
-  (:export #:context #:extend-to-context
-           #:page-context #:make-page-context
-           #:hyperbook-id-of #:page-id-of
-           #:declarations-of
-           #:dependencies-of #:dependees-of
-           #:find-context #:context-exists?
-           #:forget-context
-           #:*page-contexts*))
+  (:export #:context #:extend-to-context #:make-context))
 
 (defpackage #:leibniz.random
   (:use #:cl
@@ -272,6 +266,56 @@
            #:match-rule-and-check-condition
            #:apply-rule))
 
+(defpackage #:leibniz.hyperdoc
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.parser
+        #:leibniz.declarations
+        #:leibniz.contexts)
+  (:local-nicknames (#:hb #:hyperbook)
+                    (#:hd #:hyperdoc)
+                    (#:views #:html-inspector-views)
+                    (#:views/standard #:html-inspector-views/standard))
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:alexandria
+                #:if-let #:when-let #:compose)
+  (:export #:leibniz-hyperdoc
+           #:defhyperdoc/leibniz
+           #:leibniz-html-page
+           #:terms-of #:page-objects-of #:declarations-of
+           #:*hyperdoc*))
+
+(defpackage #:leibniz.pages
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.parser
+        #:leibniz.declarations
+        #:leibniz.sorts
+        #:leibniz.operators
+        #:leibniz.terms
+        #:leibniz.rules-equations
+        #:leibniz.contexts
+        #:leibniz.hyperdoc)
+  (:local-nicknames (#:hb #:hyperbook)
+                    (#:hd #:hyperdoc)
+                    (#:views #:html-inspector-views)
+                    (#:views/standard #:html-inspector-views/standard))
+  (:shadowing-import-from #:leibniz.sorts #:sort)
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
+  (:import-from #:alexandria
+                #:if-let #:when-let #:compose)
+  (:export #:extract-declarations
+           #:*leibniz-html-page-assets*
+           #:page-context #:make-page-context
+           #:hyperbook-id-of #:page-id-of
+           #:declarations-of
+           #:dependencies-of #:dependees-of
+           #:find-context #:context-exists?
+           #:forget-context
+           #:*page-contexts*))
+
 (defpackage #:leibniz.dsl
   (:use #:cl
         #:leibniz.infrastructure
@@ -281,7 +325,8 @@
         #:leibniz.operators
         #:leibniz.terms
         #:leibniz.rules-equations
-        #:leibniz.contexts)
+        #:leibniz.contexts
+        #:leibniz.pages)
   (:shadowing-import-from #:leibniz.sorts #:sort)
   (:import-from #:trivia
                 #:match)
@@ -292,37 +337,15 @@
            #:literal
            #:rule #:rules
            #:equation #:equations
-           #:context))
+           #:context
+           #:page-context))
 
 (defpackage #:leibniz
-  (:use #:cl
-        #:leibniz.infrastructure)
+  (:use #:cl)
   (:local-nicknames (#:hb #:hyperbook)
                     (#:hd #:hyperdoc)
                     (#:views #:html-inspector-views)
                     (#:views/standard #:html-inspector-views/standard))
-  (:import-from #:leibniz.declarations
-                #:errors?-of
-                #:assign-leibniz-objects-from-declarations)
-  ;; (:import-from #:leibniz.sorts
-  ;;               #:👀sort-graph)
-  ;; (:import-from #:leibniz.operators
-  ;;               #:👀operators)
-  ;; (:import-from #:leibniz.rules-equations
-  ;;                #:signature-of)
-  ;; (:import-from #:leibniz.contexts
-  ;;               #:context
-  ;;               #:context-exists?
-  ;;               #:find-context
-  ;;               #:make-context-from-page
-  ;;               #:forget-context
-  ;;               #:sort-graph-of
-  ;;               #:declarations-of)
-  (:import-from #:arrow-macros
-                #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
-  (:import-from #:alexandria
-                #:if-let #:when-let #:compose)
-  (:export #:leibniz-hyperdoc #:defhyperdoc/leibniz
-           #:leibniz-html-page #:declarations-of #:context-of
-           #:page-objects-of #:terms-of
-           #:*hyperdoc*))
+  (:import-from #:leibniz.hyperdoc
+                #:*hyperdoc*)
+  (:export #:*hyperdoc*))

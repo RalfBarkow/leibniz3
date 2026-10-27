@@ -2,7 +2,7 @@
 ;;
 ;;;; Copyright (c) 2025-2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package #:leibniz)
+(in-package #:leibniz.hyperdoc)
 
 ;;
 ;; Leibniz' HyperDoc
@@ -25,3 +25,15 @@
   ;; The list of data objects (a list of (var-symbol . "Title") pairs)
   ;; (optional)
   :data '())
+
+
+;; (hd:defhyperdoc *hyperdoc* :id "leibniz" :title
+;;                  "Leibniz: a Digital Scientific Notation" :asdf-system-name
+;;                  "leibniz" :subdirectory "leibniz" :main-page-id "Leibniz"
+;;                  :tools 'nil :data 'nil)
+;; (eval-when (:load-toplevel)
+;;   (change-class *hyperdoc* 'leibniz-hyperdoc)
+;;   (hd:ensure-pages-loaded *hyperdoc*))
+
+;; (eval-when (:load-toplevel)
+;;   (build-all-contexts *hyperdoc*))

@@ -2,7 +2,7 @@
 ;;
 ;;;; Copyright (c) 2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package :leibniz)
+(in-package :leibniz.pages)
 
 ;;
 ;; Extract declarations from the DOM of a HTML page
@@ -71,7 +71,8 @@
                           (equations-of cdecls)))
                    ((equal tag "leibniz-term")
                     (push (parse-node text #'parse-term-with-origin)
-                          (leibniz:terms-of page)))                   (t nil))))
+                          (terms-of page)))
+                   (t nil))))
              (walk (node)
                (loop for child across (plump:children node)
                      do (when (plump:element-p child)

@@ -11,7 +11,7 @@
 (defgeneric clone-instance (object &rest initargs &key &allow-other-keys)
   (:method ((object t) &rest initargs &key &allow-other-keys)
     (declare (ignore initargs))
-    (error "No clone-instance method defined"))
+    (error "No clone-instance method defined for ~A" (class-of object)))
   (:method ((object standard-object) &rest initargs &key &allow-other-keys)
     (let* ((class (class-of object))
            (clone (allocate-instance class)))

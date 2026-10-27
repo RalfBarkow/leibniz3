@@ -2,7 +2,7 @@
 ;;
 ;;;; Copyright (c) 2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package #:leibniz)
+(in-package #:leibniz.hyperdoc)
 
 ;;
 ;; A subclass of HyperDoc that adds nothing but permits
@@ -31,12 +31,13 @@
        (build-all-contexts ,var-symbol))))
 
 (defun build-context (page)
-  (find-context (-> page hb:hyperbook-of hb:id-of)
-                (-> page hb:id-of)))
+  (leibniz.pages:find-context (-> page hb:hyperbook-of hb:id-of)
+                              (-> page hb:id-of)))
 
 (defun build-all-contexts (hd)
   (loop for page in (hd:text-pages hd)
-        do (build-context page)))
+        when (declarations-of page)
+          do (build-context page)))
 
 ;;
 ;; A page subclass adds slots for the code-related data structures.
@@ -67,8 +68,9 @@ derived from them. They can be declarations, context items, or errors.")))
 ;;
 
 (defmethod hd:load-page :after ((page leibniz-html-page))
-  (forget-context (-> page hb:hyperbook-of hb:id-of) (-> page hb:id-of))
-  (let ((declarations (extract-declarations page)))
+  (leibniz.pages:forget-context (-> page hb:hyperbook-of hb:id-of)
+                                (-> page hb:id-of))
+  (let ((declarations (leibniz.pages:extract-declarations page)))
     (setf (declarations-of page) declarations)
     (when declarations
       (assign-leibniz-objects-from-declarations
@@ -90,8 +92,8 @@ derived from them. They can be declarations, context items, or errors.")))
 ;; Declaration view on pages
 ;;
 
-(views:defview 👀declarations (page leibniz:leibniz-html-page)
-  (when-let (cdecls (leibniz:declarations-of page))
+(views:defview 👀declarations (page leibniz-html-page)
+  (when-let (cdecls (declarations-of page))
     (-> cdecls
         views/standard:👀slots
         (views:rename :title "Declarations" :priority 3))))
@@ -102,18 +104,15 @@ derived from them. They can be declarations, context items, or errors.")))
 
 (views:defview 👀sort-graph (page leibniz-html-page)
   (when-let (context (context-or-nil page))
-    (-> context
-      sort-graph-of
-      views:thunk
-      (views:delegate #'👀sort-graph :title "Sorts" :priority 4))))
+    (views:delegate context #'👀sort-graph :title "Sorts" :priority 4)))
 
 (defun context-or-nil (page)
   (when-let (decls (declarations-of page))
     (unless (errors?-of decls)
       (let ((hb-id (-> page hb:hyperbook-of hb:id-of))
             (page-id (-> page hb:id-of)))
-        (when (context-exists? hb-id page-id)
-          (find-context hb-id page-id))))))
+        (when (leibniz.pages:context-exists? hb-id page-id)
+          (leibniz.pages:find-context hb-id page-id))))))
 
 ;;
 ;; Operator view on pages
@@ -121,10 +120,7 @@ derived from them. They can be declarations, context items, or errors.")))
 
 (views:defview 👀operators (page leibniz-html-page)
   (when-let (context (context-or-nil page))
-    (-> context
-      signature-of
-      views:thunk
-      (views:delegate #'👀operators :title "Operators" :priority 5))))
+    (views:delegate context '👀operators :title "Operators" :priority 5)))
 
 ;;
 ;; Context view on pages

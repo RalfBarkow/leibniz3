@@ -19,7 +19,9 @@
         finally
            (error 'not-a-known-builtin :value value)))
 
-(defgeneric literal-sorts (signature value builtin))
+(defgeneric literal-sorts (signature value builtin)
+  (:method (signature (value t) (builtin t))
+    nil))
 
 (defgeneric random-value (signature builtin sort))
 
@@ -62,12 +64,12 @@
     ((is-subsort? (sort signature "ℕ.nz") sort)
      (1+ (random 100)))
     (t (error 'illegal-sort-for-random-value
-              :signature signature
+              :context signature
               :builtin builtin
               :sort sort))))
 
 (define-condition illegal-sort-for-random-value (error)
-  ((signature :reader signature-of :initarg :signature :type signature)
+  ((context :reader context-of :initarg :context :type signature)
    (builtin :reader builtin-of :initarg :builtin :type op-name)
    (sort :reader sort-of :initarg :sort :type sort-name)))
 
@@ -84,7 +86,6 @@
                 ((> value 0) "ℚ.p")
                 ;; Zeros are never of type ratio
                 (t "ℚ.nz")))))
-
 
 (defmethod sorts-of-literals (signature (builtin (eql *rationals*)))
   (list (sort signature "ℚ.p")
@@ -107,7 +108,7 @@
     ((is-subsort? (sort signature "ℚ.p") sort)
      (/ (1+ (random 9)) (1+ (random 9))))
     (t (error 'illegal-sort-for-random-value
-              :signature signature
+              :context signature
               :builtin builtin
               :sort sort))))
 
