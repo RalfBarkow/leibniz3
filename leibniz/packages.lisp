@@ -224,17 +224,14 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
-  (:export #:context #:make-context #:make-context-from-page
+  (:export #:context #:extend-to-context
+           #:page-context #:make-page-context
            #:hyperbook-id-of #:page-id-of
            #:declarations-of
            #:dependencies-of #:dependees-of
            #:find-context #:context-exists?
            #:forget-context
-           #:*contexts*
-           #:term-in-context
-           #:sort-in-context
-           #:rule-in-context
-           #:equation-in-context))
+           #:*page-contexts*))
 
 (defpackage #:leibniz.random
   (:use #:cl
@@ -299,8 +296,7 @@
         #:leibniz.operators
         #:leibniz.terms
         #:leibniz.rules-equations
-        ;; #:leibniz.contexts
-        )
+        #:leibniz.contexts)
   (:shadowing-import-from #:leibniz.sorts #:sort)
   (:import-from #:trivia
                 #:match)
@@ -310,7 +306,8 @@
            #:term
            #:literal
            #:rule #:rules
-           #:equation #:equations))
+           #:equation #:equations
+           #:context))
 
 (defpackage #:leibniz
   (:use #:cl

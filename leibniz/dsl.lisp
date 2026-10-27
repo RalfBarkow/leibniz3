@@ -25,14 +25,16 @@
       ((list* (list* 'builtins strings) _)
        (setf builtin-strings strings)
        (setf declarations (rest declarations))))
-    `(let ((sg ,sort-graph))
-       (extend-to-signature sg
-                            (mapcar #'parse-op-declaration
-                                    (list ,@op-strings))
-                            (mapcar #'(lambda (n)
-                                        (make-instance 'builtin-declaration :name n))
-                                    (list ,@builtin-strings)))
-       sg)))
+    (let ((sg-symbol (gensym)))
+      `(let ((,sg-symbol ,sort-graph))
+         (extend-to-signature ,sg-symbol
+                              (mapcar #'parse-op-declaration
+                                      (list ,@op-strings))
+                              (mapcar #'(lambda (n)
+                                          (make-instance 'builtin-declaration
+                                                         :name n))
+                                      (list ,@builtin-strings)))
+         ,sg-symbol))))
 
 (defun term (signature string)
   (make-term signature (parse-term string)))
@@ -57,9 +59,46 @@
   (make-equations signature
                   (mapcar #'parse-equation-declaration strings)))
 
-;; (defun context (&key (hyperbook "") page
-;;                      imports builtins
-;;                      sorts subsorts ops rules equations)
+(defmacro context (sort-graph-or-signature &body declarations)
+  (let (op-strings builtin-strings rule-strings equation-strings)
+    (match declarations
+      ((list* (list* 'ops strings) _)
+       (setf op-strings strings)
+       (setf declarations (rest declarations))))
+    (match declarations
+      ((list* (list* 'builtins strings) _)
+       (setf builtin-strings strings)
+       (setf declarations (rest declarations))))
+    (match declarations
+      ((list* (list* 'rules strings) _)
+       (setf rule-strings strings)
+       (setf declarations (rest declarations))))
+    (match declarations
+      ((list* (list* 'equations strings) _)
+       (setf rule-strings strings)
+       (setf declarations (rest declarations))))
+    (let ((sg-symbol (gensym)))
+      `(let ((,sg-symbol ,sort-graph-or-signature))
+         (when (and (typep ,sg-symbol 'signature)
+                    (or (list ,@op-strings) (list ,@builtin-strings)))
+           (error "cannot add to given signature"))
+         (when (typep ,sg-symbol 'sort-graph)
+           (extend-to-signature ,sg-symbol
+                                (mapcar #'parse-op-declaration
+                                        (list ,@op-strings))
+                                (mapcar #'(lambda (n)
+                                            (make-instance 'builtin-declaration :name n))
+                                        (list ,@builtin-strings))))
+         (extend-to-context ,sg-symbol
+                            (mapcar #'parse-rule-declaration
+                                    (list ,@rule-strings))
+                            (mapcar #'parse-equation-declaration
+                                    (list ,@equation-strings)))
+         ,sg-symbol))))
+
+;; (defun page-context (&key (hyperbook "") page
+;;                        imports builtins
+;;                        sorts subsorts ops rules equations)
 ;;   (forget-context hyperbook page)
 ;;   (let* ((origin (make-instance 'origin
 ;;                                 :hyperbook hyperbook
