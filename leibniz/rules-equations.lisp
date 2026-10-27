@@ -23,7 +23,8 @@
                 :type (or term term-function))))
 
 (defclass term-function ()
-  ((symbol :reader symbol-of :initarg :symbol :type symbol)
+  ((context :reader context-of :initarg :context :type signature)
+   (symbol :reader symbol-of :initarg :symbol :type symbol)
    (var-names :reader var-names-of :initarg :var-names :type list)))
 
 (defgeneric make-rule (signature declaration))
@@ -36,6 +37,7 @@
          (replacement (typecase r-decl
                         (function-term#
                          (make-instance 'term-function
+                                        :context signature
                                         :symbol (symbol-of r-decl)
                                         :var-names (var-names-of r-decl)))
                         (t

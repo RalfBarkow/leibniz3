@@ -26,7 +26,7 @@
        (setf builtin-strings strings)
        (setf declarations (rest declarations))))
     (let ((sg-symbol (gensym)))
-      `(let ((,sg-symbol ,sort-graph))
+      `(let ((,sg-symbol (clone-instance ,sort-graph)))
          (extend-to-signature ,sg-symbol
                               (mapcar #'parse-op-declaration
                                       (list ,@op-strings))
@@ -78,7 +78,7 @@
        (setf rule-strings strings)
        (setf declarations (rest declarations))))
     (let ((sg-symbol (gensym)))
-      `(let ((,sg-symbol ,sort-graph-or-signature))
+      `(let ((,sg-symbol (clone-instance ,sort-graph-or-signature)))
          (when (and (typep ,sg-symbol 'signature)
                     (or (list ,@op-strings) (list ,@builtin-strings)))
            (error "cannot add to given signature"))
