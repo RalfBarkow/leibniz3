@@ -272,3 +272,36 @@
     (views:html
       (:span :class "literal" :id id (views:esc value-str)))))
 
+
+;;
+;; Views
+;;
+
+(views:defview 👀tree (term term)
+  (views:html-view :title "Term" :priority 1
+    (views:html
+      (:table (term-with-children term 0)))))
+
+(defgeneric term-with-children (term indent))
+
+(defmethod term-with-children ((term term) indent)
+  (row-for-term term indent))
+
+(defmethod term-with-children ((term op-term) indent)
+  (row-for-term term indent)
+  (when-let (args (args-of term))
+    (views:html
+      (:tr
+       (:td)
+       (:td (:span :style (format nil "margin-left: ~dem;" (* 2 (1+ indent)))
+                   (views:object-ref (op-name-of term)))))
+      (loop for arg in args
+            do (term-with-children arg (1+ indent))))))
+
+(defun row-for-term (term indent)
+  (views:html
+    (:tr
+     (:td (loop for sort in (sorts-of term)
+                do (views:object-ref sort)))
+     (:td (:span :style (format nil "margin-left: ~dem;" (1+ (* 2 indent)))
+                 (views:object-ref term))))))

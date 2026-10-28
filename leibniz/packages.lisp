@@ -64,7 +64,8 @@
            #:👀ranks
            #:👀rules
            #:👀sort-graph
-           #:👀term))
+           #:👀term
+           #:👀tree))
 
 (defpackage #:leibniz.names
   (:use #:cl

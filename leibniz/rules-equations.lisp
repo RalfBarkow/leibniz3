@@ -258,51 +258,6 @@
                       (views:html-representation condition)))))))
 
 ;;
-;; Views for rules
-;;
-
-(views:defview 👀parts (rule rule)
-  (parts-of-rule-view rule))
-
-(defun parts-of-rule-view (rule)
-  (views:html-view :title "Parts" :priority 1
-    (when-let (label (label-of rule))
-      (views:html
-        (:span :class "rule-label"
-               (views:html-representation (first label))
-               (views:esc (first label))
-               (when-let (index (second label))
-                 (views:esc "[")
-                 (views:html-representation (second label))
-                 (views:esc "]"))
-               (views:esc ": "))
-        (:br)))
-    (loop for var in (var-alist (vars-of rule))
-          do (views:html
-               (:span :class "var-decl"
-                      (views:html-representation (car var))
-                      (views:esc ":")
-                      (loop for sort in (cdr var)
-                            do (views:object-ref sort)
-                               (views:esc ", ")))))
-    (unless (zerop (hash-table-count (vars-of rule)))
-      (views:html (:br)))
-    (views:html
-      (:span :class "rule-pattern"
-             (views:object-ref (pattern-of rule)))
-      (:br)
-      (views:esc " ⇒ ")
-      (:br)
-      (:span :class "rule-replacement"
-             (views:object-ref (replacement-of rule))))
-    (when-let (condition (condition-of rule))
-      (views:html
-        (:br)
-        (views:esc " | ")
-        (:span :class "rule-condition"
-               (views:object-ref condition))))))
-
-;;
 ;; Print and HTML representations for equations
 ;;
 
@@ -345,3 +300,77 @@
                (views:esc " | ")
                (:span :class "equation-condition"
                       (views:html-representation condition)))))))
+
+;;
+;; Views
+;;
+
+(views:defview 👀parts (rule rule)
+  (views:html-view :title "Parts" :priority 1
+    (when-let (label (label-of rule))
+      (views:html
+        (:span :class "rule-label"
+               (views:html-representation (first label))
+               (when-let (index (second label))
+                 (views:esc "[")
+                 (views:html-representation index)
+                 (views:esc "]"))
+               (views:esc ": "))
+        (:br)))
+    (loop for var in (var-alist (vars-of rule))
+          do (views:html
+               (:span :class "var-decl"
+                      (views:html-representation (car var))
+                      (views:esc ":")
+                      (loop for sort in (cdr var)
+                            do (views:object-ref sort)
+                               (views:esc ", ")))))
+    (unless (zerop (hash-table-count (vars-of rule)))
+      (views:html (:br)))
+    (views:html
+      (:span :class "rule-pattern"
+             (views:object-ref (pattern-of rule)))
+      (:br)
+      (views:esc " ⇒ ")
+      (:br)
+      (:span :class "rule-replacement"
+             (views:object-ref (replacement-of rule))))
+    (when-let (condition (condition-of rule))
+      (views:html
+        (:br)
+        (views:esc " | ")
+        (:span :class "rule-condition"
+               (views:object-ref condition))))))
+
+(views:defview 👀parts (equation equation)
+  (views:html-view :title "Parts" :priority 1
+    (when-let (label (label-of equation))
+      (views:html
+        (:span :class "equation-label"
+               (views:html-representation label)
+               (views:esc ": "))
+        (:br)))
+    (loop for var in (var-alist (vars-of equation))
+          do (views:html
+               (:span :class "var-decl"
+                      (views:html-representation (car var))
+                      (views:esc ":")
+                      (loop for sort in (cdr var)
+                            do (views:object-ref sort)
+                               (views:esc ", ")))))
+    (unless (zerop (hash-table-count (vars-of equation)))
+      (views:html (:br)))
+    (views:html
+      (:span :class "equation-left-pattern"
+             (views:object-ref (left-pattern-of equation)))
+      (:br)
+      (views:esc " = ")
+      (:br)
+      (:span :class "equation-right-pattern"
+             (views:object-ref (right-pattern-of equation))))
+    (when-let (condition (condition-of equation))
+      (views:html
+        (:br)
+        (views:esc " | ")
+        (:span :class "equation-condition"
+               (views:object-ref condition))))))
