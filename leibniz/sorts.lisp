@@ -28,6 +28,9 @@
 (defmethod print-object ((s sort) stream)
   (print-object (name-of s) stream))
 
+(defmethod op-name ((s sort))
+  nil)
+
 (defclass kind ()
   ((sorts :accessor sorts-of :initarg :sorts :type list)
    (context :reader context-of :initarg :context :type sort-graph)))

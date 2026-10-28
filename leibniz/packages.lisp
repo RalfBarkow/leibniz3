@@ -5,7 +5,66 @@
 (defpackage #:leibniz.infrastructure
   (:use #:cl)
   (:export #:equal?
-           #:clone-instance))
+           #:clone-instance
+           ;; Exported symbols without any attached definitions
+           #:args-of
+           #:arity-of
+           #:builtins-of
+           #:condition-of
+           #:context-of
+           #:declarations-of
+           #:dependees-of
+           #:dependencies-of
+           #:environment-of
+           #:equations-of
+           #:errors?-of
+           #:hyperbook-of
+           #:hyperbook-id-of
+           #:identifier-of
+           #:imports-of
+           #:k-rank-of
+           #:label-of
+           #:left-pattern-of
+           #:name-of
+           #:op-name-of
+           #:op-of
+           #:ops-of
+           #:origin-of
+           #:page-id-of
+           #:page-objects-of
+           #:page-of
+           #:pattern-of
+           #:ranks-of
+           #:replacement-of
+           #:right-pattern-of
+           #:rules-of
+           #:sort-names-of
+           #:sorts-of
+           #:source-map-of
+           #:source-of
+           #:subsort-of
+           #:subsorts-of
+           #:supersort-of
+           #:symbol-of
+           #:term-of
+           #:terms-of
+           #:value-of
+           #:var-of
+           #:var-name-of
+           #:var-names-of
+           #:vars-of
+           #:👀content
+           #:👀context
+           #:👀declarations
+           #:👀equations
+           #:👀op-graph
+           #:👀operators
+           #:👀page
+           #:👀parts
+           #:👀ranks
+           #:👀rules
+           #:👀sort-graph
+           #:👀term))
 
 (defpackage #:leibniz.names
   (:use #:cl
@@ -19,7 +78,6 @@
            #:bracket-op-name #:subscript-op-name #:superscript-op-name
            #:tuple-op-name
            #:var-name
-           #:identifier-of
            #:op-name<))
 
 (defpackage #:leibniz.unparser
@@ -74,17 +132,6 @@
            #:equation-declaration
            #:context-declarations
            #:term#-with-origin
-           ;; accessors
-           #:hyperbook-of #:page-of #:origin-of #:source-of
-           #:condition-of #:name-of #:subsort-of #:supersort-of
-           #:op-name-of #:args-of #:var-name-of
-           #:sorts-of #:sort-of
-           #:value-of #:symbol-of #:var-names-of
-           #:label-of :vars-of #:pattern-of #:replacement-of
-           #:left-pattern-of #:right-pattern-of
-           #:imports-of #:builtins-of #:subsorts-of #:ops-of
-           #:rules-of #:equations-of #:errors?-of
-           #:term-of
            ;; functions
            #:add-origin
            #:assign-leibniz-objects-from-declarations
@@ -122,15 +169,14 @@
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
   (:export #:sort
-           #:kind #:sorts-of #:context-of
+           #:kind
            #:sort-graph #:make-sort-graph
            #:sorts #:kinds #:direct-subsorts #:direct-supersorts
            #:subsort-relations
            #:subsorts #:supersorts #:is-subsort?
            #:topsorts
            #:cycle-in-subsort-relations
-           #:subsort
-           #:👀sort-graph))
+           #:subsort))
 
 (defpackage #:leibniz.operators
   (:use #:cl
@@ -150,8 +196,8 @@
            #:signature
            #:extend-to-signature
            #:ops
-           #:op #:context-of #:name-of #:k-rank-of #:ranks-of
-           #:rank  #:op-of #:arity-of #:sorts-of
+           #:op
+           #:rank
            #:operator-not-monotonic
            #:sorts-in-same-kind
            #:value-kind-mismatch
@@ -159,8 +205,7 @@
            #:lookup-sorts #:lookup-literal-sorts
            #:no-matching-operator #:no-matching-rank
            #:ranks-yielding-sort #:builtins-yielding-sort
-           #:random-value
-           #:👀operators))
+           #:random-value))
 
 (defpackage #:leibniz.terms
   (:use #:cl
@@ -202,7 +247,6 @@
   (:export #:rule #:make-rule #:make-rules
            #:term-function
            #:equation #:make-equation #:make-equations
-           #:context-of
            #:no-booleans-in-signature
            #:condition-not-boolean
            #:parts-of-rule-view))
@@ -283,7 +327,6 @@
   (:export #:leibniz-hyperdoc
            #:defhyperdoc/leibniz
            #:leibniz-html-page
-           #:terms-of #:page-objects-of #:declarations-of
            #:*hyperdoc*))
 
 (defpackage #:leibniz.pages
@@ -309,9 +352,6 @@
   (:export #:extract-declarations
            #:*leibniz-html-page-assets*
            #:page-context #:make-page-context
-           #:hyperbook-id-of #:page-id-of
-           #:declarations-of
-           #:dependencies-of #:dependees-of
            #:find-context #:context-exists?
            #:forget-context
            #:*page-contexts*))
@@ -347,5 +387,7 @@
                     (#:views #:html-inspector-views)
                     (#:views/standard #:html-inspector-views/standard))
   (:import-from #:leibniz.hyperdoc
-                #:*hyperdoc*)
-  (:export #:*hyperdoc*))
+                #:*hyperdoc*
+                #:defhyperdoc/leibniz)
+  (:export #:*hyperdoc*
+           #:defhyperdoc/leibniz))

@@ -513,7 +513,7 @@
 ;;
 
 (defmethod views:title-bar-action-buttons ((decl leibniz-declaration))
-  (let ((source (leibniz.declarations:source-of decl)))
+  (let ((source (source-of decl)))
     (views:action-button views/standard:*icon-copy*
                          (views:thunk (trivial-clipboard:text source)
                            nil)

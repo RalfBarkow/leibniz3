@@ -80,7 +80,7 @@
         ;; Update the links from objects in the page
         (make-source-map context)
         (assign-leibniz-objects-from-context
-         context (leibniz.hyperdoc:page-objects-of page)))
+         context (page-objects-of page)))
       context)))
 
 (defun update-dependency-graph (context)
