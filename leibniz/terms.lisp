@@ -31,6 +31,9 @@
        (eq (op-name-of a) (op-name-of b))
        (equal? (args-of a) (args-of b))))
 
+(defmethod op-name ((term op-term))
+  (op-name-of term))
+
 (defmethod children ((term op-term))
   (args-of term))
 

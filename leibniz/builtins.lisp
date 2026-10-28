@@ -23,7 +23,7 @@
   (:method (signature (value t) (builtin t))
     nil))
 
-(defgeneric random-value (signature builtin sort))
+(defgeneric random-value (builtin-name sort))
 
 (define-condition not-a-known-builtin (error)
   ((value :reader value-of :initarg value)))
@@ -49,28 +49,27 @@
         (sort signature "ℕ.nz")
         (sort signature "ℤ.nz")))
 
-(defmethod random-value (signature (builtin (eql *integers*)) sort)
-  (cond
-    ((eq sort (sort signature "zero")) 0)
-    ((eq sort (sort signature "one")) 1)
-    ((is-subsort? (sort signature "ℤ") sort)
-     (- (random 201) 100))
-    ((is-subsort? (sort signature "ℤ.nz") sort)
-     (if (zerop (random 2))
-         (1+ (random 100))
-         (- (1+ (random 100)))))
-    ((is-subsort? (sort signature "ℕ") sort)
-     (random 101))
-    ((is-subsort? (sort signature "ℕ.nz") sort)
-     (1+ (random 100)))
-    (t (error 'illegal-sort-for-random-value
-              :context signature
-              :builtin builtin
-              :sort sort))))
+(defmethod random-value ((builtin-name (eql *integers*)) sort)
+  (let ((context (context-of sort)))
+    (cond
+      ((eq sort (sort context "zero")) 0)
+      ((eq sort (sort context "one")) 1)
+      ((is-subsort? (sort context "ℤ") sort)
+       (- (random 201) 100))
+      ((is-subsort? (sort context "ℤ.nz") sort)
+       (if (zerop (random 2))
+           (1+ (random 100))
+           (- (1+ (random 100)))))
+      ((is-subsort? (sort context "ℕ") sort)
+       (random 101))
+      ((is-subsort? (sort context "ℕ.nz") sort)
+       (1+ (random 100)))
+      (t (error 'illegal-sort-for-random-value
+                :builtin builtin-name
+                :sort sort)))))
 
 (define-condition illegal-sort-for-random-value (error)
-  ((context :reader context-of :initarg :context :type signature)
-   (builtin :reader builtin-of :initarg :builtin :type op-name)
+  ((builtin :reader builtin-of :initarg :builtin :type op-name)
    (sort :reader sort-of :initarg :sort :type sort-name)))
 
 ;;
@@ -91,26 +90,26 @@
   (list (sort signature "ℚ.p")
         (sort signature "ℚ.nz")))
 
-(defmethod random-value (signature (builtin (eql *rationals*)) sort)
-  (cond
-    ((is-subsort? sort (sort signature "ℤ"))
-     (random-value signature *integers* sort))
-    ((is-subsort? (sort signature "ℚ") sort)
-     (/ (- (random 19) 9)
-        (1+ (random 9))))
-    ((is-subsort? (sort signature "ℚ.nz") sort)
-     (/ (if (zerop (random 2))
-            (1+ (random 9))
-            (- (1+ (random 9))))
-        (1+ (random 9))))
-    ((is-subsort? (sort signature "ℚ.nn") sort)
-     (/ (random 10) (1+ (random 9))))
-    ((is-subsort? (sort signature "ℚ.p") sort)
-     (/ (1+ (random 9)) (1+ (random 9))))
-    (t (error 'illegal-sort-for-random-value
-              :context signature
-              :builtin builtin
-              :sort sort))))
+(defmethod random-value ((builtin-name (eql *rationals*)) sort)
+  (let ((context (context-of sort)))
+    (cond
+      ;; ((is-subsort? sort (sort context "ℤ"))
+      ;;  nil)
+      ((is-subsort? (sort context "ℚ") sort)
+       (/ (- (random 19) 9)
+          (1+ (random 9))))
+      ((is-subsort? (sort context "ℚ.nz") sort)
+       (/ (if (zerop (random 2))
+              (1+ (random 9))
+              (- (1+ (random 9))))
+          (1+ (random 9))))
+      ((is-subsort? (sort context "ℚ.nn") sort)
+       (/ (random 10) (1+ (random 9))))
+      ((is-subsort? (sort context "ℚ.p") sort)
+       (/ (1+ (random 9)) (1+ (random 9))))
+      (t (error 'illegal-sort-for-random-value
+                :builtin builtin-name
+                :sort sort)))))
 
 ;;
 ;; Floats

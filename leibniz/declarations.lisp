@@ -194,7 +194,7 @@
   (declare (ignore term))
   nil)
 
-(defmethod op-name ((sort-name op-name))
+(defmethod op-name ((sort-name sort-name))
   nil)
 
 (defmethod print-object ((term op-term#) stream)

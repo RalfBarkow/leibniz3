@@ -324,11 +324,11 @@
 ;; Find operator ranks that yield a given sort
 ;;
 
-(defun ranks-yielding-sort (signature sort)
+(defun ranks-yielding-sort (sort)
   (let* ((kind (kind sort))
          (ops (remove-if-not #'(lambda (op)
                                  (member kind (-> op k-rank-of sorts-of)))
-                             (ops-of signature))))
+                             (-> sort context-of ops))))
     (loop for op in ops
           for rank = (highest-rank-for-sort op sort)
           when rank
@@ -343,12 +343,12 @@
             do (setf highest-rank rank))
     highest-rank))
 
-(defun builtins-yielding-sort (signature sort)
+(defun builtins-yielding-sort (sort)
   (remove-if-not #'(lambda (b)
                      (some #'(lambda (s)
                                (is-subsort? s sort))
                            (sorts-of b)))
-                 (builtins-of signature)))
+                 (-> sort context-of builtins-of)))
 
 ;;
 ;; HTML representations for operators
