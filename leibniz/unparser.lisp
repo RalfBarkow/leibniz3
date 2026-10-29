@@ -119,7 +119,8 @@ on which print-leibniz-syntax is defined."))
 
 (defmethod syntax-items ((name subscript-op-name) args)
   (assert (< 1 (length args)))
-  (if (typep (op-name (first args)) 'infix-op-name)
+  (if (or (typep (op-name (first args)) 'infix-op-name)
+          (typep (op-name (first args)) 'subscript-op-name))
       `(,*left-parenthesis* ,(first args) ,*right-parenthesis*
           ,*subscript* ,@(insert-commas (rest args)) ,*un-subscript*)
       `(,(first args)
@@ -127,7 +128,8 @@ on which print-leibniz-syntax is defined."))
 
 (defmethod syntax-items ((name superscript-op-name) args)
   (assert (< 1 (length args)))
-  (if (typep (op-name (first args)) 'infix-op-name)
+  (if (or (typep (op-name (first args)) 'infix-op-name)
+          (typep (op-name (first args)) 'superscript-op-name))
       `(,*left-parenthesis* ,(first args) ,*right-parenthesis*
           ,*superscript* ,@(insert-commas (rest args)) ,*un-superscript*)
       `(,(first args)
