@@ -259,7 +259,7 @@
   (views:html-representation (subsort-of ss) id))
 
 ;;
-;; Graphviz views
+;; Sort graph views
 ;;
 
 (views:defview 👀sort-graph (sg sort-graph)
@@ -339,3 +339,14 @@
           do (setf (gethash node ids)
                    (views:inspect-id node)))
     ids))
+
+;;
+;; Other views
+;;
+
+(views:defview 👀examples (sort sort)
+  (views:list-view
+   (views:thunk
+     (loop repeat 20
+           collect (leibniz.random:random-term sort)))
+   :title "Example terms" :priority 10))

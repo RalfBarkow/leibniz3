@@ -56,6 +56,7 @@
            #:👀content
            #:👀context
            #:👀declarations
+           #:👀examples
            #:👀equations
            #:👀op-graph
            #:👀operators
