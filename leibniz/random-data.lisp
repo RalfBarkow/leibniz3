@@ -43,7 +43,7 @@
   (let* ((var-name (leibniz.names:name :var (format nil "v~d" *var-number*)))
          (var-term-decl (make-instance 'leibniz.declarations:var-term#
                                        :var-name var-name
-                                       :sorts (mapcar #'name-of sort)))
+                                       :sorts (list (name-of sort))))
          (var-term (make-term (context-of sort) var-term-decl)))
     (incf *var-number*)
     var-term))

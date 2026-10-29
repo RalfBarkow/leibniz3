@@ -118,7 +118,7 @@
 (defvar *floats* (name :noarg "floats"))
 
 (defmethod sorts-of-literals (signature (builtin (eql *floats*)))
-  (list (sort signature "FP64")
+  (list (sort signature "FP64.number")
         (sort signature "FP64.NaN")
         (sort signature "FP64.inf")))
 
@@ -128,4 +128,24 @@
               (cond
                 ((float-features:float-nan-p value) "FP64.NaN")
                 ((float-features:float-infinity-p value) "FP64.inf")
-                (t "FP64")))))
+                (t "FP64.number")))))
+
+(defmethod random-value ((builtin-name (eql *floats*)) sort)
+  (let ((context (context-of sort)))
+    (cond
+      ((eq sort (sort context "FP64.NaN")) float-features:double-float-nan)
+      ((eq sort (sort context "FP64.inf"))
+       (if (zerop (random 2))
+           float-features:double-float-positive-infinity
+           float-features:double-float-negative-infinity))
+      ((eq sort (sort context "FP64.number")) (- (random 10.0d0) 10.0d0))
+      ((eq sort (sort context "FP64"))
+       (let ((choice (random 100)))
+         (case choice
+           (0 float-features:double-float-positive-infinity)
+           (1 float-features:double-float-negative-infinity)
+           (2 float-features:double-float-nan)
+           (otherwise (- (random 10.0d0) 10.0d0)))))
+      (t (error 'illegal-sort-for-random-value
+                :builtin builtin-name
+                :sort sort)))))
