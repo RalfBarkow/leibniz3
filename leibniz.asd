@@ -25,7 +25,6 @@
                 :components ((:file "packages")
                              (:file "equality")
                              (:file "cloning")
-                             (:file "symbols")
                              (:file "names")
                              (:file "unparser")
                              (:file "declarations")
