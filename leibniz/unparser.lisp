@@ -129,9 +129,9 @@ on which print-leibniz-syntax is defined."))
   (assert (< 1 (length args)))
   (if (typep (op-name (first args)) 'infix-op-name)
       `(,*left-parenthesis* ,(first args) ,*right-parenthesis*
-          ,*superscript* ,@(insert-commas (rest args)) ,*un-subscript*)
+          ,*superscript* ,@(insert-commas (rest args)) ,*un-superscript*)
       `(,(first args)
-          ,*superscript* ,@(insert-commas (rest args)) ,*un-subscript*)))
+          ,*superscript* ,@(insert-commas (rest args)) ,*un-superscript*)))
 
 (defmethod syntax-items ((name tuple-op-name) args)
   (assert (< 1 (length args)))
