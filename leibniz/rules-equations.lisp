@@ -216,7 +216,7 @@
 (defmethod views:html-representation ((tf term-function) &optional id)
   (views:html
     (:span :id id
-           (views:esc "Lisp(")
+           (views:esc "Lisp:(")
            (views:html-representation (symbol-of tf))
            (loop for vn in (var-names-of tf)
                  do (views:html
