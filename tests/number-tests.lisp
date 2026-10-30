@@ -98,6 +98,10 @@
                 :ops '("an-integer : ℕ"
                        "a-rational : ℚ")))
 
+(test rational-sorts
+  (is (equal? (kind (sort *rationals* "ℚ"))
+              (first (sorts-of (term *rationals* "1 ÷ 0"))))))
+
 (test rational-arithmetic
   (is (equal? (term *rationals* "1")
               (rewrite-term (term *rationals* "1/3 + 2/3"))))

@@ -290,13 +290,19 @@
 (defmethod term-with-children ((term op-term) indent)
   (row-for-term term indent)
   (when-let (args (args-of term))
-    (views:html
-      (:tr
-       (:td)
-       (:td (:span :style (format nil "margin-left: ~dem;" (* 2 (1+ indent)))
-                   (views:object-ref (op-name-of term)))))
-      (loop for arg in args
-            do (term-with-children arg (1+ indent))))))
+    (let* ((rank (lookup-rank (context-of term)
+                              (op-name-of term)
+                              (mapcar #'sorts-of args)))
+           (link (if (arity-contains-kind? (arity-of rank))
+                     (op-of rank)
+                     rank)))
+      (views:html
+        (:tr
+         (:td)
+         (:td (:span :style (format nil "margin-left: ~dem;" (* 2 (1+ indent)))
+                     (views:object-ref link))))
+        (loop for arg in args
+              do (term-with-children arg (1+ indent)))))))
 
 (defun row-for-term (term indent)
   (views:html

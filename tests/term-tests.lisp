@@ -55,12 +55,12 @@
               (list (sort *s* "A.2"))))
   (is (equal? (sorts-of (term *s* "f(an-A.1.1)"))
               (list (sort *s* "A.1"))))
+  (is (equal? (sorts-of (term *s* "g(a-B)"))
+              (list (kind (sort *s* "B")))))
   (signals no-matching-operator
     (term *s* "f(a-B)"))
   (signals no-matching-operator
-    (term *s* "g(an-A)"))
-  (signals no-matching-rank
-    (term *s* "g(a-B)")))
+    (term *s* "g(an-A)")))
 
 (defparameter *i* (signature
                    (sort-graph "ℕ ⊆ ℤ"

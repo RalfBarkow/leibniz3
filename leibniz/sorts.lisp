@@ -159,8 +159,11 @@
           using (hash-value supers) of (supersorts-of sg)
         append (mapcar #'(lambda (s) (cons sub s)) supers)))
 
-(defun kind (sort)
-  (gethash sort (kinds-of (context-of sort))))
+(defgeneric kind (sort-or-kind)
+  (:method ((sort sort))
+    (gethash sort (kinds-of (context-of sort))))
+  (:method ((kind kind))
+    kind))
 
 ;;
 ;; Graph traversal
@@ -203,7 +206,9 @@
                  (funcall fn s)
                  (push s done))))))
 
-(defun is-subsort? (sub super)
+(defgeneric is-subsort? (sub super))
+
+(defmethod is-subsort? ((sub sort) (super sort))
   (declare (type sort sub super))
   (let ((sg (context-of sub)))
     (assert (eq sg (context-of super)))
@@ -214,6 +219,12 @@
                     when (is-subsort? sub s)
                       return t
                     finally (return nil)))))))
+
+(defmethod is-subsort? ((sub sort) (super kind))
+  (eq (kind sub) super))
+
+(defmethod is-subsort? ((sub kind) super)
+  (eq sub super))
 
 (defun subsorts (sort)
   (declare (type sort sort))

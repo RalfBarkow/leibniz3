@@ -62,6 +62,11 @@
         do (write-string " : " stream)
            (print-leibniz-syntax item stream)))
 
+(defun arity-contains-kind? (arity)
+  (some #'(lambda (s)
+            (typep s 'kind))
+        arity))
+
 ;;
 ;; Arities have an order that is derived from the subsort relations
 ;; in the sort graph. Ranks inherit that order, adding subsort relations
@@ -272,7 +277,7 @@
    (kinds-of-added-rank :initarg :kinds-of-added-rank :type list)))
 
 ;;
-;; Find a rank for an op
+;; Find a rank for an op, given the arity it was defined for.
 ;;
 
 (defun find-rank (signature op-name arity)
@@ -286,10 +291,11 @@
                  return r))))
 
 ;;
-;; Lookup sorts for terms
+;; Lookup ranks and sorts for op terms, given the op-name and the
+;; sorts (possibly multiple) of each argument.
 ;;
 
-(defun lookup-sorts (signature op-name arg-sorts)
+(defun lookup-rank (signature op-name arg-sorts)
   (declare (type signature signature) (type op-name op-name))
   ;; For now: restriction to a single sort for each arg
   (assert (every #'null (mapcar #'cdr arg-sorts)))
@@ -303,12 +309,15 @@
              :op-name op-name
              :arity arity
              :k-arity k-arity))
-    (loop for r in (ranks-of op)
-          when (arity<= arity (arity-of r))
-            return (sorts-of r)
-          finally (error 'no-matching-rank
-                         :arity arity
-                         :op op))))
+    (if (arity-contains-kind? arity)
+        (-> op k-rank-of)
+        (loop for r in (ranks-of op)
+              when (arity<= arity (arity-of r))
+                return r
+              finally (return (-> op k-rank-of))))))
+
+(defun lookup-sorts (signature op-name arg-sorts)
+  (sorts-of (lookup-rank signature op-name arg-sorts)))
 
 (define-condition no-matching-operator (error)
   ((context :reader context-of :initarg :context :type signature)
