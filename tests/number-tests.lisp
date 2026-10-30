@@ -15,8 +15,9 @@
         #:leibniz.dsl
         #:leibniz.parser
         #:fiveam)
-  (:shadowing-import-from #:fiveam #:!)
+  (:shadowing-import-from #:fiveam #:! #:for-all)
   (:shadowing-import-from #:leibniz.sorts #:sort)
+  (:import-from #:leibniz.tests #:gen-term)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:serapeum #:dict))
@@ -83,6 +84,11 @@
   (is (equal? (term *integers* "⊥")
               (rewrite-term (term *integers* "2 ≥ 3")))))
 
+(test random-integer-terms
+  (dolist (sort-name '("ℤ" "ℕ" "ℤ.nz" "ℕ.nz"))
+    (for-all ((int-term (gen-term (sort *integers* sort-name))))
+      (is (is-subsort? (first (sorts-of int-term)) (sort *integers* sort-name))))))
+
 ;; Rationals
 
 (defparameter *rationals*
@@ -130,6 +136,11 @@
   (is (equal? (term *rationals* "⊥")
               (rewrite-term (term *rationals* "2/5 ≥ 2/3")))))
 
+(test random-rational-terms
+  (dolist (sort-name '("ℚ" "ℚ.p"))
+    (for-all ((int-term (gen-term (sort *rationals* sort-name))))
+      (is (is-subsort? (first (sorts-of int-term)) (sort *rationals* sort-name))))))
+
 ;; Floats
 
 (defparameter *floats*
@@ -175,3 +186,8 @@
               (rewrite-term (term *floats* "0.6 ≤ 0.4"))))
   (is (equal? (term *floats* "⊥")
               (rewrite-term (term *floats* "0.4 ≥ 0.6")))))
+
+(test random-float-terms
+  (dolist (sort-name '("FP64" "FP64.number"))
+    (for-all ((int-term (gen-term (sort *floats* sort-name))))
+      (is (is-subsort? (first (sorts-of int-term)) (sort *floats* sort-name))))))

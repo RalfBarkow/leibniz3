@@ -9,3 +9,6 @@
 (in-package :leibniz.tests)
 
 (def-suite all-tests)
+
+(defun gen-term (sort &optional (max-depth 3))
+  (lambda () (leibniz.random:random-term sort :max-depth max-depth)))
