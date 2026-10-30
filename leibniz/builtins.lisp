@@ -17,7 +17,8 @@
         when sorts
           return sorts
         finally
-           (error 'not-a-known-builtin :value value)))
+           (error 'not-a-known-builtin
+                  :value value)))
 
 (defgeneric literal-sorts (signature value builtin)
   (:method (signature (value t) (builtin t))
@@ -26,7 +27,7 @@
 (defgeneric random-value (builtin-name sort))
 
 (define-condition not-a-known-builtin (error)
-  ((value :reader value-of :initarg value)))
+  ((value :reader value-of :initarg :value)))
 
 ;;
 ;; Integers
@@ -119,6 +120,7 @@
 
 (defmethod sorts-of-literals (signature (builtin (eql *floats*)))
   (list (sort signature "FP64.number")
+        (sort signature "FP64.p")
         (sort signature "FP64.NaN")
         (sort signature "FP64.inf")))
 
@@ -128,6 +130,7 @@
               (cond
                 ((float-features:float-nan-p value) "FP64.NaN")
                 ((float-features:float-infinity-p value) "FP64.inf")
+                ((> value 0.0d0) "FP64.p")
                 (t "FP64.number")))))
 
 (defmethod random-value ((builtin-name (eql *floats*)) sort)
@@ -138,6 +141,7 @@
        (if (zerop (random 2))
            float-features:double-float-positive-infinity
            float-features:double-float-negative-infinity))
+      ((eq sort (sort context "FP64.p")) (+ (random 9.9d0) 0.1d0))
       ((eq sort (sort context "FP64.number")) (- (random 10.0d0) 10.0d0))
       ((eq sort (sort context "FP64"))
        (let ((choice (random 100)))
