@@ -87,7 +87,10 @@
 (test random-integer-terms
   (dolist (sort-name '("ℤ" "ℕ" "ℤ.nz" "ℕ.nz"))
     (for-all ((int-term (gen-term (sort *integers* sort-name))))
-      (is (is-subsort? (first (sorts-of int-term)) (sort *integers* sort-name))))))
+      (is (is-subsort? (first (sorts-of int-term))
+                       (sort *integers* sort-name)))
+      (is (is-subsort? (first (sorts-of (reduce-term int-term)))
+                       (first (sorts-of int-term)))))))
 
 ;; Rationals
 
@@ -142,8 +145,11 @@
 
 (test random-rational-terms
   (dolist (sort-name '("ℚ" "ℚ.p"))
-    (for-all ((int-term (gen-term (sort *rationals* sort-name))))
-      (is (is-subsort? (first (sorts-of int-term)) (sort *rationals* sort-name))))))
+    (for-all ((rational-term (gen-term (sort *rationals* sort-name))))
+      (is (is-subsort? (first (sorts-of rational-term))
+                       (sort *rationals* sort-name)))
+      (is (is-subsort? (first (sorts-of (reduce-term rational-term)))
+                       (first (sorts-of rational-term)))))))
 
 ;; Floats
 
@@ -193,5 +199,11 @@
 
 (test random-float-terms
   (dolist (sort-name '("FP64" "FP64.number"))
-    (for-all ((int-term (gen-term (sort *floats* sort-name))))
-      (is (is-subsort? (first (sorts-of int-term)) (sort *floats* sort-name))))))
+    (for-all ((float-term (gen-term (sort *floats* sort-name))))
+      (is (is-subsort? (first (sorts-of float-term))
+                       (sort *floats* sort-name)))
+      ;; TODO: Floating-point rewriting raises overflow errors, which need
+      ;;       to be handled somewhow.
+      ;; (is (is-subsort? (first (sorts-of (reduce-term float-term)))
+      ;;                  (first (sorts-of float-term))))
+      )))
