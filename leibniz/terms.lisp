@@ -282,6 +282,11 @@
     (views:html
       (:table (term-with-children term 0)))))
 
+(views:defview 👀normal-form (term term)
+  (views:html-view :title "Normal form" :priority 2
+    (views:html
+      (:table (term-with-children (leibniz.rewriting:reduce-term term) 0)))))
+
 (defgeneric term-with-children (term indent))
 
 (defmethod term-with-children ((term term) indent)
