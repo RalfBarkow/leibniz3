@@ -231,7 +231,6 @@
              (views:html
                (:span :class "rule-label"
                       (views:html-representation (first label))
-                      (views:esc (first label))
                       (when-let (index (second label))
                         (views:esc "[")
                         (views:html-representation (second label))
@@ -281,6 +280,11 @@
 (defmethod views:html-representation ((equation equation) &optional id)
   (views:html
     (:span :class "equation" :id id
+           (when-let (label (label-of equation))
+             (views:html
+               (:span :class "equation-label"
+                      (views:html-representation label)
+                      (views:esc ": "))))
            (loop for var in (var-alist (vars-of equation))
                  do (views:html
                       (:span :class "var-decl"

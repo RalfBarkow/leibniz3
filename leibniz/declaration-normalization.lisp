@@ -123,6 +123,7 @@
                 :vars undefined-condition-vars)) 
         (t
          (make-instance 'equation-declaration
+                        :label (-> equation label-of)
                         :origin (-> equation origin-of)
                         :source (-> equation source-of)
                         :vars vars*
