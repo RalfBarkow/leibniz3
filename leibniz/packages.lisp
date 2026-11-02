@@ -272,7 +272,9 @@
                 #:-> #:-<> #:->> #:-<>> #:<> #:some-> #:some->>)
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
-  (:export #:context #:extend-to-context #:make-context))
+  (:export #:context
+           #:extend-to-context #:make-context
+           #:add-rules #:add-equations))
 
 (defpackage #:leibniz.random
   (:use #:cl
@@ -392,5 +394,8 @@
   (:import-from #:leibniz.hyperdoc
                 #:*hyperdoc*
                 #:defhyperdoc/leibniz)
+  (:import-from #:leibniz.pages
+                #:find-context)
   (:export #:*hyperdoc*
-           #:defhyperdoc/leibniz))
+           #:defhyperdoc/leibniz
+           #:find-context))

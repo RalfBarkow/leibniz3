@@ -39,7 +39,7 @@
 
 (defun context-with-rule (rule)
   (context *signature*
-    (rules rule)))
+    (rules (list rule))))
 
 (defun test-rewrite (rule term result)
   (let ((context (context-with-rule rule)))

@@ -27,6 +27,18 @@
                 :rules (make-rules signature rule-declarations)
                 :equations (make-equations signature equation-declarations)))
 
+(defun add-rules (context rule-declarations)
+  (setf (slot-value context 'rules)
+        (concatenate 'vector
+                     (rules-of context)
+                     (make-rules context rule-declarations))))
+
+(defun add-equations (context equation-declarations)
+  (setf (slot-value context 'equations)
+        (concatenate 'vector
+                     (equations-of context)
+                     (make-equations context equation-declarations))))
+
 (defun make-context (cdecls)
   (let ((context (make-sort-graph (sorts-of cdecls) (subsorts-of cdecls))))
     (extend-to-signature context (ops-of cdecls) (builtins-of cdecls))

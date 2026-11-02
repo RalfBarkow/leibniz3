@@ -14,26 +14,36 @@
             do (push decl subsort-declarations))
     (make-sort-graph sort-declarations subsort-declarations)))
 
+(defun expr-for-list-of-strings (args)
+  (if (= 1 (length args))
+      (let ((arg (first args)))
+        (if (typep arg 'string)
+            `(list ,arg)
+            arg))
+      (progn
+        (assert (every #'(lambda (a) (typep a 'string)) args ))
+        `(list ,@args))))
+
 (defmacro signature (sort-graph &body declarations)
   (let (op-strings builtin-strings)
     (match declarations
       ((list* (list* 'ops strings) _)
-       (setf op-strings strings)
+       (setf op-strings (expr-for-list-of-strings strings))
        (setf declarations (rest declarations)))
       (_ (error "second subform must be 'ops")))
     (match declarations
       ((list* (list* 'builtins strings) _)
-       (setf builtin-strings strings)
+       (setf builtin-strings (expr-for-list-of-strings strings))
        (setf declarations (rest declarations))))
     (let ((sg-symbol (gensym)))
       `(let ((,sg-symbol (clone-instance ,sort-graph)))
          (extend-to-signature ,sg-symbol
                               (mapcar #'parse-op-declaration
-                                      (list ,@op-strings))
+                                      ,op-strings)
                               (mapcar #'(lambda (n)
                                           (make-instance 'builtin-declaration
                                                          :name n))
-                                      (list ,@builtin-strings)))
+                                      ,builtin-strings))
          ,sg-symbol))))
 
 (defun term (signature string)
@@ -59,41 +69,46 @@
   (make-equations signature
                   (mapcar #'parse-equation-declaration strings)))
 
-(defmacro context (sort-graph-or-signature &body declarations)
+(defmacro context (sort-graph-or-signature-or-context &body declarations)
   (let (op-strings builtin-strings rule-strings equation-strings)
     (match declarations
       ((list* (list* 'ops strings) _)
-       (setf op-strings strings)
+       (setf op-strings (expr-for-list-of-strings strings))
        (setf declarations (rest declarations))))
     (match declarations
       ((list* (list* 'builtins strings) _)
-       (setf builtin-strings strings)
+       (setf builtin-strings (expr-for-list-of-strings strings))
        (setf declarations (rest declarations))))
     (match declarations
       ((list* (list* 'rules strings) _)
-       (setf rule-strings strings)
+       (setf rule-strings (expr-for-list-of-strings strings))
        (setf declarations (rest declarations))))
     (match declarations
       ((list* (list* 'equations strings) _)
-       (setf rule-strings strings)
+       (setf equation-strings (expr-for-list-of-strings strings))
        (setf declarations (rest declarations))))
     (let ((sg-symbol (gensym)))
-      `(let ((,sg-symbol (clone-instance ,sort-graph-or-signature)))
+      `(let ((,sg-symbol (clone-instance ,sort-graph-or-signature-or-context)))
          (when (and (typep ,sg-symbol 'signature)
-                    (or (list ,@op-strings) (list ,@builtin-strings)))
-           (error "cannot add to given signature"))
-         (when (typep ,sg-symbol 'sort-graph)
+                    (or ,op-strings ,builtin-strings))
+           (error "cannot add to input signature"))
+         (unless (or (typep ,sg-symbol 'signature)
+                     (typep ,sg-symbol 'context))
            (extend-to-signature ,sg-symbol
                                 (mapcar #'parse-op-declaration
                                         (list ,@op-strings))
                                 (mapcar #'(lambda (n)
                                             (make-instance 'builtin-declaration :name n))
                                         (list ,@builtin-strings))))
-         (extend-to-context ,sg-symbol
-                            (mapcar #'parse-rule-declaration
-                                    (list ,@rule-strings))
-                            (mapcar #'parse-equation-declaration
-                                    (list ,@equation-strings)))
+         (let ((rules (mapcar #'parse-rule-declaration
+                              ,rule-strings))
+               (equations (mapcar #'parse-equation-declaration
+                                  ,equation-strings)))
+           (if (typep ,sg-symbol 'context)
+               (progn
+                 (add-rules ,sg-symbol rules)
+                 (add-equations ,sg-symbol equations))
+               (extend-to-context ,sg-symbol rules equations)))
          ,sg-symbol))))
 
 (defun page-context (&key (hyperbook "") page
