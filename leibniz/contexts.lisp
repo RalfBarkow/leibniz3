@@ -45,6 +45,15 @@
     (extend-to-context context (rules-of cdecls) (equations-of cdecls))
     context))
 
+(defun copy-context (context)
+  (let ((new (copy-signature context)))
+    (extend-to-context new
+                       (loop for rule across (rules-of context)
+                             collect (rule-declaration rule))
+                       (loop for equation across (equations-of context)
+                             collect (equation-declaration equation)))
+    new))
+
 ;;
 ;; Views
 ;;

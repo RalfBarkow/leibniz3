@@ -36,7 +36,7 @@
        (setf builtin-strings (expr-for-list-of-strings strings))
        (setf declarations (rest declarations))))
     (let ((sg-symbol (gensym)))
-      `(let ((,sg-symbol (clone-instance ,sort-graph)))
+      `(let ((,sg-symbol (copy-sort-graph ,sort-graph)))
          (extend-to-signature ,sg-symbol
                               (mapcar #'parse-op-declaration
                                       ,op-strings)
@@ -88,7 +88,14 @@
        (setf equation-strings (expr-for-list-of-strings strings))
        (setf declarations (rest declarations))))
     (let ((sg-symbol (gensym)))
-      `(let ((,sg-symbol (clone-instance ,sort-graph-or-signature-or-context)))
+      `(let ((,sg-symbol
+               (cond
+                 ((typep ,sort-graph-or-signature-or-context 'context)
+                  (copy-context ,sort-graph-or-signature-or-context))
+                 ((typep ,sort-graph-or-signature-or-context 'signature)
+                  (copy-signature ,sort-graph-or-signature-or-context))
+                 ((typep ,sort-graph-or-signature-or-context 'sort-graph)
+                  (copy-sort-graph ,sort-graph-or-signature-or-context)))))
          (when (and (typep ,sg-symbol 'signature)
                     (or ,op-strings ,builtin-strings))
            (error "cannot add to input signature"))

@@ -131,6 +131,23 @@
     sg))
 
 ;;
+;; Make a deep copy of a sort graph
+;;
+
+(defun copy-sort-graph (sg)
+  (declare (type sort-graph sg))
+  (let ((new (make-instance 'sort-graph)))
+    (loop for sort-name being the hash-keys of (sorts-of sg)
+          do (add-sort new sort-name))
+    (loop for subsort being the hash-keys of (supersorts-of sg)
+          using (hash-value supersorts)
+          do (loop for supersort in supersorts
+                   do (add-subsort-relation new
+                                            (name-of subsort)
+                                            (name-of supersort))))
+    new))
+
+;;
 ;; Lookup functions
 ;;
 

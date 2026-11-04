@@ -193,7 +193,7 @@
 ;;
 
 (defclass signature (sort-graph)
-  ((builtins :accessor builtins-of :initarg :builtins :type list)
+  ((builtins :reader builtins-of :initarg :builtins :type list)
    (ops :reader ops-of :type hash-table :initform (make-hash-table :test #'equal))))
 
 (defmethod print-object ((signature signature) stream)
@@ -203,11 +203,9 @@
 
 (defun extend-to-signature (sg &optional op-declarations builtin-declarations)
   (declare (type sort-graph sg) (type list op-declarations))
-  (change-class sg 'signature)
-  (setf (builtins-of sg)
-        (mapcar #'(lambda (decl)
-                    (builtin sg (name-of decl)))
-                builtin-declarations))
+  (change-class sg 'signature
+                :builtins (loop for decl in builtin-declarations
+                                collect (builtin sg (name-of decl))))
   (loop for op-decl in op-declarations
         do (add-op sg op-decl))
   sg)
@@ -275,6 +273,29 @@
 (define-condition value-kind-mismatch (error)
   ((current-kinds :initarg :current-kinds :type list)
    (kinds-of-added-rank :initarg :kinds-of-added-rank :type list)))
+
+;;
+;; Make a deep copy of a signature
+;;
+
+(defun copy-signature (signature)
+  (declare (type signature signature))
+  (let ((new (copy-sort-graph signature)))
+    (change-class new 'signature
+                  :builtins (loop for b in (builtins-of signature)
+                                  collect (builtin new (-> b
+                                                         name-of
+                                                         identifier-of))))
+    (loop for op being the hash-values of (ops-of signature)
+          do (loop for rank in (ranks-of op)
+                   for op-decl = (make-instance 'op-declaration
+                                                :name (name-of op)
+                                                :args (mapcar #'name-of
+                                                              (arity-of rank))
+                                                :sorts (mapcar #'name-of
+                                                               (sorts-of rank)))
+                   do (add-op new op-decl)))
+    new))
 
 ;;
 ;; Find a rank for an op, given the arity it was defined for.

@@ -173,6 +173,7 @@
   (:export #:sort
            #:kind
            #:sort-graph #:make-sort-graph
+           #:copy-sort-graph
            #:sorts #:kinds #:direct-subsorts #:direct-supersorts
            #:subsort-relations
            #:subsorts #:supersorts #:is-subsort?
@@ -197,6 +198,7 @@
   (:export #:builtin
            #:signature
            #:extend-to-signature
+           #:copy-signature
            #:ops
            #:op
            #:rank
@@ -229,6 +231,7 @@
   (:export #:term #:op-term #:var-term #:literal-term
            #:make-op-term #:make-literal-term #:is-literal?
            #:make-term
+           #:term-declaration
            #:match-term
            #:substitute-vars))
 
@@ -250,6 +253,7 @@
   (:export #:rule #:make-rule #:make-rules
            #:term-function
            #:equation #:make-equation #:make-equations
+           #:rule-declaration #:equation-declaration
            #:no-booleans-in-signature
            #:condition-not-boolean
            #:parts-of-rule-view))
@@ -273,8 +277,8 @@
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
   (:export #:context
-           #:extend-to-context #:make-context
            #:add-rules #:add-equations))
+           #:extend-to-context #:make-context #:copy-context
 
 (defpackage #:leibniz.random
   (:use #:cl

@@ -27,6 +27,11 @@
    (symbol :reader symbol-of :initarg :symbol :type symbol)
    (var-names :reader var-names-of :initarg :var-names :type list)))
 
+(defmethod term-declaration ((tf term-function))
+  (make-instance 'function-term#
+                 :symbol (symbol-of tf)
+                 :var-names (var-names-of tf)))
+
 (defgeneric make-rule (signature declaration))
 
 (defmethod make-rule (signature (declaration rule-declaration))
@@ -119,6 +124,19 @@
           do (setf (aref rules i) rule))
     rules))
 
+(defun rule-declaration (rule)
+  (make-instance 'rule-declaration
+                 :label (label-of rule)
+                 :vars (loop for vn being the hash-keys of (vars-of rule)
+                             with (hash-values sorts)
+                             collect (make-instance 'var-term#
+                                                    :var-name vn
+                                                    :sorts (mapcar #'name-of sorts)))
+                 :pattern (term-declaration (pattern-of rule))
+                 :condition (when-let (c (condition-of rule))
+                              (term-declaration c))
+                 :replacement (term-declaration (replacement-of rule))))
+
 ;;
 ;; Equations
 ;;
@@ -170,6 +188,19 @@
                            (error (c) c))
           do (setf (aref equations i) equation))
     equations))
+
+(defun equation-declaration (equation)
+  (make-instance 'equation-declaration
+                 :label (label-of equation)
+                 :vars (loop for vn being the hash-keys of (vars-of equation)
+                             with (hash-values sorts)
+                             collect (make-instance 'var-term#
+                                                    :var-name vn
+                                                    :sorts (mapcar #'name-of sorts)))
+                 :left-pattern (term-declaration (left-pattern-of equation))
+                 :right-pattern (term-declaration (right-pattern-of equation))
+                 :condition (when-let (c (condition-of equation))
+                              (term-declaration c))))
 
 ;;
 ;; Print and HTML representations for rules

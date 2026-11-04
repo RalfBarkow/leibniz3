@@ -157,6 +157,26 @@
    (environment :reader environment-of :initarg :environment :type hash-table)))
 
 ;;
+;; Make a term declaration from a term
+;;
+
+(defgeneric term-declaration (term))
+
+(defmethod term-declaration ((term op-term))
+  (make-instance 'op-term#
+                 :op-name (op-name-of term)
+                 :args (mapcar #'term-declaration (args-of term))))
+
+(defmethod term-declaration ((term var-term))
+  (make-instance 'var-term#
+                 :var-name (var-name-of term)
+                 :sorts (mapcar #'name-of (sorts-of term))))
+
+(defmethod term-declaration ((term literal-term))
+  (make-instance 'literal-term#
+                 :value (value-of term)))
+
+;;
 ;; Matching a term to a pattern
 ;;
 
