@@ -189,11 +189,12 @@
   (and (eq (context-of pattern) (context-of term))
        (eq (op-name-of pattern) (op-name-of term))
        (= (length (args-of pattern)) (length (args-of term)))
-       (loop for arg-p in (args-of pattern)
-             for arg-t in (args-of term)
-             for m-p-t = (match-term arg-p arg-t)
-             for m = m-p-t then (combine-matches m m-p-t)
-             finally (return m))))
+       (or (null (args-of pattern))
+           (loop for arg-p in (args-of pattern)
+                 for arg-t in (args-of term)
+                 for m-p-t = (match-term arg-p arg-t)
+                 for m = m-p-t then (combine-matches m m-p-t)
+                 finally (return m)))))
 
 (defmethod match-term ((var var-term) (term term))
   (loop for sort-v in (sorts-of var)
@@ -216,6 +217,9 @@
 
 (defmethod combine-matches ((m-p (eql t)) (m-t hash-table))
   m-t)
+
+(defmethod combine-matches ((m-p (eql t)) (m-t (eql t)))
+  t)
 
 (defmethod combine-matches ((m-p hash-table) (m-t hash-table))
   (let ((m (alexandria:copy-hash-table m-p)))
