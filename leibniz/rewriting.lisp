@@ -64,6 +64,12 @@
       (values bindings t))
     (values nil nil)))
 
+(defun matching-rules (term)
+  (loop for rule across (-> term context-of rules-of)
+        for match = (multiple-value-list (match-rule-and-check-condition rule term))
+        when (first match)
+          collect (list* rule match)))
+
 (defun apply-rule (rule term)
   (multiple-value-bind (bindings condition?)
       (match-rule-and-check-condition rule term)

@@ -317,6 +317,7 @@
            #:rewrite-term
            #:match-rule
            #:match-rule-and-check-condition
+           #:matching-rules
            #:apply-rule))
 
 (defpackage #:leibniz.hyperdoc

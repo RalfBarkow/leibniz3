@@ -340,3 +340,25 @@
                 do (views:object-ref sort)))
      (:td (:span :style (format nil "margin-left: ~dem;" (1+ (* 2 indent)))
                  (views:object-ref term))))))
+
+(views:defview 👀matching-rules (term term)
+  (views:html-view :title "Matching rules" :priority 3
+    (views:html-table
+     (leibniz.rewriting:matching-rules term)
+     :columns '("Rule" "Match" "Condition")
+     :display (list #'first
+                    #'(lambda (r-m-c)
+                        (let ((match (second r-m-c)))
+                          (typecase match
+                            (hash-table
+                             (str:join ", "
+                                       (loop for name being the hash-keys of match
+                                               using (hash-value value)
+                                             collect (format nil "~a ⇒ ~a"
+                                                             name value))))
+                            (t t))))
+                    #'(lambda (r-m-c)
+                        (if (condition-of (first r-m-c))
+                            (third r-m-c)
+                            "")))
+     :inspect-items :by-column)))
