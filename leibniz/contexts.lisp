@@ -55,6 +55,16 @@
     new))
 
 ;;
+;; Retrieve labeled rules and equations
+;;
+
+(defun labeled-rule (context label &optional index)
+  (loop for rule across (rules-of context)
+        when (equal (label-of rule) (list label index))
+          return rule
+        finally (return nil)))
+
+;;
 ;; Views
 ;;
 

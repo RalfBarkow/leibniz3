@@ -277,8 +277,9 @@
   (:import-from #:alexandria
                 #:if-let #:when-let #:compose)
   (:export #:context
-           #:add-rules #:add-equations))
            #:extend-to-context #:make-context #:copy-context
+           #:add-rules #:add-equations
+           #:labeled-rule #:labeled-rules #:labeled-equations))
 
 (defpackage #:leibniz.random
   (:use #:cl
@@ -390,12 +391,23 @@
            #:context
            #:page-context))
 
+(defpackage #:leibniz.utilities
+  (:use #:cl
+        #:leibniz.infrastructure
+        #:leibniz.unparser)
+  (:export #:leibniz-syntax))
+
 (defpackage #:leibniz
-  (:use #:cl)
+  (:use #:cl
+        #:leibniz.utilities)
   (:local-nicknames (#:hb #:hyperbook)
                     (#:hd #:hyperdoc)
                     (#:views #:html-inspector-views)
                     (#:views/standard #:html-inspector-views/standard))
+  (:import-from #:leibniz.infrastructure
+                #:equal?)
+  (:import-from #:leibniz.contexts
+                #:labeled-rule #:labeled-rules #:labeled-equations)
   (:import-from #:leibniz.hyperdoc
                 #:*hyperdoc*
                 #:defhyperdoc/leibniz)
@@ -403,4 +415,7 @@
                 #:find-context)
   (:export #:*hyperdoc*
            #:defhyperdoc/leibniz
-           #:find-context))
+           #:equal?
+           #:find-context
+           #:labeled-rule #:labeled-rules #:labeled-equations
+           #:leibniz-syntax))

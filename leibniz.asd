@@ -46,7 +46,8 @@
                              (:file "html-pages")
                              (:file "page-contexts")
                              (:file "dsl")
-                             (:file "hyperdoc"))))
+                             (:file "hyperdoc")
+                             (:file "utilities"))))
   :in-order-to ((test-op (test-op :leibniz/test))))
 
 (defsystem :leibniz/test
