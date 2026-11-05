@@ -3,9 +3,13 @@
 <p>Imports <leibniz-import hyperbook="leibniz" page="Real numbers"/>.
 </p>
 
+<br>
+
 <p>A series of real numbers has sort <leibniz-sort>ℕ→ℝ</leibniz-sort>. Its value at position <leibniz-term>n_:ℕ</leibniz-term> is written as <br>
   <leibniz-operator class="tab">ℕ→ℝ[ℕ] : ℝ</leibniz-operator>.
 </p>
+
+<br>
 
 <p>The sum, difference, and product of two series are series: <br>
   <leibniz-operator class="tab">ℕ→ℝ + ℕ→ℝ : ℕ→ℝ</leibniz-operator> <br>
@@ -34,7 +38,21 @@
   </leibniz-equation>
 </p>
 
-<p>The sum, difference, product, and quotient of a function and a number is a function: <br>
+<p>Element access is defined as: <br>
+  <leibniz-rule class="tab">
+    f_:ℕ→ℝ, g_:ℕ→ℝ, n_:ℕ, (f_ + g_)[n_] ⇒ f_[n_] + g_[n_]
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    f_:ℕ→ℝ, g_:ℕ→ℝ, n_:ℕ, (f_ - g_)[n_] ⇒ f_[n_] - g_[n_]
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    f_:ℕ→ℝ, g_:ℕ→ℝ, n_:ℕ, (f_ × g_)[n_] ⇒ f_[n_] × g_[n_]
+  </leibniz-rule>
+</p>
+
+<br>
+
+<p>The sum, difference, product, and quotient of a series and a number is a series: <br>
   <leibniz-operator class="tab">ℕ→ℝ + ℝ : ℕ→ℝ</leibniz-operator> <br>
   <leibniz-operator class="tab">ℝ + ℕ→ℝ : ℕ→ℝ</leibniz-operator> <br>
   <leibniz-operator class="tab">ℕ→ℝ - ℝ : ℕ→ℝ</leibniz-operator> <br>
@@ -55,7 +73,7 @@
   </leibniz-equation>
 </p>
 
-<p>Function application is defined as: <br>
+<p>Element access is defined as: <br>
   <leibniz-rule class="tab">
     f_:ℕ→ℝ, p_:ℝ, n_:ℕ, (f_ + p_)[n_] ⇒ f_[n_] + p_
   </leibniz-rule> <br>
