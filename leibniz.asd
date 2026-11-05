@@ -85,10 +85,15 @@
   :version "0.0.1"
   :source-control (:git "https://codeberg.org/khinsen/leibniz.git")
   :serial t
-  :depends-on (:leibniz)
+  :depends-on (:hyperdoc
+               :leibniz
+               :tabular-data
+               :html-inspector-views-plotly)
   :components ((:module "examples"
                 :serial t
                 :components ((:file "packages")
+                             (:file "recurrence-relations")
+                             (:file "lv-recurrence-relations")
                              (:file "hyperdoc")))))
 
 (defsystem :leibniz/explorer

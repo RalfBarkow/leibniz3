@@ -1,0 +1,131 @@
+<h1>The Lotka-Volterra equations</h1>
+
+<p>Imports:
+  <ul>
+    <li><leibniz-import hyperbook="leibniz" page="Real numbers"/></li>
+    <li><leibniz-import page="Functions of one variable"/></li>
+    <li><leibniz-import page="Real-valued series"/></li>
+  </ul>
+</p>
+
+<p>The <a hyperbook="wikipedia:en" page="Lotka–Volterra equations">Lotka-Volterra equations</a>, also known as the predator-prey equations, are a model for the dynamics of two interacting species in an ecosystem. This model takes the form of two coupled non-linear differential equations.
+</p>
+
+<p>The number of prey <br>
+  <leibniz-operator class="tab">x : ℝ→ℝ</leibniz-operator> <br>
+  and the number of predators <br>
+  <leibniz-operator class="tab">y : ℝ→ℝ</leibniz-operator><br>
+are functions of time. For mathematical convience (the model goes back to the early 20th century, before digital computers), they are represented by real numbers rather than integers, as this allows the use of differential equations instead of the clumsier difference equations.
+</p>
+
+<br>
+
+<p>The time evolution of prey and predator populations is given by <br>
+  <leibniz-equation class="tab">
+    lv-x: 𝒟(x) = (α × x) - (β × x × y)
+  </leibniz-equation>, <br>
+  <leibniz-equation class="tab">
+    lv-y: 𝒟(y) = (δ × x × y) - (γ × y)
+  </leibniz-equation>, <br>
+where <leibniz-operator>α : ℝ.p</leibniz-operator>, <leibniz-operator>β : ℝ.p</leibniz-operator>, <leibniz-operator>γ : ℝ.p</leibniz-operator>, and <leibniz-operator>δ : ℝ.p</leibniz-operator> are constants describing the interactions of the two species.
+</p>
+
+<p>The term <leibniz-term>α × x</leibniz-term> describes the exponential growth of the prey population <leibniz-term>x</leibniz-term> in the absence of predators. The model assumes no other contraints (such as limited food supply or limited space) on the growth of the prey population.
+</p>
+
+<p>The term <leibniz-term>β × x × y</leibniz-term> describes the decrease of the prey population <leibniz-term>x</leibniz-term> due to predation, which is assumed to be proportional to the number of encounters between individuals of the two species, which in turn is proportional to both <leibniz-term>x</leibniz-term> and <leibniz-term>y</leibniz-term>.
+</p>
+
+<p>The term <leibniz-term>γ × y</leibniz-term> describes an exponential decay of the predator population <leibniz-term>y</leibniz-term> in the absence of prey, the assumption being that predators will either starve or leave the region of interest.
+</p>
+
+<p>The term <leibniz-term>δ × x × y</leibniz-term> describes the increase of the predator population, which is assumed to be proportional to the amount of food, given by the prey population <leibniz-term>x</leibniz-term>.
+</p>
+
+<h3> Numerical simulation: Euler method</h3>
+
+<p>A simple numerical simulation can be performed by applying the Euler method. It computes the values of approximations <leibniz-operator>x≅e : ℕ→ℝ</leibniz-operator> and <leibniz-operator>y≅e : ℕ→ℝ</leibniz-operator> to the populations <leibniz-term>x[n_:ℕ × Δt]</leibniz-term> and <leibniz-term>y[n_:ℕ × Δt]</leibniz-term> on a time grid <leibniz-operator>t : ℕ→ℝ</leibniz-operator> with spacing <leibniz-operator>Δt : ℝ.p</leibniz-operator>.
+</p>
+
+<p>Given initial values <leibniz-term>x≅e[0]</leibniz-term> and <leibniz-term>y≅e[0]</leibniz-term>, values for later times are computed as <br>
+  <leibniz-rule class="tab">
+    lvx/euler: n_:ℕ.nz, x≅e[n_] ⇒ x≅e[n_ - 1] + (Δt × ((α × x≅e) - (β × x≅e × y≅e))[n_ - 1])
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    lvy/euler: n_:ℕ.nz, y≅e[n_] ⇒ y≅e[n_ - 1] + (Δt × ((δ × x≅e × y≅e) - (γ × y≅e))[n_ - 1])
+  </leibniz-rule> <br>
+  <leibniz-rule class="tab">
+    time/euler: n_:ℕ.nz, t[n_] ⇒ t[n_ - 1] + Δt
+  </leibniz-rule>
+</p>
+
+<p>These three rules take the form of coupled recurrence relation,
+which can be solved straightforwardly. See <a page="Solver for recurrence relations"/> for an efficient implementation using floating-point arithmetic.
+</p>
+
+<h3>Example</h3>
+
+<p>Note: this example is taken from the <a hyperbook="wikipedia:en" page="Lotka–Volterra equations">Wikipedia entry</a> cited above.
+</p>
+
+<p>Suppose there are two species of animals, a baboon (prey) and a cheetah (predator). If the initial conditions at <leibniz-rule>t[0] ⇒ 0</leibniz-rule> are <leibniz-rule>x≅e[0] ⇒ 10</leibniz-rule> baboons and <leibniz-rule>y≅e[0] ⇒ 10</leibniz-rule> cheetahs, one can plot the progression of the two species over time; given the parameters that the growth and death rates of baboon are <leibniz-rule>α ⇒ 11/10</leibniz-rule> and <leibniz-rule>β ⇒ 2/5</leibniz-rule> while that of cheetahs are <leibniz-rule>δ ⇒ 1/10</leibniz-rule> and <leibniz-rule>γ ⇒ 2/5</leibniz-rule> respectively.
+</p>
+
+<p>You can run a simulation of this example for different time steps <leibniz-term>Δt</leibniz-term>:
+</p>
+
+<in-package>leibniz.examples.lv-recurrence-relations</in-package>
+<source-of-function>
+  lv/euler-Δt-1/10
+</source-of-function>
+<source-of-function>
+  lv/euler-Δt-1/20
+</source-of-function>
+<source-of-function>
+  lv/euler-Δt-1/50
+</source-of-function>
+
+<!-- <p>Before trying to interpret those results, let's be cautious. These curves have sharp peaks, which are always suspicious in the context of numerical solutions. Is our time step small enough? Is our discretization (the Euler method) precise enough? If the answer to one of these questions is "no", then we could be looking at numerical artifacts. Let's try again with a smaller step size:
+     </p> -->
+<!-- <pre><code>
+     sequence2 := RESequence
+     context: (thisSnippet page lzSubcontext: #example)
+     rules: #('lvx/euler' 'lvy/euler')
+     parameters: { 'Δt ⇒ 1/100' }
+     initialValues: (Dictionary
+     with: 'x≅e' -> #(10.0)
+     with: 'y≅e' -> #(10.0))
+     indexVariable: 't'
+     stepSize: 'Δt'.
+     sequence2 addSteps: 5000.
+     </code></pre> -->
+
+<!-- <p>This looks rather different! The increase of the population peaks from one cycle to the next looks like a numerical artifact. This is in fact a well-known issue with the Lotka-Volterra equations, as explained e.g. in this blog post.
+     Numerical simulation: the symplectic Euler method
+     </p> -->
+
+<!-- <p>A common strategy for stabilizing numerical solutions is to switch to an implicit integration scheme, in which the quantities on the right-hand side are evaluated at the end of the step rather than at the beginning . Doing this would result in the implicit Euler method . For the specific case of the Lotka-Volterra equations, which are a Hamiltonian system, the best approach is the semi-implicit Euler method, also known as the symplectic Euler method, which consists of treating one variable (we choose x) implicly and the other one explicitly.
+     </p> -->
+
+<!-- <p>We define the solutions obtained with the symplectic Euler method as x≅s : (ℕ → ℝ) and y≅s : (ℕ → ℝ) with the rules: <br>
+     lvx/symplectic: n:ℕ.nz, x≅s[n] ⇒ x≅s[n - 1] ÷ (1 - (Δt × (α - (β × y≅s[n - 1])))) <br>
+     lvy/symplectic: n:ℕ.nz, y≅s[n] ⇒ y≅s[n - 1] + (Δt × ((δ × x≅s[n] × y≅s[n - 1]) - (γ × y≅s[n - 1])))
+     </p> -->
+
+<!-- <p>Back to the example
+     </p> -->
+
+<!-- <p>These equations yield the expected periodic cycles:
+     </p>
+     <pre><code>
+     sequence3 := RESequence
+     context: (thisSnippet page lzSubcontext: #example)
+     rules: #('lvx/symplectic' 'lvy/symplectic')
+     parameters: { 'Δt ⇒ 1/10' }
+     initialValues: (Dictionary
+     with: 'x≅s' -> #(10.0)
+     with: 'y≅s' -> #(10.0))
+     indexVariable: 't'
+     stepSize: 'Δt'.
+     sequence3 addSteps: 500.
+     </code></pre> -->
