@@ -24,11 +24,15 @@
   (plotly:plot-view
    (plotly:make-plot
     (loop for var in '("x≅e" "y≅e")
+          for label in '("Rabbits" "Foxes")
           collect (plotly:scatter
                     :x (td:column data "t")
                     :y (td:column data var)
-                    :name var
-                    :mode "lines")))
+                    :name label
+                    :mode "lines"))
+    (plotly:layout
+      :xaxis (:title (:text "Time"))
+      :yaxis (:title (:text "Populations"))))
    :title "Time series"
    :priority 1))
 
@@ -38,7 +42,11 @@
     (list (plotly:scatter
             :x (td:column data "x≅e")
             :y (td:column data "y≅e")
-            :mode "lines")))
+            :mode "lines"
+            :line (:color "green")))
+    (plotly:layout
+      :xaxis (:title (:text "Rabbits"))
+      :yaxis (:title (:text "Foxes"))))
    :title "Phase space"
    :priority 2))
 
@@ -60,3 +68,6 @@
 
 (defexample lv/euler-Δt-1/50
   (solve-lv/euler 1/50 5000))
+
+(defexample lv/euler-Δt-1/1000
+  (solve-lv/euler 1/1000 100000))
