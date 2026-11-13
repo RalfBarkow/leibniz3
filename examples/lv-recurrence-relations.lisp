@@ -59,15 +59,3 @@
               :substitutions (list (format nil "Δt ⇒ ~a" time-step))))
          (solution (solve-recurrence-relations rr nsteps)))
     (change-class solution 'lv-numerical-solution)))
-
-(defexample lv/euler-Δt-1/10
-  (solve-lv/euler 1/10 1000))
-
-(defexample lv/euler-Δt-1/20
-  (solve-lv/euler 1/20 2000))
-
-(defexample lv/euler-Δt-1/50
-  (solve-lv/euler 1/50 5000))
-
-(defexample lv/euler-Δt-1/1000
-  (solve-lv/euler 1/1000 100000))

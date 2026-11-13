@@ -79,9 +79,10 @@ which can be solved straightforwardly. See <a page="Solver for recurrence relati
 </p>
 
 <in-package>leibniz.examples.lv-recurrence-relations</in-package>
-<source-of-function>
-  lv/euler-Δt-1/10
-</source-of-function>
+
+<lisp-code executable>
+  (solve-lv/euler 1/10 1000)
+</lisp-code>
 
 <p>Have a look at both the time series plot and the phase space plot (on the second tab). The phase space plot shows <leibniz-term>x</leibniz-term> against <leibniz-term>y</leibniz-term>, the time is implicit. As the two variables evolve, the point in phase space that they occupy moves clockwise along the curve shown on the phase space plot.
 </p>
@@ -94,29 +95,32 @@ which can be solved straightforwardly. See <a page="Solver for recurrence relati
 <p>Is our time step small enough? Is our discretization (the Euler method) precise enough? If the answer to one of these questions is "no", then we could be looking at numerical artifacts. Let's try again with a smaller time step:
 </p>
 
-<source-of-function>
-  lv/euler-Δt-1/20
-</source-of-function>
+<lisp-code executable>
+  (solve-lv/euler 1/20 2000)
+</lisp-code>
 
 <p>And still smaller:</p>
 
-<source-of-function>
-  lv/euler-Δt-1/50
-</source-of-function>
+<lisp-code executable>
+  (solve-lv/euler 1/50 5000)
+</lisp-code>
 
 <br>
 
 <p>This seems to converge towards something interesting. But the results still change a lot when reducing the time step. Maybe our time steps are way too large. How about something very much smaller?
 </p>
 
-<source-of-function>
-  lv/euler-Δt-1/1000
-</source-of-function>
+<lisp-code executable>
+  (solve-lv/euler 1/1000 100000)
+</lisp-code>
 
 <br>
 
 <p>Now we see almost periodic oscillations of the two populations. The phase space curve is almost a closed curve. If you look at the <a hyperbook="wikipedia:en" page="Lotka–Volterra equations">Wikipedia page</a> again, it shows a plot quite similar to what we have now: a periodic solution.
 </p>
+
+<br>
+
 
 <!-- <p>A common strategy for stabilizing numerical solutions is to switch to an implicit integration scheme, in which the quantities on the right-hand side are evaluated at the end of the step rather than at the beginning . Doing this would result in the implicit Euler method . For the specific case of the Lotka-Volterra equations, which are a Hamiltonian system, the best approach is the semi-implicit Euler method, also known as the symplectic Euler method, which consists of treating one variable (we choose x) implicly and the other one explicitly.
      </p> -->
