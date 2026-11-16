@@ -1,5 +1,7 @@
 /* CSS for Leibniz elements */
 
+/* Properties used by Leibniz' HTML renderer */
+
 leibniz-builtin {
   color: #844;
 }
@@ -18,39 +20,39 @@ leibniz-operator {
 leibniz-rule {
   color: #660;
 }
-/* leibniz-rule .var-decl {
-   color: #A0A066;
-   } */
 leibniz-equation {
   color: #680;
 }
-/* leibniz-equation .var-decl {
-   color: #A0B366;
-   } */
 leibniz-term {
   color: #666;
-}
-.hyperbook-page .tab {
-  margin-left: 2em;
 }
 .leibniz-error {
   color: #f00;
 }
-.sort {
+.hyperbook-page .sort {
   font-style: italic;
 }
-.var {
+.hyperbook-page .var {
   text-decoration-line: underline;
 }
-.var-trailing-underscore {
-  display: none;
-}
-/* .var-decl {
-   color: #666666;
-   } */
-.var-decl {
+.hyperbook-page .var-decl {
   font-size: 80%;
 }
 .hyperbook-page .avoid-break {
   display: inline-block;
+}
+
+/* Properties provided as a convenience for Leibniz authors */
+
+.hyperbook-page .tab {
+  display: block;
+  padding-left: 3em;
+}
+.hyperbook-page .tab ::before {
+  content: "";
+  margin-left: -1em;
+}
+.hyperbook-page .tab * ::before {
+  content: none;
+  margin-left: revert;
 }

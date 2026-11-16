@@ -11,23 +11,24 @@
 <p>The <a hyperbook="wikipedia:en" page="Lotka–Volterra equations">Lotka-Volterra equations</a>, also known as the predator-prey equations, are a model for the dynamics of two interacting species in an ecosystem. This model takes the form of two coupled non-linear differential equations.
 </p>
 
-<p>The number of prey <br>
-  <leibniz-operator class="tab">x : ℝ→ℝ</leibniz-operator> <br>
-  and the number of predators <br>
-  <leibniz-operator class="tab">y : ℝ→ℝ</leibniz-operator><br>
-are functions of time. For mathematical convience (the model goes back to the early 20th century, before digital computers), they are represented by real numbers rather than integers, as this allows the use of differential equations instead of the clumsier difference equations.
+<p>The number of prey </p>
+<leibniz-operator class="tab">x : ℝ→ℝ</leibniz-operator>
+<p>and the number of predators </p>
+<leibniz-operator class="tab">y : ℝ→ℝ</leibniz-operator>
+<p>are functions of time. For mathematical convience (the model goes back to the early 20th century, before digital computers), they are represented by real numbers rather than integers, as this allows the use of differential equations instead of the clumsier difference equations.
 </p>
 
 <br>
 
-<p>The time evolution of prey and predator populations is given by <br>
+<p>The time evolution of prey and predator populations is given by
+</p>
   <leibniz-equation class="tab">
     lv-x: 𝒟(x) = (α × x) - (β × x × y)
-  </leibniz-equation>, <br>
+  </leibniz-equation>
   <leibniz-equation class="tab">
     lv-y: 𝒟(y) = (δ × x × y) - (γ × y)
-  </leibniz-equation>, <br>
-where <leibniz-operator>α : ℝ.p</leibniz-operator>, <leibniz-operator>β : ℝ.p</leibniz-operator>, <leibniz-operator>γ : ℝ.p</leibniz-operator>, and <leibniz-operator>δ : ℝ.p</leibniz-operator> are constants describing the interactions of the two species.
+  </leibniz-equation>
+<p>where <leibniz-operator>α : ℝ.p</leibniz-operator>, <leibniz-operator>β : ℝ.p</leibniz-operator>, <leibniz-operator>γ : ℝ.p</leibniz-operator>, and <leibniz-operator>δ : ℝ.p</leibniz-operator> are constants describing the interactions of the two species.
 </p>
 
 <p>The term <leibniz-term>α × x</leibniz-term> describes the exponential growth of the prey population <leibniz-term>x</leibniz-term> in the absence of predators. The model assumes no other contraints (such as limited food supply or limited space) on the growth of the prey population.
@@ -42,40 +43,40 @@ where <leibniz-operator>α : ℝ.p</leibniz-operator>, <leibniz-operator>β : �
 <p>The term <leibniz-term>δ × x × y</leibniz-term> describes the increase of the predator population, which is assumed to be proportional to the amount of food, given by the prey population <leibniz-term>x</leibniz-term>.
 </p>
 
-<h3> Numerical simulation: Euler method</h3>
+<h3>Example</h3>
 
-<p>A simple numerical simulation can be performed by applying the Euler method. It computes the values of approximations <leibniz-operator>x≅e : ℕ→ℝ</leibniz-operator> and <leibniz-operator>y≅e : ℕ→ℝ</leibniz-operator> to the populations <leibniz-term>x[n_:ℕ × Δt]</leibniz-term> and <leibniz-term>y[n_:ℕ × Δt]</leibniz-term> on a time grid <leibniz-operator>t : ℕ→ℝ</leibniz-operator> with spacing <leibniz-operator>Δt : ℝ.p</leibniz-operator>.
+<p>This example is taken from the <a hyperbook="wikipedia:en" page="Lotka–Volterra equations">Wikipedia entry</a> cited above.
 </p>
 
-<p>Given initial values <leibniz-term>x≅e[0]</leibniz-term> and <leibniz-term>y≅e[0]</leibniz-term>, values for later times are computed as <br>
-  <leibniz-rule class="tab">
-    lvx/euler: n_:ℕ.nz, x≅e[n_] ⇒ x≅e[n_ - 1] + (Δt × ((α × x≅e) - (β × x≅e × y≅e))[n_ - 1])
-  </leibniz-rule> <br>
-  <leibniz-rule class="tab">
-    lvy/euler: n_:ℕ.nz, y≅e[n_] ⇒ y≅e[n_ - 1] + (Δt × ((δ × x≅e × y≅e) - (γ × y≅e))[n_ - 1])
-  </leibniz-rule> <br>
-  <leibniz-rule class="tab">
-    time/euler: n_:ℕ.nz, t[n_] ⇒ t[n_ - 1] + Δt
-  </leibniz-rule>
+<br>
+
+<p>There are two species of animals, rabbits (prey) and foxes (predators). The growth and death rates of rabbits are <leibniz-rule>α ⇒ 11/10</leibniz-rule> and <leibniz-rule>β ⇒ 2/5</leibniz-rule>, while those of foxes are <leibniz-rule>δ ⇒ 1/10</leibniz-rule> and <leibniz-rule>γ ⇒ 2/5</leibniz-rule>, respectively. The initial conditions at <leibniz-rule>t[0] ⇒ 0</leibniz-rule> are <leibniz-rule>x[0] ⇒ 10</leibniz-rule> rabbits and <leibniz-rule>y[0] ⇒ 10</leibniz-rule> foxes.
 </p>
+
+<h4> Numerical simulation: Euler method</h4>
+
+<p>A simple numerical simulation can be performed by applying the Euler method. It computes the values of approximations <leibniz-operator>x≅e : ℕ→ℝ</leibniz-operator> and <leibniz-operator>y≅e : ℕ→ℝ</leibniz-operator> to the populations <leibniz-term>x[n_:ℕ × Δt]</leibniz-term> and <leibniz-term>y[n_:ℕ × Δt]</leibniz-term> on a time grid <leibniz-operator>t : ℕ→ℝ</leibniz-operator> with spacing <leibniz-operator>Δt : ℝ.p</leibniz-operator>.</p>
+
+
+<p>Given initial conditions <leibniz-rule>x≅e[0] ⇒ x[0]</leibniz-rule> and <leibniz-rule>y≅e[0] ⇒ y[0]</leibniz-rule>, values for later times are computed as
+</p>
+<leibniz-rule class="tab">
+  lvx/euler: n_:ℕ.nz, x≅e[n_] ⇒ x≅e[n_ - 1] + (Δt × ((α × x≅e) - (β × x≅e × y≅e))[n_ - 1])
+</leibniz-rule>
+<leibniz-rule class="tab">
+  lvy/euler: n_:ℕ.nz, y≅e[n_] ⇒ y≅e[n_ - 1] + (Δt × ((δ × x≅e × y≅e) - (γ × y≅e))[n_ - 1])
+</leibniz-rule>
+<leibniz-rule class="tab">
+  time/euler: n_:ℕ.nz, t[n_] ⇒ t[n_ - 1] + Δt
+</leibniz-rule>
 
 <p>These three rules take the form of coupled recurrence relation,
 which can be solved straightforwardly. See <a page="Solver for recurrence relations"/> for an efficient implementation using floating-point arithmetic.
 </p>
 
-<h3>Example</h3>
-
-<p>Note: this example is taken from the <a hyperbook="wikipedia:en" page="Lotka–Volterra equations">Wikipedia entry</a> cited above.
-</p>
-
 <br>
 
-<p>Suppose there are two species of animals, a rabbit (prey) and a fox (predator). If the initial conditions at <leibniz-rule>t[0] ⇒ 0</leibniz-rule> are <leibniz-rule>x≅e[0] ⇒ 10</leibniz-rule> rabbits and <leibniz-rule>y≅e[0] ⇒ 10</leibniz-rule> foxes, one can plot the progression of the two species over time; given the parameters that the growth and death rates of rabbits are <leibniz-rule>α ⇒ 11/10</leibniz-rule> and <leibniz-rule>β ⇒ 2/5</leibniz-rule> while that of foxes are <leibniz-rule>δ ⇒ 1/10</leibniz-rule> and <leibniz-rule>γ ⇒ 2/5</leibniz-rule> respectively.
-</p>
-
-<br>
-
-<p>Let's run a simulation of this example, starting with a rough gues for the size of the time step <leibniz-term>Δt</leibniz-term>:
+<p>Let's run a simulation of this example, starting with a rough guess for the size of the time step <leibniz-term>Δt</leibniz-term>:
 </p>
 
 <in-package>leibniz.examples.lv-recurrence-relations</in-package>
@@ -84,7 +85,7 @@ which can be solved straightforwardly. See <a page="Solver for recurrence relati
   (solve-lv/euler 1/10 1000)
 </lisp-code>
 
-<p>Have a look at both the time series plot and the phase space plot (on the second tab). The phase space plot shows <leibniz-term>x</leibniz-term> against <leibniz-term>y</leibniz-term>, the time is implicit. As the two variables evolve, the point in phase space that they occupy moves clockwise along the curve shown on the phase space plot.
+<p>Have a look at both the time series plot and the phase space plot (on the second tab). The phase space plot shows <leibniz-term>x</leibniz-term> against <leibniz-term>y</leibniz-term>. As the two variables evolve, the point in phase space that they occupy moves clockwise along the curve shown on the phase space plot.
 </p>
 
 <br>
@@ -116,7 +117,7 @@ which can be solved straightforwardly. See <a page="Solver for recurrence relati
 
 <br>
 
-<p>Now we see almost periodic oscillations of the two populations. The phase space curve is almost a closed curve. If you look at the <a hyperbook="wikipedia:en" page="Lotka–Volterra equations">Wikipedia page</a> again, it shows a plot quite similar to what we have now: a periodic solution.
+<p>Now we see almost periodic oscillations of the two populations. The phase space curve is almost a closed curve. And it looks very similar to what the <a hyperbook="wikipedia:en" page="Lotka–Volterra equations">Wikipedia page</a> shows for this example.
 </p>
 
 <br>

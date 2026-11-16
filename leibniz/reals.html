@@ -3,8 +3,14 @@
 <p>Imports <leibniz-import page="Rational numbers"/>.
 </p>
 
+<br>
+
 <p>Many programming languages use the label "real numbers" for <a page="Floating-point numbers">floating-point numbers</a>.  In Leibniz, real numbers are the real numbers defined in mathematics. Real numbers cannot be represented in a computer, because the information content of a real number is, in general, infinite. Only well-defined subsets, such as the <a page="Rational numbers">rational numbers</a>, can be represented as a finite sequence of bits. However, Leibniz is not a programming language, but a specification language. Even if you cannot compute with real numbers, you can still talk about real numbers, and define equations and rules in terms of real numbers.
 </p>
+
+<br>
+
+<h4>Sorts</h4>
 
 <p>The sort <leibniz-sort>ℝ</leibniz-sort> describes the real numbers. The rational numbers are a subsort: <leibniz-subsort>ℚ ⊆ ℝ</leibniz-subsort>.
 </p>
@@ -22,129 +28,118 @@
 
 <h5>Addition</h5>
 
-<p>The sum of two real numbers is a real number: <br>
-  <leibniz-operator class="tab">ℝ + ℝ : ℝ</leibniz-operator>
-</p>
+<p>The sum of two real numbers is a real number: </p>
+<leibniz-operator class="tab">ℝ + ℝ : ℝ</leibniz-operator>
 
-<p>Important special cases are: <br>
-  <leibniz-operator class="tab">ℝ.p + ℝ.p : ℝ.p</leibniz-operator> <br>
-  <leibniz-operator class="tab">ℝ.nn + ℝ.nn : ℝ.nn</leibniz-operator>
-</p>
+<p>Important special cases are: </p>
+<leibniz-operator class="tab">ℝ.p + ℝ.p : ℝ.p</leibniz-operator>
+<leibniz-operator class="tab">ℝ.nn + ℝ.nn : ℝ.nn</leibniz-operator>
 
-<p>Addition is commutative: <br>
-  <leibniz-equation class="tab">x_:ℝ, y_:ℝ, x_ + y_ = y_ + x_</leibniz-equation> <br>
-and associative: <br>
-  <leibniz-equation class="tab">x_:ℝ, y_:ℝ, z_:ℝ, (x_ + y_) + z_ = x_ + (y_ + z_)</leibniz-equation>
-</p>
+<p>Addition is commutative: </p>
+<leibniz-equation class="tab">
+  x_:ℝ, y_:ℝ, x_ + y_ = y_ + x_
+</leibniz-equation>
+<p>and associative: </p>
+<leibniz-equation class="tab">
+  x_:ℝ, y_:ℝ, z_:ℝ, (x_ + y_) + z_ = x_ + (y_ + z_)
+</leibniz-equation>
 
 <h6>Rules</h6>
 
-<p>Eliminate zeros: <br>
-  <leibniz-rule class="tab">x_:ℝ + zero_:zero ⇒ x_</leibniz-rule> <br>
-  <leibniz-rule class="tab">zero_:zero + x_:ℝ ⇒ x_</leibniz-rule> <br>
-</p>
+<p>Eliminate zeros: </p>
+<leibniz-rule class="tab">x_:ℝ + zero_:zero ⇒ x_</leibniz-rule>
+<leibniz-rule class="tab">zero_:zero + x_:ℝ ⇒ x_</leibniz-rule>
 
 <h5>Subtraction</h5>
 
-<p>The difference of two real numbers is a real number:
-  <leibniz-operator class="tab">ℝ - ℝ : ℝ</leibniz-operator>
-</p>
+<p>The difference of two real numbers is a real number: </p>
+<leibniz-operator class="tab">ℝ - ℝ : ℝ</leibniz-operator>
 
-<p>The negative of a real number is a real number: <br>
-  <leibniz-operator class="tab">-(ℝ) : ℝ</leibniz-operator> <br>
-</p>
+<p>The negative of a real number is a real number: </p>
+<leibniz-operator class="tab">-(ℝ) : ℝ</leibniz-operator>
 
-<p>An important special case is: <br>
-  <leibniz-operator class="tab">-(ℝ.nz) : ℝ.nz</leibniz-operator> <br>
-</p>
+<p>An important special case is: </p>
+<leibniz-operator class="tab">-(ℝ.nz) : ℝ.nz</leibniz-operator>
 
 <h6>Rules</h6>
 
-<p>Eliminate zeros: <br>
-  <leibniz-rule class="tab">x_:ℝ - zero_:zero ⇒ x_</leibniz-rule> <br>
-  <leibniz-rule class="tab">zero_:zero - x_:ℝ ⇒ -(x_)</leibniz-rule> <br>
-</p>
+<p>Eliminate zeros: </p>
+<leibniz-rule class="tab">x_:ℝ - zero_:zero ⇒ x_</leibniz-rule>
+<leibniz-rule class="tab">zero_:zero - x_:ℝ ⇒ -(x_)</leibniz-rule>
 
 <h5>Multiplication</h5>
 
-<p>The product of two real numbers is a real number: <br>
-  <leibniz-operator class="tab">ℝ × ℝ : ℝ</leibniz-operator> <br>
-</p>
+<p>The product of two real numbers is a real number: </p>
+<leibniz-operator class="tab">ℝ × ℝ : ℝ</leibniz-operator>
 
-<p>Important special cases are: <br>
-  <leibniz-operator class="tab">ℝ.p × ℝ.p : ℝ.p</leibniz-operator> <br>
-  <leibniz-operator class="tab">ℝ.nn × ℝ.nn : ℝ.nn</leibniz-operator> <br>
-  <leibniz-operator class="tab">ℝ.nz × ℝ.nz : ℝ.nz</leibniz-operator> <br>
-</p>
+<p>Important special cases are: </p>
+<leibniz-operator class="tab">ℝ.p × ℝ.p : ℝ.p</leibniz-operator>
+<leibniz-operator class="tab">ℝ.nn × ℝ.nn : ℝ.nn</leibniz-operator>
+<leibniz-operator class="tab">ℝ.nz × ℝ.nz : ℝ.nz</leibniz-operator>
 
-<p>Multiplication is commutative: <br>
-  <leibniz-equation class="tab">x_:ℝ, y_:ℝ, x_ × y_ = y_ × x_</leibniz-equation> <br>
-and associative: <br>
-  <leibniz-equation class="tab">x_:ℝ, y_:ℝ, z_:ℝ, (x_ × y_) × z_ = x_ × (y_ × z_)</leibniz-equation>
-</p>
+<p>Multiplication is commutative: </p>
+<leibniz-equation class="tab">
+  x_:ℝ, y_:ℝ, x_ × y_ = y_ × x_
+</leibniz-equation>
+<p>and associative: </p>
+<leibniz-equation class="tab">
+  x_:ℝ, y_:ℝ, z_:ℝ, (x_ × y_) × z_ = x_ × (y_ × z_)
+</leibniz-equation>
 
-<p>Addition is distributive over multiplication: <br>
-  <leibniz-equation class="tab">x_:ℝ, y_:ℝ, z_:ℝ, x_ × (y_ + z_) = (x_ × y_) + (x_ × z_)</leibniz-equation>
-</p>
+<p>Addition is distributive over multiplication: </p>
+<leibniz-equation class="tab">
+  x_:ℝ, y_:ℝ, z_:ℝ, x_ × (y_ + z_) = (x_ × y_) + (x_ × z_)
+</leibniz-equation>
 
 <h6>Rules</h6>
 
-<p>Eliminate zeros: <br>
-  <leibniz-rule class="tab">x_:ℝ × zero_:zero ⇒ 0</leibniz-rule> <br>
-  <leibniz-rule class="tab">zero_:zero × x_:ℝ ⇒ 0</leibniz-rule> 
-</p>
+<p>Eliminate zeros: </p>
+<leibniz-rule class="tab">x_:ℝ × zero_:zero ⇒ 0</leibniz-rule>
+<leibniz-rule class="tab">zero_:zero × x_:ℝ ⇒ 0</leibniz-rule> 
 
-<p>Eliminate ones: <br>
-  <leibniz-rule class="tab">one_:one × x_:ℝ ⇒ x_</leibniz-rule> <br>
-  <leibniz-rule class="tab">x_:ℝ × one_:one ⇒ x_</leibniz-rule>
-</p>
+<p>Eliminate ones: </p>
+<leibniz-rule class="tab">one_:one × x_:ℝ ⇒ x_</leibniz-rule>
+<leibniz-rule class="tab">x_:ℝ × one_:one ⇒ x_</leibniz-rule>
 
 <h5>Division</h5>
 
-<p>The quotient of a real number and a non-zero real number is a real number: <br>
-  <leibniz-operator class="tab">ℝ ÷ ℝ.nz : ℝ</leibniz-operator> <br>
-</p>
+<p>The quotient of a real number and a non-zero real number is a real number: </p>
+<leibniz-operator class="tab">ℝ ÷ ℝ.nz : ℝ</leibniz-operator>
 
-<p>Important special cases are: <br>
-  <leibniz-operator class="tab">ℝ.nz ÷ ℝ.nz : ℝ.nz</leibniz-operator> <br>
-  <leibniz-operator class="tab">ℝ.p ÷ ℝ.p : ℝ.p</leibniz-operator> <br>
-  <leibniz-operator class="tab">ℝ.nn ÷ ℝ.p : ℝ.nn</leibniz-operator>
-</p>
+<p>Important special cases are: </p>
+<leibniz-operator class="tab">ℝ.nz ÷ ℝ.nz : ℝ.nz</leibniz-operator>
+<leibniz-operator class="tab">ℝ.p ÷ ℝ.p : ℝ.p</leibniz-operator>
+<leibniz-operator class="tab">ℝ.nn ÷ ℝ.p : ℝ.nn</leibniz-operator>
 
 <h6>Rules</h6>
 
-<p>Elimination of zeros and ones: <br>
-  <leibniz-rule class="tab">z_:zero ÷ x_:ℝ.nz ⇒ 0</leibniz-rule> <br>
-  <leibniz-rule class="tab">x_:ℝ ÷ one_:one ⇒ x_</leibniz-rule>
-</p>
+<p>Elimination of zeros and ones: </p>
+<leibniz-rule class="tab">z_:zero ÷ x_:ℝ.nz ⇒ 0</leibniz-rule>
+<leibniz-rule class="tab">x_:ℝ ÷ one_:one ⇒ x_</leibniz-rule>
 
 <h5>Exponentiation</h5>
 
-<p>Exponentiation is defined for non-zero real numbers to any integer power: <br>
-  <leibniz-operator class="tab">ℝ.nz^(ℤ) : ℝ.nz</leibniz-operator> <br>
-  <leibniz-operator class="tab">ℝ.nz^(zero) : ℕ.nz</leibniz-operator>
-</p>
+<p>Exponentiation is defined for non-zero real numbers to any integer power: </p>
+<leibniz-operator class="tab">ℝ.nz^(ℤ) : ℝ.nz</leibniz-operator>
+<leibniz-operator class="tab">ℝ.nz^(zero) : ℕ.nz</leibniz-operator>
 
 <p>The case of zero has already been defined in <a page="Integers">Integers</a>.
 </p>
 
-<p>Positive real numbers can be taken to any real power: <br>
-  <leibniz-operator class="tab">ℝ.p^(ℝ) : ℝ.p</leibniz-operator>
-</p>
+<p>Positive real numbers can be taken to any real power: </p>
+<leibniz-operator class="tab">ℝ.p^(ℝ) : ℝ.p</leibniz-operator>
 
 <h6>Rules</h6>
 
-<p>Eliminate zeros: <br>
-  <leibniz-rule class="tab">(x_:ℝ.nz)^(z_:zero) ⇒ 1</leibniz-rule>
-</p>
+<p>Eliminate zeros: </p>
+<leibniz-rule class="tab">(x_:ℝ.nz)^(z_:zero) ⇒ 1</leibniz-rule>
 
-<p>Eliminate ones: <br>
-  <leibniz-rule class="tab">(x_:ℝ.nz)^(one_:one) ⇒ x_</leibniz-rule>
-</p>
+<p>Eliminate ones: </p>
+<leibniz-rule class="tab">(x_:ℝ.nz)^(one_:one) ⇒ x_</leibniz-rule>
 
 <h4>Comparison</h4>
 
-<leibniz-operator class="tab">ℝ < ℝ : 𝔹</leibniz-operator> <br>
-<leibniz-operator class="tab">ℝ > ℝ : 𝔹</leibniz-operator> <br>
-<leibniz-operator class="tab">ℝ ≤ ℝ : 𝔹</leibniz-operator> <br>
+<leibniz-operator class="tab">ℝ < ℝ : 𝔹</leibniz-operator>
+<leibniz-operator class="tab">ℝ > ℝ : 𝔹</leibniz-operator>
+<leibniz-operator class="tab">ℝ ≤ ℝ : 𝔹</leibniz-operator>
 <leibniz-operator class="tab">ℝ ≥ ℝ : 𝔹</leibniz-operator>

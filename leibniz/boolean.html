@@ -3,6 +3,8 @@
 <p>Imports <leibniz-import page="Logical truth"/>.
 </p>
 
+<br>
+
 <h4>Logical operations</h4>
 
 <table class="tab">
@@ -14,63 +16,52 @@
 
 <h4>Axioms</h4>
 
-<p>AND is commutative: <br>
-  <leibniz-equation class="tab">(x_:𝔹) ∧ (y_:𝔹) = y_ ∧ x_</leibniz-equation> <br>
-  and distributive: <br>
-  <leibniz-equation class="tab">((x_:𝔹) ∧ (y_:𝔹)) ∧ (z_:𝔹) = x_ ∧ (y_ ∧ z_)</leibniz-equation>
-</p>
+<p>AND is commutative: </p>
+<leibniz-equation class="tab">(x_:𝔹) ∧ (y_:𝔹) = y_ ∧ x_</leibniz-equation>
+<p>and distributive: </p>
+<leibniz-equation class="tab">((x_:𝔹) ∧ (y_:𝔹)) ∧ (z_:𝔹) = x_ ∧ (y_ ∧ z_)</leibniz-equation>
 
-<p>OR is commutative:<br>
-  <leibniz-equation class="tab">(x_:𝔹) ∨ (y_:𝔹) = y_ ∨ x_</leibniz-equation> <br>
-  and distributive: <br>
-  <leibniz-equation class="tab">((x_:𝔹) ∨ (y_:𝔹)) ∨ (z_:𝔹) = x_ ∨ (y_ ∨ z_)</leibniz-equation>
-</p>
+<p>OR is commutative: </p>
+<leibniz-equation class="tab">(x_:𝔹) ∨ (y_:𝔹) = y_ ∨ x_</leibniz-equation>
+<p>and distributive: </p>
+<leibniz-equation class="tab">((x_:𝔹) ∨ (y_:𝔹)) ∨ (z_:𝔹) = x_ ∨ (y_ ∨ z_)</leibniz-equation>
 
-<p>XOR is commutative: <br>
-  <leibniz-equation class="tab">(x_:𝔹) ⊻ (y_:𝔹) = y_ ⊻ x_</leibniz-equation> <br>
-  and distributive: <br>
-  <leibniz-equation class="tab">((x_:𝔹) ⊻ (y_:𝔹)) ⊻ (z_:𝔹) = x_ ⊻ (y_ ⊻ z_)</leibniz-equation>
-</p>
+<p>XOR is commutative: </p>
+<leibniz-equation class="tab">(x_:𝔹) ⊻ (y_:𝔹) = y_ ⊻ x_</leibniz-equation>
+<p>and distributive: </p>
+<leibniz-equation class="tab">((x_:𝔹) ⊻ (y_:𝔹)) ⊻ (z_:𝔹) = x_ ⊻ (y_ ⊻ z_)</leibniz-equation>
 
 <h4>Simplification rules</h4>
 
 <h5>Eliminate NOT and OR</h5>
 
-<p>NOT is replaced by XOR with ⊤: <br>
-  <leibniz-rule class="tab">¬(x_:𝔹) ⇒ ⊤ ⊻ x_</leibniz-rule>
-</p>
+<p>NOT is replaced by XOR with ⊤: </p>
+<leibniz-rule class="tab">¬(x_:𝔹) ⇒ ⊤ ⊻ x_</leibniz-rule>
 
-<p>OR is replaced by XOR and AND:<br>
-  <leibniz-rule class="tab">(x_:𝔹) ∨ (y_:𝔹) ⇒ x_ ⊻ y_ ⊻ (x_ ∧ y_)</leibniz-rule>
-</p>
+<p>OR is replaced by XOR and AND: </p>
+<leibniz-rule class="tab">(x_:𝔹) ∨ (y_:𝔹) ⇒ x_ ⊻ y_ ⊻ (x_ ∧ y_)</leibniz-rule>
 
 <h4>Simplify AND relations</h4>
 
-<p>AND is ⊥ if one of its arguments is ⊥: <br>
-  <leibniz-rule class="tab">(x_:𝔹) ∧ ⊥ ⇒ ⊥</leibniz-rule> <br>
-  <leibniz-rule class="tab">⊥ ∧ (x_:𝔹) ⇒ ⊥</leibniz-rule>
-</p>
+<p>AND is ⊥ if one of its arguments is ⊥: </p>
+<leibniz-rule class="tab">(x_:𝔹) ∧ ⊥ ⇒ ⊥</leibniz-rule>
+<leibniz-rule class="tab">⊥ ∧ (x_:𝔹) ⇒ ⊥</leibniz-rule>
 
-<p>If one argument of AND is ⊤, the result is the other argument: <br>
-  <leibniz-rule class="tab">(x_:𝔹) ∧ ⊤ ⇒ x_</leibniz-rule> <br>
-  <leibniz-rule class="tab">⊤ ∧ (x_:𝔹) ⇒ x_</leibniz-rule>
-</p>
+<p>If one argument of AND is ⊤, the result is the other argument: </p>
+<leibniz-rule class="tab">(x_:𝔹) ∧ ⊤ ⇒ x_</leibniz-rule>
+<leibniz-rule class="tab">⊤ ∧ (x_:𝔹) ⇒ x_</leibniz-rule>
 
-<p> If the two arguments to AND are equal, the result is any of the arguments: <br>
-  <leibniz-rule class="tab">(x_:𝔹) ∧ x_ ⇒ x_</leibniz-rule>
-</p>
+<p> If the two arguments to AND are equal, the result is any of the arguments: </p>
+<leibniz-rule class="tab">(x_:𝔹) ∧ x_ ⇒ x_</leibniz-rule>
 
 <h4>Simplify XOR relations</h4>
 
-<p>XOR with ⊥ leaves truth values unchanged: <br>
-  <leibniz-rule class="tab">(x_:𝔹) ⊻ ⊥ ⇒ x_</leibniz-rule> <br>
-  <leibniz-rule class="tab">⊥ ⊻ (x_:𝔹) ⇒ x_</leibniz-rule>
-</p>
+<p>XOR with ⊥ leaves truth values unchanged: </p>
+<leibniz-rule class="tab">(x_:𝔹) ⊻ ⊥ ⇒ x_</leibniz-rule>
+<leibniz-rule class="tab">⊥ ⊻ (x_:𝔹) ⇒ x_</leibniz-rule>
 
-<p>If the two arguments to XOR are equal, the result is ⊥: <br>
-  <leibniz-rule class="tab">(x_:𝔹) ⊻ x_ ⇒ ⊥</leibniz-rule>
-</p>
+<p>If the two arguments to XOR are equal, the result is ⊥: </p>
+<leibniz-rule class="tab">(x_:𝔹) ⊻ x_ ⇒ ⊥</leibniz-rule>
 
-<p>Normalize combinations of XOR and AND: <br>
-  <leibniz-rule class="tab">(x_:𝔹) ∧ ((y_:𝔹) ⊻ (z_:𝔹)) ⇒ (x_ ∧ y_) ⊻ (x_ ∧ z_)</leibniz-rule>
-</p>
+<p>Normalize combinations of XOR and AND: </p>
+<leibniz-rule class="tab">(x_:𝔹) ∧ ((y_:𝔹) ⊻ (z_:𝔹)) ⇒ (x_ ∧ y_) ⊻ (x_ ∧ z_)</leibniz-rule>

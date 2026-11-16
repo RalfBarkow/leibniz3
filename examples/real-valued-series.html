@@ -5,94 +5,85 @@
 
 <br>
 
-<p>A series of real numbers has sort <leibniz-sort>ℕ→ℝ</leibniz-sort>. Its value at position <leibniz-term>n_:ℕ</leibniz-term> is written as <br>
-  <leibniz-operator class="tab">ℕ→ℝ[ℕ] : ℝ</leibniz-operator>.
-</p>
+<p>A series of real numbers has sort <leibniz-sort>ℕ→ℝ</leibniz-sort>. Its value at position <leibniz-term>n_:ℕ</leibniz-term> is written as </p>
+<leibniz-operator class="tab">ℕ→ℝ[ℕ] : ℝ</leibniz-operator>
 
 <br>
 
-<p>The sum, difference, and product of two series are series: <br>
-  <leibniz-operator class="tab">ℕ→ℝ + ℕ→ℝ : ℕ→ℝ</leibniz-operator> <br>
-  <leibniz-operator class="tab">ℕ→ℝ - ℕ→ℝ : ℕ→ℝ</leibniz-operator> <br>
-  <leibniz-operator class="tab">ℕ→ℝ × ℕ→ℝ : ℕ→ℝ</leibniz-operator>
-</p>
+<p>The sum, difference, and product of two series are series: </p>
+<leibniz-operator class="tab">ℕ→ℝ + ℕ→ℝ : ℕ→ℝ</leibniz-operator>
+<leibniz-operator class="tab">ℕ→ℝ - ℕ→ℝ : ℕ→ℝ</leibniz-operator>
+<leibniz-operator class="tab">ℕ→ℝ × ℕ→ℝ : ℕ→ℝ</leibniz-operator>
 
-<p>Addition and multiplication are commutative and associative: <br>
-  <leibniz-equation class="tab">
-    f_:ℕ→ℝ, g_:ℕ→ℝ, f_ + g_ = g_ + f_
-  </leibniz-equation> <br>
-  <leibniz-equation class="tab">
-    f_:ℕ→ℝ, g_:ℕ→ℝ, f_ × g_ = g_ × f_
-  </leibniz-equation> <br>
-  <leibniz-equation class="tab">
-    f_:ℕ→ℝ, g_:ℕ→ℝ, h_:ℕ→ℝ, (f_ + g_) + h_ = f_ + (g_ + h_)
-  </leibniz-equation> <br>
-  <leibniz-equation class="tab"
-  >f_:ℕ→ℝ, g_:ℕ→ℝ, h_:ℕ→ℝ, (f_ × g_) × h_ = f_ × (g_ × h_)
-  </leibniz-equation>
-</p>
+<p>Addition and multiplication are commutative and associative: </p>
+<leibniz-equation class="tab">
+  f_:ℕ→ℝ, g_:ℕ→ℝ, f_ + g_ = g_ + f_
+</leibniz-equation>
+<leibniz-equation class="tab">
+  f_:ℕ→ℝ, g_:ℕ→ℝ, f_ × g_ = g_ × f_
+</leibniz-equation>
+<leibniz-equation class="tab">
+  f_:ℕ→ℝ, g_:ℕ→ℝ, h_:ℕ→ℝ, (f_ + g_) + h_ = f_ + (g_ + h_)
+</leibniz-equation>
+<leibniz-equation class="tab"
+>f_:ℕ→ℝ, g_:ℕ→ℝ, h_:ℕ→ℝ, (f_ × g_) × h_ = f_ × (g_ × h_)
+</leibniz-equation>
 
-<p>Addition is distributive over multiplication: <br>
-  <leibniz-equation class="tab">
-    f_:ℕ→ℝ, g_:ℕ→ℝ, h_:ℕ→ℝ, f_ × (g_ + h_) = (f_ × g_) + (f_ × h_)
-  </leibniz-equation>
-</p>
+<p>Addition is distributive over multiplication: </p>
+<leibniz-equation class="tab">
+  f_:ℕ→ℝ, g_:ℕ→ℝ, h_:ℕ→ℝ, f_ × (g_ + h_) = (f_ × g_) + (f_ × h_)
+</leibniz-equation>
 
-<p>Element access is defined as: <br>
-  <leibniz-rule class="tab">
-    f_:ℕ→ℝ, g_:ℕ→ℝ, n_:ℕ, (f_ + g_)[n_] ⇒ f_[n_] + g_[n_]
-  </leibniz-rule> <br>
-  <leibniz-rule class="tab">
-    f_:ℕ→ℝ, g_:ℕ→ℝ, n_:ℕ, (f_ - g_)[n_] ⇒ f_[n_] - g_[n_]
-  </leibniz-rule> <br>
-  <leibniz-rule class="tab">
-    f_:ℕ→ℝ, g_:ℕ→ℝ, n_:ℕ, (f_ × g_)[n_] ⇒ f_[n_] × g_[n_]
-  </leibniz-rule>
-</p>
+<p>Element access is defined as: </p>
+<leibniz-rule class="tab">
+  f_:ℕ→ℝ, g_:ℕ→ℝ, n_:ℕ, (f_ + g_)[n_] ⇒ f_[n_] + g_[n_]
+</leibniz-rule>
+<leibniz-rule class="tab">
+  f_:ℕ→ℝ, g_:ℕ→ℝ, n_:ℕ, (f_ - g_)[n_] ⇒ f_[n_] - g_[n_]
+</leibniz-rule>
+<leibniz-rule class="tab">
+  f_:ℕ→ℝ, g_:ℕ→ℝ, n_:ℕ, (f_ × g_)[n_] ⇒ f_[n_] × g_[n_]
+</leibniz-rule>
 
 <br>
 
-<p>The sum, difference, product, and quotient of a series and a number is a series: <br>
-  <leibniz-operator class="tab">ℕ→ℝ + ℝ : ℕ→ℝ</leibniz-operator> <br>
-  <leibniz-operator class="tab">ℝ + ℕ→ℝ : ℕ→ℝ</leibniz-operator> <br>
-  <leibniz-operator class="tab">ℕ→ℝ - ℝ : ℕ→ℝ</leibniz-operator> <br>
-  <leibniz-operator class="tab">ℝ - ℕ→ℝ : ℕ→ℝ</leibniz-operator> <br>
-  <leibniz-operator class="tab">ℕ→ℝ × ℝ : ℕ→ℝ</leibniz-operator> <br>
-  <leibniz-operator class="tab">ℝ × ℕ→ℝ : ℕ→ℝ</leibniz-operator> <br>
-  <leibniz-operator class="tab">ℕ→ℝ ÷ ℝ.nz : ℕ→ℝ</leibniz-operator>
-</p>
+<p>The sum, difference, product, and quotient of a series and a number is a series: </p>
+<leibniz-operator class="tab">ℕ→ℝ + ℝ : ℕ→ℝ</leibniz-operator>
+<leibniz-operator class="tab">ℝ + ℕ→ℝ : ℕ→ℝ</leibniz-operator>
+<leibniz-operator class="tab">ℕ→ℝ - ℝ : ℕ→ℝ</leibniz-operator>
+<leibniz-operator class="tab">ℝ - ℕ→ℝ : ℕ→ℝ</leibniz-operator>
+<leibniz-operator class="tab">ℕ→ℝ × ℝ : ℕ→ℝ</leibniz-operator>
+<leibniz-operator class="tab">ℝ × ℕ→ℝ : ℕ→ℝ</leibniz-operator>
+<leibniz-operator class="tab">ℕ→ℝ ÷ ℝ.nz : ℕ→ℝ</leibniz-operator>
 
-<p>Addition and multiplication are commutative and associative: <br>
-  <leibniz-equation class="tab">f_:ℕ→ℝ, p_:ℝ, f_ + p_ = p_ + f_</leibniz-equation> <br>
-  <leibniz-equation class="tab">f_:ℕ→ℝ, p_:ℝ, f_ × p_ = p_ × f_</leibniz-equation> <br>
-</p>
+<p>Addition and multiplication are commutative and associative: </p>
+<leibniz-equation class="tab">f_:ℕ→ℝ, p_:ℝ, f_ + p_ = p_ + f_</leibniz-equation>
+<leibniz-equation class="tab">f_:ℕ→ℝ, p_:ℝ, f_ × p_ = p_ × f_</leibniz-equation>
 
-<p>Addition is distributive over multiplication: <br>
-  <leibniz-equation class="tab">
-    f_:ℕ→ℝ, g_:ℕ→ℝ, p_:ℝ, p_ × (f_ + g_) = (p_ × f_) + (p_ × g_)
-  </leibniz-equation>
-</p>
+<p>Addition is distributive over multiplication: </p>
+<leibniz-equation class="tab">
+  f_:ℕ→ℝ, g_:ℕ→ℝ, p_:ℝ, p_ × (f_ + g_) = (p_ × f_) + (p_ × g_)
+</leibniz-equation>
 
-<p>Element access is defined as: <br>
-  <leibniz-rule class="tab">
-    f_:ℕ→ℝ, p_:ℝ, n_:ℕ, (f_ + p_)[n_] ⇒ f_[n_] + p_
-  </leibniz-rule> <br>
-  <leibniz-rule class="tab">
-    f_:ℕ→ℝ, p_:ℝ, n_:ℕ, (p_ + f_)[n_] ⇒ p_ + f_[n_]
-  </leibniz-rule> <br>
-  <leibniz-rule class="tab">
-    f_:ℕ→ℝ, p_:ℝ, n_:ℕ, (f_ - p_)[n_] ⇒ f_[n_] - p_
-  </leibniz-rule> <br>
-  <leibniz-rule class="tab">
-    f_:ℕ→ℝ, p_:ℝ, n_:ℕ, (p_ - f_)[n_] ⇒ p_ - f_[n_]
-  </leibniz-rule> <br>
-  <leibniz-rule class="tab">
-    f_:ℕ→ℝ, p_:ℝ, n_:ℕ, (f_ × p_)[n_] ⇒ f_[n_] × p_
-  </leibniz-rule> <br>
-  <leibniz-rule class="tab">
-    f_:ℕ→ℝ, p_:ℝ, n_:ℕ, (p_ × f_)[n_] ⇒ p_ × f_[n_]
-  </leibniz-rule> <br>
-  <leibniz-rule class="tab">
-    f_:ℕ→ℝ, p_:ℝ.nz, n_:ℕ, (f_ ÷ p_)[n_] ⇒ f_[n_] ÷ p_
-  </leibniz-rule>
-</p>
+<p>Element access is defined as: </p>
+<leibniz-rule class="tab">
+  f_:ℕ→ℝ, p_:ℝ, n_:ℕ, (f_ + p_)[n_] ⇒ f_[n_] + p_
+</leibniz-rule>
+<leibniz-rule class="tab">
+  f_:ℕ→ℝ, p_:ℝ, n_:ℕ, (p_ + f_)[n_] ⇒ p_ + f_[n_]
+</leibniz-rule>
+<leibniz-rule class="tab">
+  f_:ℕ→ℝ, p_:ℝ, n_:ℕ, (f_ - p_)[n_] ⇒ f_[n_] - p_
+</leibniz-rule>
+<leibniz-rule class="tab">
+  f_:ℕ→ℝ, p_:ℝ, n_:ℕ, (p_ - f_)[n_] ⇒ p_ - f_[n_]
+</leibniz-rule>
+<leibniz-rule class="tab">
+  f_:ℕ→ℝ, p_:ℝ, n_:ℕ, (f_ × p_)[n_] ⇒ f_[n_] × p_
+</leibniz-rule>
+<leibniz-rule class="tab">
+  f_:ℕ→ℝ, p_:ℝ, n_:ℕ, (p_ × f_)[n_] ⇒ p_ × f_[n_]
+</leibniz-rule>
+<leibniz-rule class="tab">
+  f_:ℕ→ℝ, p_:ℝ.nz, n_:ℕ, (f_ ÷ p_)[n_] ⇒ f_[n_] ÷ p_
+</leibniz-rule>
