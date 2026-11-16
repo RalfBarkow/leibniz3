@@ -55,7 +55,7 @@
   (let* ((rr (make-recurrence-relations
               :context (find-context "leibniz-examples"
                                      "The Lotka-Volterra equations")
-              :relations (list "lvx/euler" "lvy/euler" "time/euler")
+              :relations (list "x/euler" "y/euler" "time")
               :substitutions (list (format nil "Δt ⇒ ~a" time-step))))
          (solution (solve-recurrence-relations rr nsteps)))
     (change-class solution 'lv-numerical-solution)))
@@ -65,7 +65,7 @@
   (let* ((rr (make-recurrence-relations
               :context (find-context "leibniz-examples"
                                      "The Lotka-Volterra equations")
-              :relations (list "lvx/symplectic" "lvy/symplectic" "time/symplectic")
+              :relations (list "x/symplectic" "y/symplectic" "time")
               :substitutions (list (format nil "Δt ⇒ ~a" time-step))))
          (solution (solve-recurrence-relations rr nsteps)))
     (change-class solution 'lv-numerical-solution)))

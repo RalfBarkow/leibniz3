@@ -53,25 +53,23 @@
 <p>There are two species of animals, rabbits (prey) and foxes (predators). The growth and death rates of rabbits are <leibniz-rule>α ⇒ 11/10</leibniz-rule> and <leibniz-rule>β ⇒ 2/5</leibniz-rule>, while those of foxes are <leibniz-rule>δ ⇒ 1/10</leibniz-rule> and <leibniz-rule>γ ⇒ 2/5</leibniz-rule>, respectively. The initial conditions at <leibniz-rule>t[0] ⇒ 0</leibniz-rule> are <leibniz-rule>x[0] ⇒ 10</leibniz-rule> rabbits and <leibniz-rule>y[0] ⇒ 10</leibniz-rule> foxes.
 </p>
 
-<h4> Numerical simulation: Euler method</h4>
+<h4>Numerical simulation: the Euler method</h4>
 
-<p>A simple numerical simulation can be performed by applying the Euler method. It computes the values of approximations <leibniz-operator>x≅ : ℕ→ℝ</leibniz-operator> and <leibniz-operator>y≅ : ℕ→ℝ</leibniz-operator> to the populations <leibniz-term>x[n_:ℕ × Δt]</leibniz-term> and <leibniz-term>y[n_:ℕ × Δt]</leibniz-term> on a time grid <leibniz-operator>t : ℕ→ℝ</leibniz-operator> with spacing <leibniz-operator>Δt : ℝ.p</leibniz-operator>.</p>
+<p>A numerical simulation can be performed by discretizing the above equations. To this end, we introduce the approximations <leibniz-operator>x≅ : ℕ→ℝ</leibniz-operator> and <leibniz-operator>y≅ : ℕ→ℝ</leibniz-operator> to the populations <leibniz-term>x[n_:ℕ × Δt]</leibniz-term> and <leibniz-term>y[n_:ℕ × Δt]</leibniz-term> on a time grid <leibniz-operator>t : ℕ→ℝ</leibniz-operator> with spacing <leibniz-operator>Δt : ℝ.p</leibniz-operator>.</p>
 
-
-<p>Given initial conditions <leibniz-rule>x≅[0] ⇒ x[0]</leibniz-rule> and <leibniz-rule>y≅[0] ⇒ y[0]</leibniz-rule>, values for later times are computed as
-</p>
+<p>One of the simplest discretization schemes is known as the <i>Euler method</i>. It consists of replacing the differential <leibniz-term>𝒟(x)</leibniz-term> at time <leibniz-term>t[n_:ℕ]</leibniz-term> by the finite difference <leibniz-term>(x[n_:ℕ + 1] - x[n_]) ÷ Δt</leibniz-term>, and likewise for <leibniz-term>y</leibniz-term>. This yields two recurrence relations: </p>
 <leibniz-rule class="block">
-  lvx/euler: n_:ℕ.nz, x≅[n_] ⇒ x≅[n_ - 1] + (Δt × ((α × x≅) - (β × x≅ × y≅))[n_ - 1])
+  x/euler: n_:ℕ.nz, x≅[n_] ⇒ x≅[n_ - 1] + (Δt × ((α × x≅) - (β × x≅ × y≅))[n_ - 1])
 </leibniz-rule>
 <leibniz-rule class="block">
-  lvy/euler: n_:ℕ.nz, y≅[n_] ⇒ y≅[n_ - 1] + (Δt × ((δ × x≅ × y≅) - (γ × y≅))[n_ - 1])
+  y/euler: n_:ℕ.nz, y≅[n_] ⇒ y≅[n_ - 1] + (Δt × ((δ × x≅ × y≅) - (γ × y≅))[n_ - 1])
 </leibniz-rule>
+<p>to which we add a trivial third relation to obtain a time variable: </p>
 <leibniz-rule class="block">
-  time/euler: n_:ℕ.nz, t[n_] ⇒ t[n_ - 1] + Δt
+  time: n_:ℕ.nz, t[n_] ⇒ t[n_ - 1] + Δt
 </leibniz-rule>
 
-<p>These three rules take the form of coupled recurrence relation,
-which can be solved straightforwardly. See <a page="Solver for recurrence relations"/> for an efficient implementation using floating-point arithmetic.
+<p>Given initial conditions <leibniz-rule>x≅[0] ⇒ x[0]</leibniz-rule> and <leibniz-rule>y≅[0] ⇒ y[0]</leibniz-rule>, values for later times can be computed by applying the recurrence relations iteratively. This is done efficiently, using floating-point arithmetic, in a <a page="Solver for recurrence relations"/> written in Common Lisp.
 </p>
 
 <br>
@@ -120,31 +118,49 @@ which can be solved straightforwardly. See <a page="Solver for recurrence relati
 <p>Now we see almost periodic oscillations of the two populations. The phase space curve is almost a closed curve. And it looks very similar to what the <a hyperbook="wikipedia:en" page="Lotka–Volterra equations">Wikipedia page</a> shows for this example.
 </p>
 
-<br>
+<h4>Other discretization schemes</h4>
 
+<p>The <a page="Backward Euler method" hyperbook="wikipedia:en">backward Euler method</a>, also known as the <i>implicit Euler method</i>, uses the same finite-difference approximation <leibniz-term>(x[n_:ℕ + 1] - x[n_]) ÷ Δt</leibniz-term>, but for <leibniz-term>𝒟(x)</leibniz-term> at time <leibniz-term>t[n_:ℕ + 1]</leibniz-term> instead of <leibniz-term>t[n_:ℕ]</leibniz-term>. This changes the nature of the discretization completely. Instead of computing an additional value in the time series from the already known values, we now have the unknown next values on both sides of the equation. And that means that we don't get a simple recurrence relation as for the forward or explicit Euler method discussed above. Instead, we would have to solve a non-linear system of equations interative at each step in our simulation.</p>
 
-<!-- <p>A common strategy for stabilizing numerical solutions is to switch to an implicit integration scheme, in which the quantities on the right-hand side are evaluated at the end of the step rather than at the beginning . Doing this would result in the implicit Euler method . For the specific case of the Lotka-Volterra equations, which are a Hamiltonian system, the best approach is the semi-implicit Euler method, also known as the symplectic Euler method, which consists of treating one variable (we choose x) implicly and the other one explicitly.
-     </p> -->
+<p>Why bother with that additional complexity? Implicit methods are often more stable than explicit ones, meaning they are less prone to go off the rails due to accumulated discretization errors. We would expect the implicit Euler method to yield stable periodic solutions at much larger step sizes than for explicit version above.</p>
 
-<!-- <p>We define the solutions obtained with the symplectic Euler method as x≅s : (ℕ → ℝ) and y≅s : (ℕ → ℝ) with the rules: <br>
-     lvx/symplectic: n:ℕ.nz, x≅s[n] ⇒ x≅s[n - 1] ÷ (1 - (Δt × (α - (β × y≅s[n - 1])))) <br>
-     lvy/symplectic: n:ℕ.nz, y≅s[n] ⇒ y≅s[n - 1] + (Δt × ((δ × x≅s[n] × y≅s[n - 1]) - (γ × y≅s[n - 1])))
-     </p> -->
+<p>There is, however, an even better method for a class of differential equations known as <a page="Hamiltonian system" hyperbook="wikipedia:en">Hamiltonian systems</a>, which includes the Lotka-Volterra equations as explained in <a hyperbook="wikipedia:en" page="Lotka–Volterra equations">Wikipedia</a>. For such equations, <a hyperbook="wikipedia:en" page="Semi-implicit Euler method">semi-implicit Euler method</a>, also known as the <a page="Symplectic integrator" hyperbook="wikipedia:en">symplectic</a> Euler method, is usually the best choice.
+</p>
 
-<!-- <p>Back to the example
-     </p> -->
+<p>In the semi-implicit scheme, one of the two variables is treated as explicit and the other as implicit. Choosing (arbitrarily) <leibniz-term>x</leibniz-term> to be implicit and <leibniz-term>y</leibniz-term> to be explicit, we get the recurrence relations:</p> 
+<leibniz-rule class="block">
+  x/symplectic:
+  n_:ℕ.nz, x≅[n_] ⇒ x≅[n_ - 1] ÷ (1 - (Δt × (α - (β × y≅[n_ - 1]))))
+</leibniz-rule>
+<leibniz-rule class="block">
+  y/symplectic:
+  n_:ℕ.nz, y≅[n_] ⇒ y≅[n_ - 1]
+  + (Δt × ((δ × x≅[n_] × y≅[n_ - 1])
+  - (γ × y≅[n_ - 1])))
+</leibniz-rule>
+<p>In the second equation, we see that <leibniz-term>x≅[n_:ℕ]</leibniz-term> enters into the computation of <leibniz-term>x≅[n_:ℕ]</leibniz-term>, meaning that at each step, the first equation must be evaluated before the second one.</p>
 
-<!-- <p>These equations yield the expected periodic cycles:
-     </p>
-     <pre><code>
-     sequence3 := RESequence
-     context: (thisSnippet page lzSubcontext: #example)
-     rules: #('lvx/symplectic' 'lvy/symplectic')
-     parameters: { 'Δt ⇒ 1/10' }
-     initialValues: (Dictionary
-     with: 'x≅s' -> #(10.0)
-     with: 'y≅s' -> #(10.0))
-     indexVariable: 't'
-     stepSize: 'Δt'.
-     sequence3 addSteps: 500.
-     </code></pre> -->
+<p>Let's see what we get from this: </p>
+
+<lisp-code executable>
+  (solve-lv/symplectic 1/10 1000)
+</lisp-code>
+
+<lisp-code executable>
+  (solve-lv/symplectic 1/20 2000)
+</lisp-code>
+
+<lisp-code executable>
+  (solve-lv/symplectic 1/50 5000)
+</lisp-code>
+
+<lisp-code executable>
+  (solve-lv/symplectic 1/100 10000)
+</lisp-code>
+
+<lisp-code executable>
+  (solve-lv/symplectic 1/1000 100000)
+</lisp-code>
+
+<p>Looking at the phase space plot for comparing the results, we see that the symplectic scheme with a time step of <leibniz-term>1/50</leibniz-term> is about as good as the explicit one is with a time step of <leibniz-term>1/1000</leibniz-term>. Which means a speed-up by a factor of 20.
+</p>
