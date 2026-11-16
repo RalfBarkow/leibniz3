@@ -271,9 +271,11 @@
       (raw-op-term-as-html term)))
 
 (defun raw-op-term-as-html (term)
-  (loop for item in (syntax-items (op-name-of term) (args-of term))
-        do (views:html
-             (views:html-representation item))))
+  (views:html
+    (:span :class "avoid-break"
+           (loop for item in (syntax-items (op-name-of term) (args-of term))
+                 do (views:html
+                      (views:html-representation item))))))
 
 (defmethod views:html-representation ((term var-term) &optional id)
   (if id
@@ -294,7 +296,7 @@
   (let ((value-str (with-output-to-string (s)
                      (print-leibniz-syntax (value-of term) s))))
     (views:html
-      (:span :class "literal" :id id (views:esc value-str)))))
+      (:span :class "literal avoid-break" :id id (views:esc value-str)))))
 
 
 ;;

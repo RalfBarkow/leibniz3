@@ -266,26 +266,29 @@
                         (views:esc "[")
                         (views:html-representation (second label))
                         (views:esc "]"))
-                      (views:esc ": "))))
-           (loop for var in (var-alist (vars-of rule))
-                 do (views:html
-                      (:span :class "var-decl"
-                             (views:html-representation (car var))
-                             (views:esc ":")
-                             (loop for sort in (cdr var)
-                                   do (views:html-representation sort)
-                                      (views:esc ", ")))))
+                      (views:esc ":  "))))
+           (:span :class "avoid-break"
+                  (loop for var in (var-alist (vars-of rule))
+                        do (views:html
+                             (:span :class "var-decl avoid-break"
+                                    (views:html-representation (car var))
+                                    (views:esc ":")
+                                    (loop for sort in (cdr var)
+                                          do (views:html-representation sort)
+                                             (views:esc ", ")))))
+                  (views:esc " "))
            (views:html
-             (:span :class "rule-pattern"
+             (:span :class "rule-pattern avoid-break"
                     (views:html-representation (pattern-of rule)))
              (views:esc " ⇒ ")
-             (:span :class "rule-replacement"
+             (:span :class "rule-replacement avoid-break"
                     (views:html-representation (replacement-of rule))))
            (when-let (condition (condition-of rule))
              (views:html
-               (views:esc " | ")
-               (:span :class "rule-condition"
-                      (views:html-representation condition)))))))
+               (:span :class "avoid-break"
+                      (views:esc " | ")
+                      (:span :class "rule-condition"
+                             (views:html-representation condition))))))))
 
 ;;
 ;; Print and HTML representations for equations
@@ -316,25 +319,27 @@
                (:span :class "equation-label"
                       (views:html-representation label)
                       (views:esc ": "))))
-           (loop for var in (var-alist (vars-of equation))
-                 do (views:html
-                      (:span :class "var-decl"
-                             (views:html-representation (car var))
-                             (views:esc ":")
-                             (loop for sort in (cdr var)
-                                   do (views:html-representation sort)
-                                      (views:esc ", ")))))
+           (:span :class "avoid-break"
+                  (loop for var in (var-alist (vars-of equation))
+                        do (views:html
+                             (:span :class "var-decl avoid-break"
+                                    (views:html-representation (car var))
+                                    (views:esc ":")
+                                    (loop for sort in (cdr var)
+                                          do (views:html-representation sort)
+                                             (views:esc ", "))))))
            (views:html
-             (:span :class "equation-left-pattern"
+             (:span :class "equation-left-pattern avoid-break"
                     (views:html-representation (left-pattern-of equation)))
              (views:esc " = ")
-             (:span :class "equation-right-pattern"
+             (:span :class "equation-right-pattern avoid-break"
                     (views:html-representation (right-pattern-of equation))))
            (when-let (condition (condition-of equation))
              (views:html
-               (views:esc " | ")
-               (:span :class "equation-condition"
-                      (views:html-representation condition)))))))
+               (:span :class "avoid-break"
+                      (views:esc " | ")
+                      (:span :class "equation-condition"
+                             (views:html-representation condition))))))))
 
 ;;
 ;; Views

@@ -61,8 +61,12 @@ on which print-leibniz-syntax is defined."))
 
 (defvar *comma* (make-instance 'syntax-item :string ", "))
 (defvar *space* (make-instance 'syntax-item :string " "))
-(defvar *left-parenthesis* (make-instance 'syntax-item :string "("))
-(defvar *right-parenthesis* (make-instance 'syntax-item :string ")"))
+(defvar *left-parenthesis* (make-instance 'syntax-item
+                                          :string "("
+                                          :html "<span class=\"avoid-break\">("))
+(defvar *right-parenthesis* (make-instance 'syntax-item
+                                           :string ")"
+                                           :html ")</span>"))
 (defvar *left-bracket* (make-instance 'syntax-item :string "["))
 (defvar *right-bracket* (make-instance 'syntax-item :string "]"))
 (defvar *subscript* (make-instance 'syntax-item

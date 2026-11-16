@@ -51,3 +51,6 @@ leibniz-term {
 .var-decl {
   font-size: 80%;
 }
+.hyperbook-page .avoid-break {
+  display: inline-block;
+}

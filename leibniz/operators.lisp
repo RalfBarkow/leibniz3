@@ -395,7 +395,7 @@
 
 (defmethod views:html-representation ((rank rank) &optional id)
   (views:html
-    (:span :id id
+    (:span :id id :class "avoid-break"
            (loop for item in (syntax-items (-> rank op-of name-of)
                                            (-> rank arity-of))
                  do (views:html-representation item))
