@@ -6,7 +6,8 @@
   (:use #:cl
         #:leibniz
         #:leibniz.infrastructure)
-  (:local-nicknames (#:td #:tabular-data))
+  (:local-nicknames (#:td #:tabular-data)
+                    (#:views #:html-inspector-views))
   (:import-from #:leibniz.dsl
                 #:context #:rules #:term)
   (:import-from #:arrow-macros
@@ -16,7 +17,8 @@
   (:import-from #:serapeum
                 #:dict)
   (:export #:make-recurrence-relations
-           #:solve-recurrence-relations))
+           #:solve-recurrence-relations
+           #:👀code))
 
 (in-package #:leibniz.examples.recurrence-relations)
 
@@ -26,6 +28,7 @@
    (variables :reader variables-of :initarg :variables :type vector)
    (step-index :reader step-index-of :initarg :step-index
                :type leibniz.terms:var-term)
+   (rhs-code :reader rhs-code-of :initarg :rhs-code :type list)
    (rhs-fns :reader rhs-fns-of :initarg :rhs-fns :type list)
    (order :reader order-of :initarg :order :type integer)))
 
@@ -38,11 +41,11 @@
                       relations))
          (variables (mapcar #'first lhs))
          (step-index (second (first lhs)))
-         (fns (loop for r in relations
-                    collect (compile-rhs (leibniz.rewriting:reduce-term
-                                          (replacement-of r))
-                                         variables
-                                         step-index))))
+         (code (loop for r in relations
+                     collect (compile-rhs (leibniz.rewriting:reduce-term
+                                           (replacement-of r))
+                                          variables
+                                          step-index))))
     (assert (typep step-index 'leibniz.terms:var-term))
     (assert (every #'(lambda (vs)
                        (equal? step-index (second vs)))
@@ -52,7 +55,8 @@
                    :relations relations
                    :variables variables
                    :step-index step-index
-                   :rhs-fns fns
+                   :rhs-code code
+                   :rhs-fns (mapcar #'eval code)
                    :order order)))
 
 (defun check-and-extract-variables (relation)
@@ -71,13 +75,13 @@
          (let-vars (loop for vs in var-symbols
                          for i from 0
                          collect (list vs `(aref columns ,i)))))
-    (eval `(lambda (columns step-index)
-             (declare (type (vector (vector double-float)) columns)
-                      (type integer step-index))
-             (let ,let-vars
-               (declare (type (vector double-float) ,@var-symbols)
-                        (ignorable ,@var-symbols))
-               ,(compile-term term term-map))))))
+    `(lambda (columns step-index)
+       (declare (type (vector (vector double-float)) columns)
+                (type integer step-index))
+       (let ,let-vars
+         (declare (type (vector double-float) ,@var-symbols)
+                  (ignorable ,@var-symbols))
+         ,(compile-term term term-map)))))
 
 (defun compile-term (term term-map)
   (if-let (code (assoc term term-map :test #'equal?))
@@ -152,3 +156,14 @@
                    do (setf (aref column step)
                             (funcall fn columns step))))
     df))
+
+(views:defview 👀code (rr recurrence-relations)
+  (views:html-view :title "Code" :priority 1
+    (loop for relation in (relations-of rr)
+          for code in (rhs-code-of rr)
+          do (views:html
+               (:div (views:html-representation relation)
+                     (:br)
+                     (:pre
+                      (views:esc (princ-to-string code))))
+               (:br)))))

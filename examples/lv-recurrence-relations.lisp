@@ -9,6 +9,8 @@
         #:leibniz.examples.recurrence-relations)
   (:import-from #:hyperdoc
                 #:defexample)
+  (:import-from #:arrow-macros
+                #:-> #:-<> #:<>)
   (:local-nicknames (#:td #:tabular-data)
                     (#:views #:html-inspector-views)
                     (#:plotly :html-inspector-views/plotly))
@@ -49,6 +51,13 @@
       :yaxis (:title (:text "Foxes"))))
    :title "Phase space"
    :priority 2))
+
+(views:defview 👀relations (data lv-numerical-solution)
+  (-<> data
+    td:metadata-of
+    (gethash :recurrence-relations <>)
+    👀code
+    (views:rename :title "Relations" :priority 3)))
 
 (defun solve-lv/euler (time-step nsteps)
   (declare (type rational time-step))
