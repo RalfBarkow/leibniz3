@@ -12,9 +12,9 @@
 </p>
 
 <p>The number of prey </p>
-<leibniz-operator class="tab">x : ℝ→ℝ</leibniz-operator>
+<leibniz-operator class="block">x : ℝ→ℝ</leibniz-operator>
 <p>and the number of predators </p>
-<leibniz-operator class="tab">y : ℝ→ℝ</leibniz-operator>
+<leibniz-operator class="block">y : ℝ→ℝ</leibniz-operator>
 <p>are functions of time. For mathematical convience (the model goes back to the early 20th century, before digital computers), they are represented by real numbers rather than integers, as this allows the use of differential equations instead of the clumsier difference equations.
 </p>
 
@@ -22,10 +22,10 @@
 
 <p>The time evolution of prey and predator populations is given by
 </p>
-  <leibniz-equation class="tab">
+  <leibniz-equation class="block">
     lv-x: 𝒟(x) = (α × x) - (β × x × y)
   </leibniz-equation>
-  <leibniz-equation class="tab">
+  <leibniz-equation class="block">
     lv-y: 𝒟(y) = (δ × x × y) - (γ × y)
   </leibniz-equation>
 <p>where <leibniz-operator>α : ℝ.p</leibniz-operator>, <leibniz-operator>β : ℝ.p</leibniz-operator>, <leibniz-operator>γ : ℝ.p</leibniz-operator>, and <leibniz-operator>δ : ℝ.p</leibniz-operator> are constants describing the interactions of the two species.
@@ -55,18 +55,18 @@
 
 <h4> Numerical simulation: Euler method</h4>
 
-<p>A simple numerical simulation can be performed by applying the Euler method. It computes the values of approximations <leibniz-operator>x≅e : ℕ→ℝ</leibniz-operator> and <leibniz-operator>y≅e : ℕ→ℝ</leibniz-operator> to the populations <leibniz-term>x[n_:ℕ × Δt]</leibniz-term> and <leibniz-term>y[n_:ℕ × Δt]</leibniz-term> on a time grid <leibniz-operator>t : ℕ→ℝ</leibniz-operator> with spacing <leibniz-operator>Δt : ℝ.p</leibniz-operator>.</p>
+<p>A simple numerical simulation can be performed by applying the Euler method. It computes the values of approximations <leibniz-operator>x≅ : ℕ→ℝ</leibniz-operator> and <leibniz-operator>y≅ : ℕ→ℝ</leibniz-operator> to the populations <leibniz-term>x[n_:ℕ × Δt]</leibniz-term> and <leibniz-term>y[n_:ℕ × Δt]</leibniz-term> on a time grid <leibniz-operator>t : ℕ→ℝ</leibniz-operator> with spacing <leibniz-operator>Δt : ℝ.p</leibniz-operator>.</p>
 
 
-<p>Given initial conditions <leibniz-rule>x≅e[0] ⇒ x[0]</leibniz-rule> and <leibniz-rule>y≅e[0] ⇒ y[0]</leibniz-rule>, values for later times are computed as
+<p>Given initial conditions <leibniz-rule>x≅[0] ⇒ x[0]</leibniz-rule> and <leibniz-rule>y≅[0] ⇒ y[0]</leibniz-rule>, values for later times are computed as
 </p>
-<leibniz-rule class="tab">
-  lvx/euler: n_:ℕ.nz, x≅e[n_] ⇒ x≅e[n_ - 1] + (Δt × ((α × x≅e) - (β × x≅e × y≅e))[n_ - 1])
+<leibniz-rule class="block">
+  lvx/euler: n_:ℕ.nz, x≅[n_] ⇒ x≅[n_ - 1] + (Δt × ((α × x≅) - (β × x≅ × y≅))[n_ - 1])
 </leibniz-rule>
-<leibniz-rule class="tab">
-  lvy/euler: n_:ℕ.nz, y≅e[n_] ⇒ y≅e[n_ - 1] + (Δt × ((δ × x≅e × y≅e) - (γ × y≅e))[n_ - 1])
+<leibniz-rule class="block">
+  lvy/euler: n_:ℕ.nz, y≅[n_] ⇒ y≅[n_ - 1] + (Δt × ((δ × x≅ × y≅) - (γ × y≅))[n_ - 1])
 </leibniz-rule>
-<leibniz-rule class="tab">
+<leibniz-rule class="block">
   time/euler: n_:ℕ.nz, t[n_] ⇒ t[n_ - 1] + Δt
 </leibniz-rule>
 

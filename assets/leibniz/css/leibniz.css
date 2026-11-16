@@ -44,15 +44,15 @@ leibniz-term {
 
 /* Properties provided as a convenience for Leibniz authors */
 
-.hyperbook-page .tab {
+.hyperbook-page .block {
   display: block;
   padding-left: 3em;
 }
-.hyperbook-page .tab ::before {
+.hyperbook-page .block ::before {
   content: "";
   margin-left: -1em;
 }
-.hyperbook-page .tab * ::before {
+.hyperbook-page .block * ::before {
   content: none;
   margin-left: revert;
 }

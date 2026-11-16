@@ -7,7 +7,7 @@
 
 <h4>Logical operations</h4>
 
-<table class="tab">
+<table class="block">
   <tr><td>NOT</td><td><leibniz-operator>¬(𝔹) : 𝔹</leibniz-operator></td></tr>
   <tr><td>AND</td><td><leibniz-operator>𝔹 ∧ 𝔹 : 𝔹</leibniz-operator></td></tr>
   <tr><td>OR</td><td><leibniz-operator>𝔹 ∨ 𝔹 : 𝔹</leibniz-operator></td></tr>
@@ -17,51 +17,51 @@
 <h4>Axioms</h4>
 
 <p>AND is commutative: </p>
-<leibniz-equation class="tab">(x_:𝔹) ∧ (y_:𝔹) = y_ ∧ x_</leibniz-equation>
+<leibniz-equation class="block">(x_:𝔹) ∧ (y_:𝔹) = y_ ∧ x_</leibniz-equation>
 <p>and distributive: </p>
-<leibniz-equation class="tab">((x_:𝔹) ∧ (y_:𝔹)) ∧ (z_:𝔹) = x_ ∧ (y_ ∧ z_)</leibniz-equation>
+<leibniz-equation class="block">((x_:𝔹) ∧ (y_:𝔹)) ∧ (z_:𝔹) = x_ ∧ (y_ ∧ z_)</leibniz-equation>
 
 <p>OR is commutative: </p>
-<leibniz-equation class="tab">(x_:𝔹) ∨ (y_:𝔹) = y_ ∨ x_</leibniz-equation>
+<leibniz-equation class="block">(x_:𝔹) ∨ (y_:𝔹) = y_ ∨ x_</leibniz-equation>
 <p>and distributive: </p>
-<leibniz-equation class="tab">((x_:𝔹) ∨ (y_:𝔹)) ∨ (z_:𝔹) = x_ ∨ (y_ ∨ z_)</leibniz-equation>
+<leibniz-equation class="block">((x_:𝔹) ∨ (y_:𝔹)) ∨ (z_:𝔹) = x_ ∨ (y_ ∨ z_)</leibniz-equation>
 
 <p>XOR is commutative: </p>
-<leibniz-equation class="tab">(x_:𝔹) ⊻ (y_:𝔹) = y_ ⊻ x_</leibniz-equation>
+<leibniz-equation class="block">(x_:𝔹) ⊻ (y_:𝔹) = y_ ⊻ x_</leibniz-equation>
 <p>and distributive: </p>
-<leibniz-equation class="tab">((x_:𝔹) ⊻ (y_:𝔹)) ⊻ (z_:𝔹) = x_ ⊻ (y_ ⊻ z_)</leibniz-equation>
+<leibniz-equation class="block">((x_:𝔹) ⊻ (y_:𝔹)) ⊻ (z_:𝔹) = x_ ⊻ (y_ ⊻ z_)</leibniz-equation>
 
 <h4>Simplification rules</h4>
 
 <h5>Eliminate NOT and OR</h5>
 
 <p>NOT is replaced by XOR with ⊤: </p>
-<leibniz-rule class="tab">¬(x_:𝔹) ⇒ ⊤ ⊻ x_</leibniz-rule>
+<leibniz-rule class="block">¬(x_:𝔹) ⇒ ⊤ ⊻ x_</leibniz-rule>
 
 <p>OR is replaced by XOR and AND: </p>
-<leibniz-rule class="tab">(x_:𝔹) ∨ (y_:𝔹) ⇒ x_ ⊻ y_ ⊻ (x_ ∧ y_)</leibniz-rule>
+<leibniz-rule class="block">(x_:𝔹) ∨ (y_:𝔹) ⇒ x_ ⊻ y_ ⊻ (x_ ∧ y_)</leibniz-rule>
 
 <h4>Simplify AND relations</h4>
 
 <p>AND is ⊥ if one of its arguments is ⊥: </p>
-<leibniz-rule class="tab">(x_:𝔹) ∧ ⊥ ⇒ ⊥</leibniz-rule>
-<leibniz-rule class="tab">⊥ ∧ (x_:𝔹) ⇒ ⊥</leibniz-rule>
+<leibniz-rule class="block">(x_:𝔹) ∧ ⊥ ⇒ ⊥</leibniz-rule>
+<leibniz-rule class="block">⊥ ∧ (x_:𝔹) ⇒ ⊥</leibniz-rule>
 
 <p>If one argument of AND is ⊤, the result is the other argument: </p>
-<leibniz-rule class="tab">(x_:𝔹) ∧ ⊤ ⇒ x_</leibniz-rule>
-<leibniz-rule class="tab">⊤ ∧ (x_:𝔹) ⇒ x_</leibniz-rule>
+<leibniz-rule class="block">(x_:𝔹) ∧ ⊤ ⇒ x_</leibniz-rule>
+<leibniz-rule class="block">⊤ ∧ (x_:𝔹) ⇒ x_</leibniz-rule>
 
 <p> If the two arguments to AND are equal, the result is any of the arguments: </p>
-<leibniz-rule class="tab">(x_:𝔹) ∧ x_ ⇒ x_</leibniz-rule>
+<leibniz-rule class="block">(x_:𝔹) ∧ x_ ⇒ x_</leibniz-rule>
 
 <h4>Simplify XOR relations</h4>
 
 <p>XOR with ⊥ leaves truth values unchanged: </p>
-<leibniz-rule class="tab">(x_:𝔹) ⊻ ⊥ ⇒ x_</leibniz-rule>
-<leibniz-rule class="tab">⊥ ⊻ (x_:𝔹) ⇒ x_</leibniz-rule>
+<leibniz-rule class="block">(x_:𝔹) ⊻ ⊥ ⇒ x_</leibniz-rule>
+<leibniz-rule class="block">⊥ ⊻ (x_:𝔹) ⇒ x_</leibniz-rule>
 
 <p>If the two arguments to XOR are equal, the result is ⊥: </p>
-<leibniz-rule class="tab">(x_:𝔹) ⊻ x_ ⇒ ⊥</leibniz-rule>
+<leibniz-rule class="block">(x_:𝔹) ⊻ x_ ⇒ ⊥</leibniz-rule>
 
 <p>Normalize combinations of XOR and AND: </p>
-<leibniz-rule class="tab">(x_:𝔹) ∧ ((y_:𝔹) ⊻ (z_:𝔹)) ⇒ (x_ ∧ y_) ⊻ (x_ ∧ z_)</leibniz-rule>
+<leibniz-rule class="block">(x_:𝔹) ∧ ((y_:𝔹) ⊻ (z_:𝔹)) ⇒ (x_ ∧ y_) ⊻ (x_ ∧ z_)</leibniz-rule>

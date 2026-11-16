@@ -23,7 +23,7 @@
 (views:defview 👀population-time-series (data lv-numerical-solution)
   (plotly:plot-view
    (plotly:make-plot
-    (loop for var in '("x≅e" "y≅e")
+    (loop for var in '("x≅" "y≅")
           for label in '("Rabbits" "Foxes")
           collect (plotly:scatter
                     :x (td:column data "t")
@@ -40,8 +40,8 @@
   (plotly:plot-view
    (plotly:make-plot
     (list (plotly:scatter
-            :x (td:column data "x≅e")
-            :y (td:column data "y≅e")
+            :x (td:column data "x≅")
+            :y (td:column data "y≅")
             :mode "lines"
             :line (:color "green")))
     (plotly:layout
@@ -56,6 +56,16 @@
               :context (find-context "leibniz-examples"
                                      "The Lotka-Volterra equations")
               :relations (list "lvx/euler" "lvy/euler" "time/euler")
+              :substitutions (list (format nil "Δt ⇒ ~a" time-step))))
+         (solution (solve-recurrence-relations rr nsteps)))
+    (change-class solution 'lv-numerical-solution)))
+
+(defun solve-lv/symplectic (time-step nsteps)
+  (declare (type rational time-step))
+  (let* ((rr (make-recurrence-relations
+              :context (find-context "leibniz-examples"
+                                     "The Lotka-Volterra equations")
+              :relations (list "lvx/symplectic" "lvy/symplectic" "time/symplectic")
               :substitutions (list (format nil "Δt ⇒ ~a" time-step))))
          (solution (solve-recurrence-relations rr nsteps)))
     (change-class solution 'lv-numerical-solution)))

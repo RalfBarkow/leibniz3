@@ -11,92 +11,92 @@
 <br>
 
 <p>Function application is denoted by square brackets: </p>
-<leibniz-operator class="tab">ℝ→ℝ[ℝ] : ℝ</leibniz-operator>
+<leibniz-operator class="block">ℝ→ℝ[ℝ] : ℝ</leibniz-operator>
 
 <br>
 
 <p>Functions can be composed: </p>
-<leibniz-operator class="tab">ℝ→ℝ ⚬ ℝ→ℝ : ℝ→ℝ</leibniz-operator>
-<leibniz-rule class="tab">f_:ℝ→ℝ, g_:ℝ→ℝ, x_:ℝ, (f_ ⚬ g_)[x_] ⇒ f_[g_[x_]]</leibniz-rule>
+<leibniz-operator class="block">ℝ→ℝ ⚬ ℝ→ℝ : ℝ→ℝ</leibniz-operator>
+<leibniz-rule class="block">f_:ℝ→ℝ, g_:ℝ→ℝ, x_:ℝ, (f_ ⚬ g_)[x_] ⇒ f_[g_[x_]]</leibniz-rule>
 
 <br>
 
 <p>The sum, difference, and product of two functions are functions: </p>
-<leibniz-operator class="tab">ℝ→ℝ + ℝ→ℝ : ℝ→ℝ</leibniz-operator>
-<leibniz-operator class="tab">ℝ→ℝ - ℝ→ℝ : ℝ→ℝ</leibniz-operator>
-<leibniz-operator class="tab">ℝ→ℝ × ℝ→ℝ : ℝ→ℝ</leibniz-operator>
+<leibniz-operator class="block">ℝ→ℝ + ℝ→ℝ : ℝ→ℝ</leibniz-operator>
+<leibniz-operator class="block">ℝ→ℝ - ℝ→ℝ : ℝ→ℝ</leibniz-operator>
+<leibniz-operator class="block">ℝ→ℝ × ℝ→ℝ : ℝ→ℝ</leibniz-operator>
 
 <p>Addition and multiplication are commutative and associative: </p>
-<leibniz-equation class="tab">f_:ℝ→ℝ, g_:ℝ→ℝ, f_ + g_ = g_ + f_</leibniz-equation>
-<leibniz-equation class="tab">f_:ℝ→ℝ, g_:ℝ→ℝ, f_ × g_ = g_ × f_</leibniz-equation>
-<leibniz-equation class="tab">
+<leibniz-equation class="block">f_:ℝ→ℝ, g_:ℝ→ℝ, f_ + g_ = g_ + f_</leibniz-equation>
+<leibniz-equation class="block">f_:ℝ→ℝ, g_:ℝ→ℝ, f_ × g_ = g_ × f_</leibniz-equation>
+<leibniz-equation class="block">
   f_:ℝ→ℝ, g_:ℝ→ℝ, h_:ℝ→ℝ, (f_ + g_) + h_ = f_ + (g_ + h_)
 </leibniz-equation>
-<leibniz-equation class="tab"
+<leibniz-equation class="block"
 >f_:ℝ→ℝ, g_:ℝ→ℝ, h_:ℝ→ℝ, (f_ × g_) × h_ = f_ × (g_ × h_)
 </leibniz-equation>
 
 <p>Addition is distributive over multiplication: </p>
-<leibniz-equation class="tab">
+<leibniz-equation class="block">
   f_:ℝ→ℝ, g_:ℝ→ℝ, h_:ℝ→ℝ, f_ × (g_ + h_) = (f_ × g_) + (f_ × h_)
 </leibniz-equation>
 
 <p>Function application is defined as: </p>
-<leibniz-rule class="tab">
+<leibniz-rule class="block">
   f_:ℝ→ℝ, g_:ℝ→ℝ, x_:ℝ, (f_ + g_)[x_] ⇒ f_[x_] + g_[x_]
 </leibniz-rule>
-<leibniz-rule class="tab">
+<leibniz-rule class="block">
   f_:ℝ→ℝ, g_:ℝ→ℝ, x_:ℝ, (f_ - g_)[x_] ⇒ f_[x_] - g_[x_]
 </leibniz-rule>
-<leibniz-rule class="tab">
+<leibniz-rule class="block">
   f_:ℝ→ℝ, g_:ℝ→ℝ, x_:ℝ, (f_ × g_)[x_] ⇒ f_[x_] × g_[x_]
 </leibniz-rule>
 
 <br>
 
 <p>The sum, difference, product, and quotient of a function and a number is a function: </p>
-<leibniz-operator class="tab">ℝ→ℝ + ℝ : ℝ→ℝ</leibniz-operator>
-<leibniz-operator class="tab">ℝ + ℝ→ℝ : ℝ→ℝ</leibniz-operator>
-<leibniz-operator class="tab">ℝ→ℝ - ℝ : ℝ→ℝ</leibniz-operator>
-<leibniz-operator class="tab">ℝ - ℝ→ℝ : ℝ→ℝ</leibniz-operator>
-<leibniz-operator class="tab">ℝ→ℝ × ℝ : ℝ→ℝ</leibniz-operator>
-<leibniz-operator class="tab">ℝ × ℝ→ℝ : ℝ→ℝ</leibniz-operator>
-<leibniz-operator class="tab">ℝ→ℝ ÷ ℝ.nz : ℝ→ℝ</leibniz-operator>
+<leibniz-operator class="block">ℝ→ℝ + ℝ : ℝ→ℝ</leibniz-operator>
+<leibniz-operator class="block">ℝ + ℝ→ℝ : ℝ→ℝ</leibniz-operator>
+<leibniz-operator class="block">ℝ→ℝ - ℝ : ℝ→ℝ</leibniz-operator>
+<leibniz-operator class="block">ℝ - ℝ→ℝ : ℝ→ℝ</leibniz-operator>
+<leibniz-operator class="block">ℝ→ℝ × ℝ : ℝ→ℝ</leibniz-operator>
+<leibniz-operator class="block">ℝ × ℝ→ℝ : ℝ→ℝ</leibniz-operator>
+<leibniz-operator class="block">ℝ→ℝ ÷ ℝ.nz : ℝ→ℝ</leibniz-operator>
 
 <p>Addition and multiplication are commutative and associative: </p>
-<leibniz-equation class="tab">f_:ℝ→ℝ, p_:ℝ, f_ + p_ = p_ + f_</leibniz-equation>
-<leibniz-equation class="tab">f_:ℝ→ℝ, p_:ℝ, f_ × p_ = p_ × f_</leibniz-equation>
+<leibniz-equation class="block">f_:ℝ→ℝ, p_:ℝ, f_ + p_ = p_ + f_</leibniz-equation>
+<leibniz-equation class="block">f_:ℝ→ℝ, p_:ℝ, f_ × p_ = p_ × f_</leibniz-equation>
 
 <p>Addition is distributive over multiplication: </p>
-<leibniz-equation class="tab">
+<leibniz-equation class="block">
   f_:ℝ→ℝ, g_:ℝ→ℝ, p_:ℝ, p_ × (f_ + g_) = (p_ × f_) + (p_ × g_)
 </leibniz-equation>
 
 <p>Function application is defined as: </p>
-<leibniz-rule class="tab">
+<leibniz-rule class="block">
   f_:ℝ→ℝ, p_:ℝ, x_:ℝ, (f_ + p_)[x_] ⇒ f_[x_] + p_
 </leibniz-rule>
-<leibniz-rule class="tab">
+<leibniz-rule class="block">
   f_:ℝ→ℝ, p_:ℝ, x_:ℝ, (p_ + f_)[x_] ⇒ p_ + f_[x_]
 </leibniz-rule>
-<leibniz-rule class="tab">
+<leibniz-rule class="block">
   f_:ℝ→ℝ, p_:ℝ, x_:ℝ, (f_ - p_)[x_] ⇒ f_[x_] - p_
 </leibniz-rule>
-<leibniz-rule class="tab">
+<leibniz-rule class="block">
   f_:ℝ→ℝ, p_:ℝ, x_:ℝ, (p_ - f_)[x_] ⇒ p_ - f_[x_]
 </leibniz-rule>
-<leibniz-rule class="tab">
+<leibniz-rule class="block">
   f_:ℝ→ℝ, p_:ℝ, x_:ℝ, (f_ × p_)[x_] ⇒ f_[x_] × p_
 </leibniz-rule>
-<leibniz-rule class="tab">
+<leibniz-rule class="block">
   f_:ℝ→ℝ, p_:ℝ, x_:ℝ, (p_ × f_)[x_] ⇒ p_ × f_[x_]
 </leibniz-rule>
-<leibniz-rule class="tab">
+<leibniz-rule class="block">
   f_:ℝ→ℝ, p_:ℝ.nz, x_:ℝ, (f_ ÷ p_)[x_] ⇒ f_[x_] ÷ p_
 </leibniz-rule>
 
 <br>
 
 <p>The derivative operator for functions of one variable is defined as
-  <leibniz-operator class="tab">𝒟(ℝ→ℝ) : ℝ→ℝ</leibniz-operator>
+  <leibniz-operator class="block">𝒟(ℝ→ℝ) : ℝ→ℝ</leibniz-operator>
 </p>
