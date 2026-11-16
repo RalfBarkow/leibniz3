@@ -275,8 +275,8 @@
                                     (views:esc ":")
                                     (loop for sort in (cdr var)
                                           do (views:html-representation sort)
-                                             (views:esc ", ")))))
-                  (views:esc " "))
+                                             (views:esc ", "))))))
+           (views:str " ")
            (views:html
              (:span :class "rule-pattern avoid-break"
                     (views:html-representation (pattern-of rule)))
@@ -328,6 +328,7 @@
                                     (loop for sort in (cdr var)
                                           do (views:html-representation sort)
                                              (views:esc ", "))))))
+           (views:str " ")
            (views:html
              (:span :class "equation-left-pattern avoid-break"
                     (views:html-representation (left-pattern-of equation)))
