@@ -33,7 +33,7 @@
 (defparameter *integers*
   (page-context :hyperbook "number-tests"
                 :page "integers-with-non-literal"
-                :imports '(("leibniz" . "Integers"))
+                :imports '(("leibniz-examples" . "Integers"))
                 :ops '("an-integer : ℕ")))
 
 (test integer-arithmetic
@@ -97,7 +97,7 @@
 (defparameter *rationals*
   (page-context :hyperbook "number-tests"
                 :page "rationals-with-non-literals"
-                :imports '(("leibniz" . "Rational numbers"))
+                :imports '(("leibniz-examples" . "Rational numbers"))
                 :ops '("an-integer : ℕ"
                        "a-rational : ℚ")))
 
@@ -156,7 +156,7 @@
 (defparameter *floats*
   (page-context :hyperbook "number-tests"
                 :page "floats-with-non-literals"
-                :imports '(("leibniz" . "Floating-point numbers"))
+                :imports '(("leibniz-examples" . "Floating-point numbers"))
                 :ops '("a-float : FP64")))
 
 (test float-arithmetic

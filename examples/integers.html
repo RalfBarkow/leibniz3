@@ -1,0 +1,206 @@
+<h1>Integers</h1>
+
+<p>Imports <leibniz-import page="Integers" hyperbook="leibniz" />, which defines the sort hierarchy for integers and makes literals available.
+</p>
+
+<h4>Arithmetic</h4>
+
+<h5>Addition</h5>
+
+<p>The sum of two integers is an integer: </p>
+<leibniz-operator class="block">ℤ + ℤ : ℤ</leibniz-operator>
+
+<p>Several special cases for subsorts deserve specific definitions: </p>
+<leibniz-operator class="block">ℕ + ℕ : ℕ</leibniz-operator>
+<leibniz-operator class="block">ℕ.nz + ℕ.nz : ℕ.nz</leibniz-operator>
+<leibniz-operator class="block">ℕ.nz + ℕ : ℕ.nz</leibniz-operator>
+<leibniz-operator class="block">ℕ + ℕ.nz : ℕ.nz</leibniz-operator>
+
+<p>Addition is commutative: </p>
+<leibniz-equation class="block">
+  x_:ℤ, y_:ℤ, x_ + y_ = y_ + x_
+</leibniz-equation>
+<p>and associative: </p>
+<leibniz-equation class="block">
+  x_:ℤ, y_:ℤ, z_:ℤ, (x_ + y_) + z_ = x_ + (y_ + z_)
+</leibniz-equation>
+
+<h6>Rules</h6>
+
+<p>Eliminate zeros: </p>
+<leibniz-rule class="block">
+  x_:ℤ + zero_:zero ⇒ x_
+</leibniz-rule>
+<leibniz-rule class="block">
+  zero_:zero + x_:ℤ ⇒ x_
+</leibniz-rule>
+
+<p>Evaluation for literal terms: </p>
+<leibniz-rule class="block">
+  x_:ℤ + y_:ℤ ⇒ Lisp:(cl:+ x_ y_)
+</leibniz-rule> 
+
+<h5>Subtraction</h5>
+
+<p>The different between two integers is an integer: </p>
+<leibniz-operator class="block">ℤ - ℤ : ℤ</leibniz-operator>
+
+<p>An important special case is: </p>
+<leibniz-operator class="block">ℕ.nz - one : ℕ</leibniz-operator>
+
+<p>The negative of an integer is an integer: </p>
+<leibniz-operator class="block">-(ℤ) : ℤ</leibniz-operator>
+
+<p>Two important special cases are: </p>
+<leibniz-operator class="block">-(ℕ.nz) : ℤ.nz</leibniz-operator>
+<leibniz-operator class="block">-(ℤ.nz) : ℤ.nz</leibniz-operator>
+
+<h6>Rules</h6>
+
+<p>Eliminate zeros: </p>
+<leibniz-rule class="block">
+  x_:ℤ - zero_:zero ⇒ x_
+</leibniz-rule>
+<leibniz-rule class="block">
+  zero_:zero - x_:ℤ ⇒ -(x_)
+</leibniz-rule>
+
+<p>Evaluation for literal terms: </p>
+<leibniz-rule class="block">
+  x_:ℤ - y_:ℤ ⇒ Lisp:(cl:- x_ y_)
+</leibniz-rule> 
+
+<h5>Multiplication</h5>
+
+<p>The product of two integers is an integer: </p>
+<leibniz-operator class="block">ℤ × ℤ : ℤ</leibniz-operator>
+
+<p>Important special cases for subsorts: </p>
+<leibniz-operator class="block">ℕ × ℕ : ℕ</leibniz-operator>
+<leibniz-operator class="block">ℕ.nz × ℕ.nz : ℕ.nz</leibniz-operator>
+<leibniz-operator class="block">ℤ.nz × ℤ.nz : ℤ.nz</leibniz-operator>
+
+<p>Multiplication is commutative: </p>
+<leibniz-equation class="block">
+  x_:ℤ, y_:ℤ, x_ × y_ = y_ × x_
+</leibniz-equation>
+<p>and associative: </p>
+<leibniz-equation class="block">
+  x_:ℤ, y_:ℤ, z_:ℤ, (x_ × y_) × z_ = x_ × (y_ × z_)
+</leibniz-equation>
+
+<p>Addition is distributive over multiplication: </p>
+<leibniz-equation class="block">
+  x_:ℤ, y_:ℤ, z_:ℤ, x_ × (y_ + z_) = (x_ × y_) + (x_ × z_)
+</leibniz-equation>
+
+<h6>Rules</h6>
+
+<p>Eliminate zeros: </p>
+<leibniz-rule class="block">
+  x_:ℤ × zero_:zero ⇒ 0
+</leibniz-rule>
+<leibniz-rule class="block">
+  zero_:zero × x_:ℤ ⇒ 0
+</leibniz-rule>
+
+<p>Eliminate ones: </p>
+<leibniz-rule class="block">
+  x_:ℤ × one_:one ⇒ x_
+</leibniz-rule>
+<leibniz-rule class="block">
+  one_:one × x_:ℤ ⇒ x_
+</leibniz-rule>
+
+<p>Evaluation for literal terms: </p>
+<leibniz-rule class="block">
+  x_:ℤ × y_:ℤ ⇒ Lisp:(cl:* x_ y_)
+</leibniz-rule> 
+
+<h5>Division</h5>
+
+<p>Integer division yields a quotient: </p>
+<leibniz-operator class="block">ℤ div ℤ.nz : ℤ</leibniz-operator>
+<p>and a remainder: </p>
+<leibniz-operator class="block">ℤ rem ℤ.nz : ℤ</leibniz-operator>
+
+<p>Special cases for the natural numbers: </p>
+<leibniz-operator class="block">ℕ div ℕ.nz : ℕ</leibniz-operator>
+<leibniz-operator class="block">ℕ rem ℕ.nz : ℕ</leibniz-operator>
+
+<h6>Rules</h6>
+
+<p>Eliminate zeros: </p>
+<leibniz-rule class="block">
+  zero_:zero div x_:ℤ.nz ⇒ 0
+</leibniz-rule>
+<leibniz-rule class="block">
+  zero_:zero rem x_:ℤ.nz ⇒ 0
+</leibniz-rule>
+
+<p>Eliminate ones: </p>
+<leibniz-rule class="block">
+  x_:ℤ div one_:one ⇒ x_
+</leibniz-rule>
+<leibniz-rule class="block">
+  x_:ℤ rem one_:one ⇒ 0
+</leibniz-rule>
+
+<p>Evaluation for literal terms: </p>
+<leibniz-rule class="block">
+  x_:ℤ div y_:ℤ.nz ⇒ Lisp:(cl:truncate x_ y_)
+</leibniz-rule> 
+<leibniz-rule class="block">
+  x_:ℤ rem y_:ℤ.nz ⇒ Lisp:(cl:rem x_ y_)
+</leibniz-rule>
+
+<h5>Exponentiation</h5>
+
+<p>Exponentiation is defined for all integers with non-negative integer powers: </p>
+<leibniz-operator class="block">ℤ^(ℕ) : ℤ</leibniz-operator>
+
+<p>Special cases for subsorts: </p>
+<leibniz-operator class="block">ℕ^(ℕ) : ℕ</leibniz-operator>
+<leibniz-operator class="block">ℕ.nz^(ℕ) : ℕ.nz</leibniz-operator>
+<leibniz-operator class="block">ℤ.nz^(ℕ) : ℤ.nz</leibniz-operator>
+
+<h6>Rules</h6>
+
+<p>Eliminate zeros: </p>
+<leibniz-rule class="block">
+  x_:ℤ^(zero_:zero) ⇒ 1
+</leibniz-rule>
+<leibniz-rule class="block">
+  zero_:zero^(x_:ℕ.nz) ⇒ 0
+</leibniz-rule>
+
+<p>Eliminate ones: </p>
+<leibniz-rule class="block">
+  x_:ℤ.nz^(one_:one) ⇒ x_
+</leibniz-rule>
+
+<p>Evaluation for literal terms: </p>
+<leibniz-rule class="block">
+  x_:ℤ^(y_:ℕ.nz) ⇒ Lisp:(cl:expt x_ y_)
+</leibniz-rule>
+
+<h4>Comparison</h4>
+
+<leibniz-operator class="block">ℤ < ℤ : 𝔹</leibniz-operator>
+<leibniz-operator class="block">ℤ > ℤ : 𝔹</leibniz-operator>
+<leibniz-operator class="block">ℤ ≤ ℤ : 𝔹</leibniz-operator>
+<leibniz-operator class="block">ℤ ≥ ℤ : 𝔹</leibniz-operator>
+
+<p>Evaluation rules for literal terms: </p>
+<leibniz-rule class="block">
+  x_:ℤ < y_:ℤ ⇒ Lisp:(cl:< x_ y_)
+</leibniz-rule>
+<leibniz-rule class="block">
+  x_:ℤ > y_:ℤ ⇒ Lisp:(cl:> x_ y_)
+</leibniz-rule>
+<leibniz-rule class="block">
+  x_:ℤ ≤ y_:ℤ ⇒ Lisp:(cl:<= x_ y_)
+</leibniz-rule>
+<leibniz-rule class="block">
+  x_:ℤ ≥ y_:ℤ ⇒ Lisp:(cl:>= x_ y_)
+</leibniz-rule>
