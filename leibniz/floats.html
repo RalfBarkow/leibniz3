@@ -5,7 +5,10 @@
 
 <br>
 
-<p>Requires special terms (<leibniz-builtin>floats</leibniz-builtin>) that cannot be implemented in Leibniz itself. Floating-point number literals must contain either a decimal point or an exponent to distinguish them from <a page="Integers">integers</a>. Examples of floating-point numbers: <leibniz-term>1.0</leibniz-term>, <leibniz-term>1e0</leibniz-term>, <leibniz-term>-2.5</leibniz-term>, <leibniz-term>42.0</leibniz-term>, <leibniz-term>0.03</leibniz-term>, <leibniz-term>3e-2</leibniz-term>.
+<p>Uses literal <leibniz-builtin>floats</leibniz-builtin>.
+</p>
+
+<p>Floating-point number literals must contain either a decimal point or an exponent to distinguish them from <a page="Integers">integers</a>. Examples of floating-point numbers: <leibniz-term>1.0</leibniz-term>, <leibniz-term>1e0</leibniz-term>, <leibniz-term>-2.5</leibniz-term>, <leibniz-term>42.0</leibniz-term>, <leibniz-term>0.03</leibniz-term>, <leibniz-term>3e-2</leibniz-term>.
 </p>
 
 <br>
@@ -35,97 +38,3 @@
 
 <p>The current implementation of Leibniz does not contain other precisions, nor IEEE decimal floating-point numbers.
 </p>
-
-<h4>Arithmetic</h4>
-
-<h5>Addition</h5>
-
-<p>The sum of two FP64 is an FP64: </p>
-<leibniz-operator class="block">FP64 +. FP64 : FP64</leibniz-operator>
-
-<p>Addition is commutative: </p>
-<leibniz-equation class="block">
-  x_:FP64, y_:FP64, x_ +. y_ = y_ +. x_
-</leibniz-equation>
-<p>but <i>not</i> associative. </p>
-
-<h6>Rules</h6>
-
-<p>Evaluation for literal terms: </p>
-<leibniz-rule class="block">
-  x_:FP64 +. y_:FP64 ⇒ Lisp:(cl:+ x_ y_)
-</leibniz-rule> 
-
-<h5>Subtraction</h5>
-
-<p>The difference of two FP64 is an FP64: </p>
-<leibniz-operator class="block">FP64 -. FP64 : FP64</leibniz-operator>
-
-<h6>Rules</h6>
-
-<p>Evaluation for literal terms: </p>
-<leibniz-rule class="block">
-  x_:FP64 -. y_:FP64 ⇒ Lisp:(cl:- x_ y_)
-</leibniz-rule> 
-
-<h5>Multiplication</h5>
-
-<p>The product of two FP64 is an FP64: </p>
-<leibniz-operator class="block">FP64 ×. FP64 : FP64</leibniz-operator>
-
-<h6>Rules</h6>
-
-<p>Evaluation for literal terms: </p>
-<leibniz-rule class="block">
-  x_:FP64 ×. y_:FP64 ⇒ Lisp:(cl:* x_ y_)
-</leibniz-rule> 
-
-<h5>Division</h5>
-
-<p>The quotient of two FP64 is an FP64: </p>
-<leibniz-operator class="block">FP64 ÷. FP64 : FP64</leibniz-operator>
-
-<h6>Rules</h6>
-
-<p>Evaluation for literal terms: </p>
-<leibniz-rule class="block">
-  x_:FP64 ÷. y_:FP64 ⇒ Lisp:(cl:/ x_ y_)
-</leibniz-rule> 
-
-<h5>Exponentiation</h5>
-
-<p>Exponentiation is defined for any FP64 base with an integer exponent: </p>
-<leibniz-operator class="block">expt.(FP64, ℤ) : FP64</leibniz-operator>
-<p>and also for a FP64.p base and any FP64 exponent: </p>
-<leibniz-operator class="block">expt.(FP64.p, FP64) : FP64</leibniz-operator>
-
-<h6>Rules</h6>
-
-<p>Evaluate for literals: </p>
-<leibniz-rule class="block">
-  expt.(x_:FP64, y_:ℤ) ⇒ Lisp:(cl:expt x_ y_)
-</leibniz-rule>
-<leibniz-rule class="block">
-  expt.(x_:FP64.p, y_:FP64) ⇒ Lisp:(cl:expt x_ y_)
-</leibniz-rule>
-
-<h4>Comparison</h4>
-
-<leibniz-operator class="block">FP64 < FP64 : 𝔹</leibniz-operator>
-<leibniz-operator class="block">FP64 > FP64 : 𝔹</leibniz-operator>
-<leibniz-operator class="block">FP64 ≤ FP64 : 𝔹</leibniz-operator>
-<leibniz-operator class="block">FP64 ≥ FP64 : 𝔹</leibniz-operator>
-
-<p>Evaluation rules for literal terms: </p>
-<leibniz-rule class="block">
-  x_:FP64 < y_:FP64 ⇒ Lisp:(cl:< x_ y_)
-</leibniz-rule>
-<leibniz-rule class="block">
-  x_:FP64 > y_:FP64 ⇒ Lisp:(cl:> x_ y_)
-</leibniz-rule>
-<leibniz-rule class="block">
-  x_:FP64 ≤ y_:FP64 ⇒ Lisp:(cl:<= x_ y_)
-</leibniz-rule>
-<leibniz-rule class="block">
-  x_:FP64 ≥ y_:FP64 ⇒ Lisp:(cl:>= x_ y_)
-</leibniz-rule>

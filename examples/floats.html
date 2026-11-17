@@ -1,0 +1,98 @@
+<h1>Floating-point numbers</h1>
+
+<p>Imports <leibniz-import page="Floating-point numbers" hyperbook="leibniz" />, which defines the sort hierarchy for floats and makes float literals available.
+</p>
+
+<h4>Arithmetic</h4>
+
+<h5>Addition</h5>
+
+<p>The sum of two <leibniz-sort>FP64</leibniz-sort> is an <leibniz-sort>FP64</leibniz-sort>: </p>
+<leibniz-operator class="block">FP64 +. FP64 : FP64</leibniz-operator>
+
+<p>Addition is commutative: </p>
+<leibniz-equation class="block">
+  x_:FP64, y_:FP64, x_ +. y_ = y_ +. x_
+</leibniz-equation>
+<p>but <i>not</i> associative. </p>
+
+<h6>Rules</h6>
+
+<p>Evaluation for literal terms: </p>
+<leibniz-rule class="block">
+  x_:FP64 +. y_:FP64 ⇒ Lisp:(cl:+ x_ y_)
+</leibniz-rule> 
+
+<h5>Subtraction</h5>
+
+<p>The difference of two <leibniz-sort>FP64</leibniz-sort> is an <leibniz-sort>FP64</leibniz-sort>: </p>
+<leibniz-operator class="block">FP64 -. FP64 : FP64</leibniz-operator>
+
+<h6>Rules</h6>
+
+<p>Evaluation for literal terms: </p>
+<leibniz-rule class="block">
+  x_:FP64 -. y_:FP64 ⇒ Lisp:(cl:- x_ y_)
+</leibniz-rule> 
+
+<h5>Multiplication</h5>
+
+<p>The product of two <leibniz-sort>FP64</leibniz-sort> is an <leibniz-sort>FP64</leibniz-sort>: </p>
+<leibniz-operator class="block">FP64 ×. FP64 : FP64</leibniz-operator>
+
+<h6>Rules</h6>
+
+<p>Evaluation for literal terms: </p>
+<leibniz-rule class="block">
+  x_:FP64 ×. y_:FP64 ⇒ Lisp:(cl:* x_ y_)
+</leibniz-rule> 
+
+<h5>Division</h5>
+
+<p>The quotient of two <leibniz-sort>FP64</leibniz-sort> is an <leibniz-sort>FP64</leibniz-sort>: </p>
+<leibniz-operator class="block">FP64 ÷. FP64 : FP64</leibniz-operator>
+
+<h6>Rules</h6>
+
+<p>Evaluation for literal terms: </p>
+<leibniz-rule class="block">
+  x_:FP64 ÷. y_:FP64 ⇒ Lisp:(cl:/ x_ y_)
+</leibniz-rule> 
+
+<h5>Exponentiation</h5>
+
+<p>Exponentiation is defined for any <leibniz-sort>FP64</leibniz-sort> base with an integer exponent: </p>
+<leibniz-operator class="block">expt.(FP64, ℤ) : FP64</leibniz-operator>
+<p>and also for a <leibniz-sort>FP64.p</leibniz-sort> base and any <leibniz-sort>FP64</leibniz-sort> exponent: </p>
+<leibniz-operator class="block">expt.(FP64.p, FP64) : FP64</leibniz-operator>
+
+<h6>Rules</h6>
+
+<p>Evaluate for literals: </p>
+<leibniz-rule class="block">
+  expt.(x_:FP64, y_:ℤ) ⇒ Lisp:(cl:expt x_ y_)
+</leibniz-rule>
+<leibniz-rule class="block">
+  expt.(x_:FP64.p, y_:FP64) ⇒ Lisp:(cl:expt x_ y_)
+</leibniz-rule>
+
+<h4>Comparison</h4>
+
+<leibniz-operator class="block">FP64 < FP64 : 𝔹</leibniz-operator>
+<leibniz-operator class="block">FP64 > FP64 : 𝔹</leibniz-operator>
+<leibniz-operator class="block">FP64 ≤ FP64 : 𝔹</leibniz-operator>
+<leibniz-operator class="block">FP64 ≥ FP64 : 𝔹</leibniz-operator>
+
+<p>Evaluation rules for literal terms: </p>
+<leibniz-rule class="block">
+  x_:FP64 < y_:FP64 ⇒ Lisp:(cl:< x_ y_)
+</leibniz-rule>
+<leibniz-rule class="block">
+  x_:FP64 > y_:FP64 ⇒ Lisp:(cl:> x_ y_)
+</leibniz-rule>
+<leibniz-rule class="block">
+  x_:FP64 ≤ y_:FP64 ⇒ Lisp:(cl:<= x_ y_)
+</leibniz-rule>
+<leibniz-rule class="block">
+  x_:FP64 ≥ y_:FP64 ⇒ Lisp:(cl:>= x_ y_)
+</leibniz-rule>
