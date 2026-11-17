@@ -178,9 +178,10 @@
   (string-equal name "leibniz-import"))
 
 (plump:define-tag-printer leibniz-import-tag (element)
-  (let* ((page-id (plump:get-attribute element "page"))
+  (let* ((current-hb-id (-> hb:*current-hyperbook* hb:id-of))
+         (page-id (plump:get-attribute element "page"))
          (hb-id (or (plump:get-attribute element "hyperbook")
-                    (-> hb:*current-hyperbook* hb:id-of)))
+                    current-hb-id))
          (page (hb:find-page hb-id page-id))
          (label (format nil "Page ~S in hyperbook ~S" page-id hb-id)))
     (views:html
@@ -196,7 +197,13 @@
                          (t
                           (views:html
                             (:span :class "leibniz-error"
-                                   (views:object-ref page))))))))
+                                   (views:object-ref page)))))
+                       (unless (equal hb-id current-hb-id)
+                         (views:html
+                           (:small
+                            (views:esc " (")
+                            (views:object-ref (hb:hyperbook-of page))
+                            (views:esc ")")))))))
   t)
 
 (plump:define-tag-dispatcher (leibniz-builtin-tag *leibniz-tags*) (name)

@@ -88,6 +88,19 @@ derived from them. They can be declarations, context items, or errors.")))
                            (hd:load-page page)
                            (build-context page)
                            t))))
+
+;;
+;; Show the hyperbook title in the inspector pane
+;;
+
+(defmethod views:title-bar-representation ((page leibniz-html-page))
+  (views:html
+    (views:esc (hb:title-of page))
+    (:small
+     (views:esc " (")
+     (views:esc (hb:title-of (hb:hyperbook-of page)))
+     (views:esc ")"))))
+
 ;;
 ;; Declaration view on pages
 ;;
