@@ -1,0 +1,19 @@
+<h1>Leibniz is not a computer algebra system</h1>
+
+<p>The most visible difference between Leibniz and a programming language is that Leibniz is used to write mathematical equations. Symbolic expressions that represent mathematical concepts. So maybe Leibniz is more like a computer algebra system, such as <a href="https://maxima.sourceforge.io/">Maxima</a>, <a href="https://github.com/gap-system/gap">Gap</a>, <a href="https://fricas.github.io/">FriCAS</a> and many others?
+</p>
+
+<p>The answer to this question is mostly "no", though not a categorical "no". Leibniz has a small subset of the functionality usually associated with computer algebra systems. But if you do view Leibniz as a computer algebra system, you will rapidly conclude that it's a very weak one.
+</p>
+
+<p>The main difference is that Leibniz is a <i>notation</i>, whereas computer algebra systems are <i>computational tools</i>. When you use a computer algebra system, you ask it questions and it provides (more or less helpful) answers. Each computer algebra system has its own notation used for questions and answers. The notation is an almost accidental construct: it is necessary for interacting with the system, but it's not its central aspect. No computer algebra system encourages you to use its notation for other purposes, or with other tools.
+</p>
+
+<p>Leibniz takes the opposite stance: it's the notation that matters, and the symbolic manipulation tool aspect is an accidental construct, introduced to make the notation useful. Many different tools could use Leibniz as a notation.
+</p>
+
+<p>There is also a fundamental difference in attitude between Leibniz and most (but not all) computer algebra systems. Computer algebra systems behave like oracles: you get an answer to your question, but no explanation whatsoever. The answer is usually the outcome of the application of sophisticated and little-known algorithms, but you aren't told what these algorithms are, why one was used rather than another, or what the possible implicit assumptions of an algorithm are. Leibniz, in contrast, goes for transparency above all. You may not get the answer you were hoping for, but for everything that Leibniz tells you, you can see the code with a few clicks.
+</p>
+
+<p>Ideally, someone would write a computer algebra system using Leibniz as its notation for questions and answers. If that someone fully adopted the Leibniz attitude, the resulting computer algebra system would provide not only an answer, but a complete trace of its computations, with references to the methods being applied, all in Leibniz.
+</p>

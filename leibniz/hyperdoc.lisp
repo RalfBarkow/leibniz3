@@ -19,7 +19,7 @@
   :subdirectory "leibniz"
   ;; The id of the main page of the Hyperdoc. This is the page
   ;; displayed when you open a Hyperdoc.
-  :main-page-id "Leibniz"
+  :main-page-id "Leibniz in a nutshell"
   ;; The list of tool identifiers (optional).
   :tools '()
   ;; The list of data objects (a list of (var-symbol . "Title") pairs)
