@@ -218,5 +218,29 @@
   (string-equal name "leibniz-term"))
 
 (plump:define-tag-printer leibniz-term-tag (element)
-  (render-element element)
+  (let* ((source (-> element plump:text str:trim))
+         (page hb:*current-page*)
+         (term (gethash source (page-objects-of page) source))
+         (classes (-> element (plump:get-attribute "class")))
+         (reduce? (-> element (plump:get-attribute "reduce")))
+         (with-normal-form? (-> element (plump:get-attribute "with-normal-form"))))
+    (declare (type term term))
+    (views:html
+      (views:fmt "<leibniz-term title=\"~a\"" source)
+      (when classes
+        (views:fmt " class=\"~a\"" classes))
+      (views:fmt ">")
+      (cond
+        (reduce? (views:object-ref (leibniz.rewriting:reduce-term term)))
+        (with-normal-form?
+            (views:html
+              ;; There must be only one element inside <leibniz-term>,
+              ;; to which CSS adds a ::before element in case of
+              ;; class "block".
+              (:span
+               (views:object-ref term)
+               (views:esc " ⇒ ")
+               (views:object-ref (leibniz.rewriting:reduce-term term)))))
+        (t (views:object-ref term)))
+      (views:str "</leibniz-term>")))
   t)
