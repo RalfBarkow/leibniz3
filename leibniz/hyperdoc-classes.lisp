@@ -31,13 +31,13 @@
        (build-all-contexts ,var-symbol))))
 
 (defun build-context (page)
-  (leibniz.pages:find-context (-> page hb:hyperbook-of hb:id-of)
-                              (-> page hb:id-of)))
+  (when (declarations-of page)
+    (leibniz.pages:find-context (-> page hb:hyperbook-of hb:id-of)
+                                (-> page hb:id-of))))
 
 (defun build-all-contexts (hd)
   (loop for page in (hd:text-pages hd)
-        when (declarations-of page)
-          do (build-context page)))
+        do (build-context page)))
 
 ;;
 ;; A page subclass adds slots for the code-related data structures.
