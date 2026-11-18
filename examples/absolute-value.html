@@ -1,0 +1,59 @@
+<h1>Absolute values</h1>
+
+<p>Imports <leibniz-import page="Real numbers"/>.
+</p>
+
+<p>The absolute value of any real number is a non-negative real number:</p>
+<leibniz-operator class="block">
+  abs(ℝ) : ℝ.nn
+</leibniz-operator>
+
+<p>Special cases for the rational numbers and the integers:</p>
+<leibniz-operator class="block">
+  abs(ℚ) : ℚ.nn
+</leibniz-operator>
+<leibniz-operator class="block">
+  abs(ℤ) : ℕ
+</leibniz-operator>
+
+<p>Special cases for the non-zero numbers are also useful:</p>
+<leibniz-operator class="block">
+  abs(ℝ.nz) : ℝ.p
+</leibniz-operator>
+<leibniz-operator class="block">
+  abs(ℚ.nz) : ℚ.p
+</leibniz-operator>
+<leibniz-operator class="block">
+  abs(ℤ.nz) : ℕ.nz
+</leibniz-operator>
+
+<h4>Simplification rules</h4>
+
+<p>The absolute value of a non-negative number is the number itself:</p>
+<leibniz-rule class="block">
+  abs(x_:ℝ.nn) ⇒ x_
+</leibniz-rule>
+<leibniz-rule class="block">
+  abs(x_:ℝ) ⇒ x_ | x_ ≥ 0
+</leibniz-rule>
+
+<p>For a negative number, it is the negative:</p>
+<leibniz-rule class="block">
+  abs(x_:ℝ) ⇒ -(x_) | x_ < 0
+</leibniz-rule>
+
+<h4>Examples</h4>
+
+<leibniz-term class="block">
+  abs(2)
+</leibniz-term> 
+<leibniz-term class="block">
+  abs(2/3)
+</leibniz-term> 
+
+<leibniz-term class="block">
+  abs(-2)
+</leibniz-term> 
+<leibniz-term class="block">
+  abs(-2/3)
+</leibniz-term> 
