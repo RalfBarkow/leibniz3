@@ -12,15 +12,23 @@
   (:import-from #:arrow-macros
                 #:-> #:-<> #:<>)
   (:local-nicknames (#:td #:tabular-data)
+                    (#:hd #:hyperdoc)
                     (#:views #:html-inspector-views)
                     (#:plotly :html-inspector-views/plotly))
-  (:export #:lv/euler-Δt-1/10
-           #:lv/euler-Δt-1/20
-           #:lv/euler-Δt-1/50))
+  (:export #:solve-lv/euler
+           #:solve-lv/symplectic))
 
 (in-package #:leibniz.examples.lv-recurrence-relations)
 
+;;
+;; A trivial subclass of
+   (hd:see (find-class 'td:data-frame))
+;; serves as an anchor to attach plots.
+;;
+
 (defclass lv-numerical-solution (td:data-frame) ())
+
+;; Plot the two population time series
 
 (views:defview 👀population-time-series (data lv-numerical-solution)
   (plotly:plot-view
@@ -38,6 +46,8 @@
    :title "Time series"
    :priority 1))
 
+;; Phase space plot
+
 (views:defview 👀population-phase-space (data lv-numerical-solution)
   (plotly:plot-view
    (plotly:make-plot
@@ -52,12 +62,19 @@
    :title "Phase space"
    :priority 2))
 
+;; View of the relations with the corresponding Lisp code
+
 (views:defview 👀relations (data lv-numerical-solution)
   (-<> data
     td:metadata-of
     (gethash :recurrence-relations <>)
     👀code
     (views:rename :title "Relations" :priority 3)))
+
+;;
+;; The functions called from
+   (hd:see (hd:page "The Lotka-Volterra equations"))
+;;
 
 (defun solve-lv/euler (time-step nsteps)
   (declare (type rational time-step))
