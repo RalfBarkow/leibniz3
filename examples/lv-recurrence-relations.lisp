@@ -8,11 +8,10 @@
         #:leibniz.infrastructure
         #:leibniz.examples.recurrence-relations)
   (:import-from #:hyperdoc
-                #:defexample)
+                #:see #:page)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:<>)
   (:local-nicknames (#:td #:tabular-data)
-                    (#:hd #:hyperdoc)
                     (#:views #:html-inspector-views)
                     (#:plotly :html-inspector-views/plotly))
   (:export #:solve-lv/euler
@@ -22,7 +21,7 @@
 
 ;;
 ;; A trivial subclass of
-   (hd:see (find-class 'td:data-frame))
+   (see (find-class 'td:data-frame))
 ;; serves as an anchor to attach plots.
 ;;
 
@@ -73,7 +72,7 @@
 
 ;;
 ;; The functions called from
-   (hd:see (hd:page "The Lotka-Volterra equations"))
+   (see (page "The Lotka-Volterra equations"))
 ;;
 
 (defun solve-lv/euler (time-step nsteps)
