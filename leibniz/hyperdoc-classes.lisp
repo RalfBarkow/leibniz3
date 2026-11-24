@@ -39,6 +39,17 @@
   (loop for page in (hd:text-pages hd)
         do (build-context page)))
 
+(defmethod views:title-bar-action-buttons ((hdoc leibniz-hyperdoc))
+  (when (hd:writable-of hdoc)
+    (views:action-button "Reload"
+                         (views:thunk
+                           (loop for page in (hd:text-pages hdoc)
+                                 do (apply #'leibniz.pages:forget-context
+                                           (hb:ids-of page)))
+                           (hd::reload-text-pages hdoc)
+                           (build-all-contexts hdoc)
+                           t))))
+
 ;;
 ;; A page subclass adds slots for the code-related data structures.
 ;;
