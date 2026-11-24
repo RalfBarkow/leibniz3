@@ -363,9 +363,9 @@
   (:export #:extract-declarations
            #:*leibniz-html-page-assets*
            #:page-context #:make-page-context
-           #:find-context #:context-exists?
+           #:find-context #:context-exists? #:find-context-error
            #:forget-context
-           #:*page-contexts*))
+           #:*page-contexts* #:*page-context-errors*))
 
 (defpackage #:leibniz.dsl
   (:use #:cl

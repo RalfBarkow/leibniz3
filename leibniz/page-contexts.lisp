@@ -39,6 +39,7 @@
 ;;
 
 (defvar *page-contexts* (make-hash-table :test #'equal))
+(defvar *page-context-errors* (make-hash-table :test #'equal))
 
 (defun context-exists? (hyperbook-id page-id)
   (and (gethash (cons hyperbook-id page-id) *page-contexts*)
@@ -53,6 +54,9 @@
       (context context)
       (t (make-page-context hyperbook-id page-id)))))
 
+(defun find-context-error (hyperbook-id page-id)
+  (gethash (cons hyperbook-id page-id) *page-context-errors*))
+
 (defun make-page-context (hyperbook-id page-id)
   (let* ((page (hb:find-page hyperbook-id page-id))
          (cdecls (clone-instance (declarations-of page))))
@@ -63,24 +67,28 @@
     (normalize-declarations cdecls)
     (setf (gethash (cons hyperbook-id page-id) *page-contexts*)
           :under-construction)
+    (remhash (cons hyperbook-id page-id) *page-context-errors*)
     (process-imports cdecls)
-      ;; Make the plain context
-    (let ((context (handler-case
-                       (make-context cdecls)
-                     (error (c) c))))
-      (unless (typep context 'error)
-        ;; Extend to page context
-        (change-class context 'page-context
-                      :hyperbook-id hyperbook-id
-                      :page-id page-id
-                      :declarations cdecls)
-        (update-dependency-graph context)
-        (setf (gethash (cons hyperbook-id page-id) *page-contexts*)
-              context)
-        ;; Update the links from objects in the page
-        (make-source-map context)
-        (assign-leibniz-objects-from-context
-         context (page-objects-of page)))
+    ;; Make the plain context
+    (let ((context (views:result-or-condition (make-context cdecls))))
+      (cond
+        ((typep context 'context)
+         ;; Extend to page context
+         (change-class context 'page-context
+                       :hyperbook-id hyperbook-id
+                       :page-id page-id
+                       :declarations cdecls)
+         (update-dependency-graph context)
+         (setf (gethash (cons hyperbook-id page-id) *page-contexts*)
+               context)
+         ;; Update the links from objects in the page
+         (make-source-map context)
+         (assign-leibniz-objects-from-context
+          context (page-objects-of page)))
+        (t ;; condition or condition-with-backtrace
+         (setf (gethash (cons hyperbook-id page-id) *page-context-errors*)
+               context)
+         (remhash (cons hyperbook-id page-id) *page-contexts*)))
       context)))
 
 (defun update-dependency-graph (context)
@@ -102,7 +110,9 @@
             do (setf (dependees-of dependency)
                      (delete context (dependees-of dependency))))
       (loop for dependee in (dependees-of context)
-            do (forget-context (hyperbook-id-of dependee) (page-id-of dependee))))))
+            do (forget-context (hyperbook-id-of dependee) (page-id-of dependee)))))
+  (remhash (cons hyperbook-id page-id)
+           *page-context-errors*))
 
 (defun normalize-declarations (cdecls)
   (setf (rules-of cdecls) (mapcar #'normalize (rules-of cdecls)))

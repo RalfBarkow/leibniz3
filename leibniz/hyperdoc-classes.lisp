@@ -122,10 +122,8 @@ derived from them. They can be declarations, context items, or errors.")))
 (defun context-or-nil (page)
   (when-let (decls (declarations-of page))
     (unless (errors?-of decls)
-      (let ((hb-id (-> page hb:hyperbook-of hb:id-of))
-            (page-id (-> page hb:id-of)))
-        (when (leibniz.pages:context-exists? hb-id page-id)
-          (leibniz.pages:find-context hb-id page-id))))))
+      (when (apply #'leibniz.pages:context-exists? (hb:ids-of page))
+        (apply #'leibniz.pages:find-context (hb:ids-of page))))))
 
 ;;
 ;; Operator view on pages
@@ -144,3 +142,9 @@ derived from them. They can be declarations, context items, or errors.")))
     (-> context
       views/standard::slot-values
       (views:key-value-table-view :title "Context" :priority 7))))
+
+(views:defview 👀context-error (page leibniz-html-page)
+  (when-let (condition (apply #'leibniz.pages:find-context-error (hb:ids-of page)))
+    (-> condition
+      views/standard:👀error-message
+      (views:rename :title "Error" :priority 7))))
