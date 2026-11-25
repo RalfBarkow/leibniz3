@@ -66,6 +66,7 @@
                 :components ((:file "packages")
                              (:file "recurrence-relations")
                              (:file "lv-recurrence-relations")
+                             (:file "function-plots")
                              (:file "hyperdoc")))))
 
 (defsystem :leibniz/test
