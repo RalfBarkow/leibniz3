@@ -263,41 +263,41 @@
 ;; HTML representations for terms
 ;;
 
-(defmethod views:html-representation ((term op-term) &optional id)
-  (if id
-      (views:html
-        (:span :id id
-               (raw-op-term-as-html term)))
-      (raw-op-term-as-html term)))
+(defgeneric html-representation* (item))
 
-(defun raw-op-term-as-html (term)
+(defmethod html-representation* ((item t))
+  (views:html-representation item))
+
+(defmethod views:html-representation ((term term) &optional id)
+  (let ((*vars-declared* nil))
+    (if id
+        (views:html
+          (:span :id id
+                 (html-representation* term)))
+        (html-representation* term))))
+
+(defmethod html-representation* ((term op-term))
   (views:html
     (:span :class "avoid-break"
            (loop for item in (syntax-items (op-name-of term) (args-of term))
                  do (views:html
-                      (views:html-representation item))))))
+                      (html-representation* item))))))
 
-(defmethod views:html-representation ((term var-term) &optional id)
-  (if id
-      (views:html
-        (:span :id id
-               (raw-var-term-as-html term)))
-      (raw-var-term-as-html term)))
-
-(defun raw-var-term-as-html (term)
+(defmethod html-representation* ((term var-term))
   (views:html-representation (var-name-of term))
-  (when-let (sorts (some-> term sorts-of))
-    (loop for sort in sorts
-          do (views:html
-               (views:esc ":")
-               (views:html-representation sort)))))
+  (unless (find (var-name-of term) *vars-declared*)
+    (when-let (sorts (some-> term sorts-of))
+      (loop for sort in sorts
+            do (views:html
+                 (views:esc ":")
+                 (views:html-representation sort))))
+    (pushnew (var-name-of term) *vars-declared*)))
 
-(defmethod views:html-representation ((term literal-term) &optional id)
+(defmethod html-representation* ((term literal-term))
   (let ((value-str (with-output-to-string (s)
                      (print-leibniz-syntax (value-of term) s))))
     (views:html
-      (:span :class "literal avoid-break" :id id (views:esc value-str)))))
-
+      (:span :class "literal avoid-break" (views:esc value-str)))))
 
 ;;
 ;; Views

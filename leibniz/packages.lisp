@@ -102,7 +102,8 @@
            #:*subscript*
            #:*un-subscript*
            #:*superscript*
-           #:*un-superscript*))
+           #:*un-superscript*
+           #:*vars-declared*))
 
 (defpackage #:leibniz.declarations
   (:use #:cl
@@ -233,7 +234,8 @@
            #:make-term
            #:term-declaration
            #:match-term
-           #:substitute-vars))
+           #:substitute-vars
+           #:html-representation*))
 
 (defpackage #:leibniz.rules-equations
   (:use #:cl

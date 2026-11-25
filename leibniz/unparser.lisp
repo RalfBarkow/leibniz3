@@ -144,3 +144,11 @@ on which print-leibniz-syntax is defined."))
   `(,*left-parenthesis*
     ,@(insert-commas args)
     ,*right-parenthesis*))
+
+;;
+;; A dynamic variable holding a list of variables for which
+;; sorts have already been declared in the currently rendered
+;; Leibniz data item.
+;;
+
+(defvar *vars-declared* nil)
