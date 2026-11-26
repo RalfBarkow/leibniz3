@@ -11,7 +11,8 @@
                 #:see #:page)
   (:import-from #:arrow-macros
                 #:-> #:-<> #:<>)
-  (:local-nicknames (#:td #:tabular-data)
+  (:local-nicknames (#:hb #:hyperbook)
+                    (#:td #:tabular-data)
                     (#:views #:html-inspector-views)
                     (#:plotly :html-inspector-views/plotly))
   (:export #:solve-lv/euler
@@ -78,8 +79,9 @@
 (defun solve-lv/euler (time-step nsteps)
   (declare (type rational time-step))
   (let* ((rr (make-recurrence-relations
-              :context (find-context "leibniz-examples"
-                                     "The Lotka-Volterra equations")
+              :context (find-context (hb:make-page-ref
+                                      :hyperbook-id "leibniz-examples"
+                                      :page-id "The Lotka-Volterra equations"))
               :relations (list "x/euler" "y/euler" "time")
               :substitutions (list (format nil "Δt ⇒ ~a" time-step))))
          (solution (solve-recurrence-relations rr nsteps)))
@@ -88,8 +90,9 @@
 (defun solve-lv/symplectic (time-step nsteps)
   (declare (type rational time-step))
   (let* ((rr (make-recurrence-relations
-              :context (find-context "leibniz-examples"
-                                     "The Lotka-Volterra equations")
+              :context (find-context (hb:make-page-ref
+                                      :hyperbook-id "leibniz-examples"
+                                      :page-id "The Lotka-Volterra equations"))
               :relations (list "x/symplectic" "y/symplectic" "time")
               :substitutions (list (format nil "Δt ⇒ ~a" time-step))))
          (solution (solve-recurrence-relations rr nsteps)))

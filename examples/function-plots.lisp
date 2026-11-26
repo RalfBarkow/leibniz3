@@ -51,7 +51,7 @@
 (defun tabulate (term* x-label x-values)
   (declare (type string term* x-label)
            (type list x-values))
-  (let* ((context (apply #'find-context (hb:ids-of hb:*current-page*)))
+  (let* ((context (find-context hb:*current-page*))
          (term (term context term*))
          (y-values (mapcar (lambda (x)
                              (apply-function term x)) x-values)))

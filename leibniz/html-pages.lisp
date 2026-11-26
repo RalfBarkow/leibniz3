@@ -9,10 +9,9 @@
 ;;
 
 (defun extract-declarations (page)
-  (let* ((hb-id (-> page hb:hyperbook-of hb:id-of))
-         (page-id (-> page hb:id-of))
+  (let* ((page-ref (-> page hb:ref-of))
          (package "CL")
-         (origin (make-instance 'origin :hyperbook hb-id :page page-id))
+         (origin (make-instance 'origin :page-ref page-ref))
          (cdecls (make-instance 'context-declarations :origin (list page))))
     (labels ((parse-node (source parser-fn)
                (handler-case
@@ -40,16 +39,15 @@
                    ((equal tag "in-package")
                     (setf package text))
                    ((equal tag "leibniz-import")
-                    (let ((origin (make-instance 'origin
-                                                 :hyperbook hb-id
-                                                 :page page-id))
-                          (page-id* (plump:get-attribute node "page"))
-                          (hb-id* (or (plump:get-attribute node "hyperbook")
-                                      hb-id)))
+                    (let* ((page-id* (plump:get-attribute node "page"))
+                           (hb-id* (or (plump:get-attribute node "hyperbook")
+                                       (hb:hyperbook-id-of page-ref)))
+                           (page-ref* (hb:make-page-ref
+                                       :hyperbook-id hb-id*
+                                       :page-id page-id*)))
                       (push (make-instance 'import-declaration
                                            :origin origin
-                                           :hyperbook hb-id*
-                                           :page page-id*)
+                                           :page-ref page-ref*)
                             (imports-of cdecls))))
                    ((equal tag "leibniz-builtin")
                     (push (parse-node text #'parse-builtin-declaration)
@@ -182,6 +180,7 @@
          (page-id (plump:get-attribute element "page"))
          (hb-id (or (plump:get-attribute element "hyperbook")
                     current-hb-id))
+         (page-ref (hb:make-page-ref :hyperbook-id hb-id :page-id page-id))
          (page (hb:find-page hb-id page-id))
          (label (format nil "Page ~S in hyperbook ~S" page-id hb-id)))
     (views:html
@@ -192,7 +191,7 @@
                             (:span :class "leibniz-error"
                                    (views:esc label)
                                    (views:esc " not found"))))
-                         ((context-exists? hb-id page-id)
+                         ((context-exists? page-ref)
                           (views:object-ref page))
                          (t
                           (views:html

@@ -14,16 +14,12 @@
 ;; the origin of the imported declaration.
 
 (defclass origin ()
-  ((hyperbook :reader hyperbook-of :initarg :hyperbook
-              :type string)
-   (page :reader page-of :initarg :page
-         :type string)
+  ((page-ref :reader page-ref-of :initarg :page-ref :type hb:page-ref)
    (origin :reader origin-of :initarg :origin :initform nil
            :type (or null origin))))
 
 (defmethod equal? ((a origin) (b origin))
-  (and (equal (hyperbook-of a) (hyperbook-of b))
-       (equal (page-of a) (page-of b))
+  (and (equal (page-ref-of a) (page-ref-of b))
        (equal? (origin-of a) (origin-of b))))
 
 ;; Can't use "declaration" because the symbol is in package CL
@@ -48,14 +44,13 @@
 
 ;; Add an origin object to the origin chain
 
-(defun add-origin (declaration hyperbook-id page-id)
-  (if (and hyperbook-id page-id)
-    (let ((new-origin (make-instance 'origin
-                                     :hyperbook hyperbook-id
-                                     :page page-id
-                                     :origin (origin-of declaration))))
-      (clone-instance declaration :origin new-origin))
-    declaration))
+(defun add-origin (declaration page-ref)
+  (if page-ref
+      (let ((new-origin (make-instance 'origin
+                                       :page-ref page-ref
+                                       :origin (origin-of declaration))))
+        (clone-instance declaration :origin new-origin))
+      declaration))
 
 ;; The concrete declaration classes
 
@@ -63,8 +58,7 @@
   ((condition :reader condition-of :initarg :condition :type condition)))
 
 (defclass import-declaration (leibniz-declaration)
-  ((hyperbook :reader hyperbook-of :initarg :hyperbook :type string)
-   (page :reader page-of :initarg :page :type string)))
+  ((page-ref :reader page-ref-of :initarg :page-ref :type hb:page-ref)))
 
 (defclass builtin-declaration (leibniz-declaration)
   ((name :reader name-of :initarg :name :type string)))
@@ -307,8 +301,8 @@
     (handler-case
         ;; This fails if origin is not a html-page
         (format stream "#<context-declarations :hyperbook ~S :page ~S>"
-                (-> origin hb:hyperbook-of hb:id-of)
-                (-> origin hb:id-of))
+                (-> origin page-ref-of hb:hyperbook-id-of)
+                (-> origin page-ref-of hb:page-id-of))
       (error (c)
         (declare (ignore c))
         (write-string "#<context-declarations>" stream)))))
@@ -330,15 +324,15 @@
 
 (defmethod print-object ((decl import-declaration) stream)
   (format stream "#<import :hyperbook ~s :page ~s>"
-          (hyperbook-of decl)
-          (page-of decl)))
+          (-> decl page-ref-of hb:hyperbook-id-of)
+          (-> decl page-ref-of hb:page-id-of)))
 
 ;; nicer print representation for origin objects
 
 (defmethod print-object ((origin origin) stream)
   (format stream "#<origin :hyperbook ~s :page ~s>"
-          (hyperbook-of origin)
-          (page-of origin)))
+          (-> origin page-ref-of hb:hyperbook-id-of)
+          (-> origin page-ref-of hb:page-id-of)))
 
 (defmethod print-object ((decl builtin-declaration) stream)
   (format stream "#<builtin ~s>" (name-of decl)))
@@ -531,14 +525,14 @@
 ;;
 
 (views:defview views:👀content (origin origin)
-  (when-let (page (hb:find-page (hyperbook-of origin)
-                                (page-of origin)))
+  (when-let (page (hb:find-page (-> origin page-ref-of hb:hyperbook-id-of)
+                                (-> origin page-ref-of hb:page-id-of)))
     (-> (views:👀content page)
       (views:rename :title "Page content" :priority 1))))
 
 (views:defview views:👀content (decl import-declaration)
-  (when-let (page (hb:find-page (hyperbook-of decl)
-                                (page-of decl)))
+  (when-let (page (hb:find-page (-> decl page-ref-of hb:hyperbook-id-of)
+                                (-> decl page-ref-of hb:page-id-of)))
     (-> (views:👀content page)
       (views:rename :title "Page content" :priority 1))))
 

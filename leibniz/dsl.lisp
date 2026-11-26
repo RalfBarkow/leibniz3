@@ -121,16 +121,15 @@
 (defun page-context (&key (hyperbook "") page
                        imports builtins
                        sorts subsorts ops rules equations)
-  (forget-context hyperbook page)
-  (let* ((origin (make-instance 'origin
-                                :hyperbook hyperbook
-                                :page page))
+  (let* ((page-ref (hb:make-page-ref :hyperbook-id hyperbook :page-id page))
+         (origin (make-instance 'origin :page-ref page-ref))
          (cdecls (make-instance 'context-declarations)))
+    (forget-context page-ref)
     (loop for import in imports
           do (push (make-instance 'import-declaration
                                   :origin origin
-                                  :hyperbook (car import)
-                                  :page (cdr import))
+                                  :page-ref (hb:make-page-ref :hyperbook-id (car import)
+                                                              :page-id (cdr import)))
                    (imports-of cdecls)))
     (setf (builtins-of cdecls)
           (mapcar #'parse-builtin-declaration builtins))
@@ -148,10 +147,9 @@
     (leibniz.pages::process-imports cdecls)
     (let ((context (make-context cdecls)))
       (change-class context 'page-context
-                    :hyperbook-id hyperbook
-                    :page-id page
+                    :page-ref page-ref
                     :declarations cdecls)
       (leibniz.pages::update-dependency-graph context)
-      (setf (gethash (cons hyperbook page) leibniz.pages:*page-contexts*)
-              context)
+      (setf (gethash page-ref leibniz.pages:*page-contexts*)
+            context)
       context)))

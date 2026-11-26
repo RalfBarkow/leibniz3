@@ -32,8 +32,7 @@
 
 (defun build-context (page)
   (when (declarations-of page)
-    (leibniz.pages:find-context (-> page hb:hyperbook-of hb:id-of)
-                                (-> page hb:id-of))))
+    (leibniz.pages:find-context (-> page hb:ref-of))))
 
 (defun build-all-contexts (hd)
   (loop for page in (hd:text-pages hd)
@@ -44,8 +43,7 @@
     (views:action-button "Reload"
                          (views:thunk
                            (loop for page in (hd:text-pages hdoc)
-                                 do (apply #'leibniz.pages:forget-context
-                                           (hb:ids-of page)))
+                                 do (leibniz.pages:forget-context page))
                            (hd::reload-text-pages hdoc)
                            (build-all-contexts hdoc)
                            t))))
@@ -79,8 +77,7 @@ derived from them. They can be declarations, context items, or errors.")))
 ;;
 
 (defmethod hd:load-page :after ((page leibniz-html-page))
-  (leibniz.pages:forget-context (-> page hb:hyperbook-of hb:id-of)
-                                (-> page hb:id-of))
+  (leibniz.pages:forget-context (-> page hb:ref-of))
   (let ((declarations (leibniz.pages:extract-declarations page)))
     (setf (declarations-of page) declarations)
     (when declarations
@@ -133,8 +130,8 @@ derived from them. They can be declarations, context items, or errors.")))
 (defun context-or-nil (page)
   (when-let (decls (declarations-of page))
     (unless (errors?-of decls)
-      (when (apply #'leibniz.pages:context-exists? (hb:ids-of page))
-        (apply #'leibniz.pages:find-context (hb:ids-of page))))))
+      (when (leibniz.pages:context-exists? page)
+        (leibniz.pages:find-context page)))))
 
 ;;
 ;; Operator view on pages
@@ -155,7 +152,7 @@ derived from them. They can be declarations, context items, or errors.")))
       (views:key-value-table-view :title "Context" :priority 7))))
 
 (views:defview 👀context-error (page leibniz-html-page)
-  (when-let (condition (apply #'leibniz.pages:find-context-error (hb:ids-of page)))
+  (when-let (condition (leibniz.pages:find-context-error page))
     (-> condition
       views/standard:👀error-message
       (views:rename :title "Error" :priority 7))))

@@ -33,6 +33,7 @@
            #:page-id-of
            #:page-objects-of
            #:page-of
+           #:page-ref-of
            #:pattern-of
            #:ranks-of
            #:replacement-of
@@ -381,6 +382,7 @@
         #:leibniz.contexts
         #:leibniz.pages)
   (:shadowing-import-from #:leibniz.sorts #:sort)
+  (:local-nicknames (#:hb #:hyperbook))
   (:import-from #:trivia
                 #:match)
   (:export #:sort-graph
