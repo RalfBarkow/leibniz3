@@ -392,6 +392,7 @@
            #:literal
            #:rule #:rules
            #:equation #:equations
+           #:with-signature #:with-context #:with-current-context
            #:context
            #:page-context))
 

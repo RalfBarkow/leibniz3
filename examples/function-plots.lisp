@@ -5,9 +5,9 @@
 (defpackage #:leibniz.examples.function-plots
   (:use #:cl
         #:leibniz
-        #:leibniz.infrastructure)
-  (:import-from #:leibniz.dsl
-                #:term)
+        #:leibniz.infrastructure
+        #:leibniz.dsl)
+  (:shadowing-import-from #:leibniz.sorts #:sort)
   (:import-from #:hyperdoc
                 #:see #:page)
   (:import-from #:arrow-macros
@@ -53,15 +53,15 @@
 (defun tabulate (term* x-label x-values)
   (declare (type string term* x-label)
            (type list x-values))
-  (let* ((context (find-context hb:*current-page*))
-         (term (term context term*))
-         (y-values (mapcar (lambda (x)
-                             (apply-function term x)) x-values)))
+  (with-current-context
     (-> (td:make-data-frame
          (list x-label term*)
          (list (coerce x-values 'vector)
-               (coerce y-values 'vector))
-         :metadata (dict :function term))
+               (coerce (mapcar (lambda (x)
+                                 (apply-function (term term*) x))
+                               x-values)
+                       'vector))
+         :metadata (dict :function (term term*)))
       (change-class 'tabulated-function))))
 
 (defun apply-function (fn-term value)

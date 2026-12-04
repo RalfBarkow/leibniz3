@@ -46,28 +46,69 @@
                                       ,builtin-strings))
          ,sg-symbol))))
 
-(defun term (signature string)
+;;
+;; Construct terms, rules, and equations from strings,
+;; for an explicitly given signature or for the current signature.
+;;
+
+(defvar *current-signature* nil)
+
+(defmacro with-signature (signature &body body)
+  `(let ((*current-signature* ,signature))
+     ,@body))
+
+(defmacro with-context (context &body body)
+  `(with-signature ,context
+     ,@body))
+
+(defmacro with-current-context (&body body)
+  `(with-signature (find-context hb:*current-page*)
+     ,@body))
+
+(defun term* (signature string)
   (make-term signature (parse-term string)))
 
-(defun literal (signature value)
+(defun literal* (signature value)
   (make-term signature
              (make-instance 'literal-term# :value value)))
 
-(defun rule (signature string)
+(defun rule* (signature string)
   (make-rule signature
              (parse-rule-declaration string)))
+
+(defun equation* (signature string)
+  (make-equation signature
+                 (parse-equation-declaration string)))
+
+(defmacro def-optional-signature (macro-name fn-name)
+  `(defmacro ,macro-name (&rest args)
+     (let ((fn-name ',fn-name))
+       (match args
+         ((list signature arg)
+          `(,fn-name ,signature ,arg))
+         ((list arg)
+          `(,fn-name *current-signature* ,arg))))))
+
+(def-optional-signature term term*)
+(def-optional-signature literal literal*)
+(def-optional-signature rule rule*)
+(def-optional-signature equation equation*)
+
+;;
+;; Lists of rules or equations, for use in context definitions
+;;
 
 (defun rules (signature &rest strings)
   (make-rules signature
               (mapcar #'parse-rule-declaration strings)))
 
-(defun equation (signature string)
-  (make-equation signature
-                 (parse-equation-declaration string)))
-
 (defun equations (signature &rest strings)
   (make-equations signature
                   (mapcar #'parse-equation-declaration strings)))
+
+;;
+;; Plain contexts and page contexts
+;;
 
 (defmacro context (sort-graph-or-signature-or-context &body declarations)
   (let (op-strings builtin-strings rule-strings equation-strings)
