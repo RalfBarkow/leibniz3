@@ -10,6 +10,8 @@
                 #:term)
   (:import-from #:hyperdoc
                 #:see #:page)
+  (:import-from #:arrow-macros
+                #:->)
   (:import-from #:serapeum
                 #:dict)
   (:local-nicknames (#:td #:tabular-data)
@@ -55,13 +57,12 @@
          (term (term context term*))
          (y-values (mapcar (lambda (x)
                              (apply-function term x)) x-values)))
-    (change-class
-     (td:make-data-frame
-      (list x-label term*)
-      (list (coerce x-values 'vector)
-            (coerce y-values 'vector))
-      :metadata (dict :function term))
-     'tabulated-function)))
+    (-> (td:make-data-frame
+         (list x-label term*)
+         (list (coerce x-values 'vector)
+               (coerce y-values 'vector))
+         :metadata (dict :function term))
+      (change-class 'tabulated-function))))
 
 (defun apply-function (fn-term value)
   (value-of

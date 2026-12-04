@@ -48,16 +48,19 @@
   heron(2, 1/100)
 </leibniz-term>
 <leibniz-term class="block" with-normal-form>
-  heron(2, 1/100)^(2) - 2
-</leibniz-term>
-<leibniz-term class="block" with-normal-form>
   heron(2, 1/1000)
+</leibniz-term>
+
+<p>The errors of these two approximations are:
+</p>
+<leibniz-term class="block" with-normal-form>
+  heron(2, 1/100)^(2) - 2
 </leibniz-term>
 <leibniz-term class="block" with-normal-form>
   heron(2, 1/1000)^(2) - 2
 </leibniz-term>
 
-<p>It is helpful to look at the error of the obtained approximation as a function of <leibniz-term>ε_:ℝ.p</leibniz-term>:
+<p>It is instructive to look at the error of the approximation as a function of <leibniz-term>ε_:ℝ.p</leibniz-term>:
 </p>
 <leibniz-operator class="block">
   heron-error(ℝ.nn) : ℝ→ℝ

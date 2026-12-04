@@ -3,22 +3,20 @@
 <p>This hyperbook contains examples that illustrate the use of <a hyperbook="leibniz">Leibniz</a>  in scientific communication.
 </p>
 
-<br>
-
-<p>Some of the contexts in this collection (e.g. <a page="Boolean algebra"/>  and the number hierarchy of <a page="Integers"/>, <a page="Rational numbers"/> and <a page="Real numbers"/>) are also provided to be used or adapted in other applications. Leibniz has no standard library, in order to discourage dependencies. However, it would be unreasonable to expect all authors to reinvent such basic wheels. The compromise is to provide suitable contexts as examples. If you need e.g. integers for your work, you can copy the <a page="Integers">example integer context</a> into your own hyperbook. You can then modify or extend it if that's what you want, or leave it as it is. In any case, it's yours: nobody can take it away from you, nor introduce changes that break compatibility with your own contexts.
-</p>
-
 <h4>Application examples</h4>
 
 <ul>
 
   <li><a page="Heron's algorithm for computing square roots"/> shows how a simple numerical algorithm can be fully expressed in Leibniz.</li>
 
-  <li><a page="The Lotka-Volterra equations"/> illustrates the interaction of Leibniz with general-purpose scientific software. A <a page="Solver for recurrence relations"/> is used to integrate differential equations which are defined in a Leibniz context, together with discretization schemes and numerical parameters. All the science is in the Leibniz context, but the routine component that needs to be efficient is written in Lisp (but could also be written in Fortran or whatever you prefer). A <a page="Solve recurrence equations derived from the Lotka-Volterra equations">small interface layer</a> links the Leibniz part to the Lisp part.</li>
+  <li><a page="The Lotka-Volterra equations"/> illustrates the interaction of Leibniz with wide-spectrum scientific software. A <a page="Solver for recurrence relations"/> is used to integrate differential equations which are defined in a Leibniz context, together with discretization schemes and numerical parameters. All the science is in the Leibniz context, which is technically just an HTML page (see the "Source" tab for evidence). Only the  very generic component that needs to be efficient, the solver, is written in Lisp (but could also be written in Fortran or C++ or whatever you prefer). A <a page="Solve recurrence equations derived from the Lotka-Volterra equations">small interface layer</a> links the Leibniz part to the Lisp part and implements in particular plotting support.</li>
 
 </ul>
 
-<h4>Mathematics examples</h4>
+<p>Passing the mouse over the page, you will discover what is clickable. Go ahead and click, you will always get more details on what you click on. Both examples end with embedded Lisp code snippets that launch computations and/or generate plots. Click on the small triangle on the left to run them.
+</p>
+
+<h4>Mathematical basics</h4>
 
 <p>All of these are used by <a page="The Lotka-Volterra equations"/> and/or <a page="Heron's algorithm for computing square roots"/>, but can be useful in many application domains of scientific computing.
 </p>
@@ -28,9 +26,18 @@
   <li><a page="Integers"/></li>
   <li><a page="Rational numbers"/></li>
   <li><a page="Real numbers"/></li>
-  <li><a page="Floating-point numbers"/></li>
   <li><a page="Functions of one variable"/></li>
   <li><a page="Real-valued series"/></li>
   <li><a page="Absolute values"/> </li>
   <li><a page="Square roots"/> </li>
 </ul>
+
+<p>There is also
+<ul>
+  <li><a page="Floating-point numbers"/></li>
+</ul>
+which has no application so far and isn't complete yet. Work in progress.
+</p>
+
+<p>These contexts are also provided to be used or adapted in other applications. Leibniz has no standard library, in order to discourage dependencies. The only contexts built into Leibniz are those used by Leibniz itself: <a page="Logical truth" hyperbook="leibniz"/> are used in conditions, and minimal versions of the number contexts support number literals. However, it would be unreasonable to expect all authors to reinvent such basic wheels. The compromise is to provide suitable contexts as examples. If you need e.g. integers for your work, you can copy the <a page="Integers">example integer context</a> into your own hyperbook. You can then modify or extend it if that's what you want, or leave it as it is. In any case, it's yours: nobody can take it away from you, nor introduce changes that break compatibility with your own contexts.
+</p>
